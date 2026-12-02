@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import catalog from './catalog-data.json';
-import { layoutMolecule } from '../../src/chemlab3d/layout';
-import type { Catalog, CatalogItem } from '../../src/chemlab3d/types';
+import { layoutMolecule } from '../src/chemlab3d/layout';
+import type { Catalog, CatalogItem } from '../src/chemlab3d/types';
 
 const data = catalog as Catalog;
 

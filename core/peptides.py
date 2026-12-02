@@ -4,7 +4,7 @@ The chain is a graph of residues, not a hand-written atom graph. Each residue
 formula comes from `residues.yml`; the peptide formula loses one water per
 peptide bond.
 
-    python3 projects/chemlab/peptides.py "MKWVTF"
+    python3 core/peptides.py "MKWVTF"
 """
 
 from __future__ import annotations

@@ -155,7 +155,7 @@ c - [oh]     CH4O, methanol (the oxygen has one H)
 
 ## Graph payload
 
-`python3 projects/chemlab/molecule.py "c - c - n" --json` returns:
+`python3 core/molecule.py "c - c - n" --json` returns:
 
 ```json
 {

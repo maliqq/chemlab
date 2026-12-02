@@ -9,7 +9,7 @@ This module validates that every id exists, that the equation balances by atom
 count, and that the enthalpy is a number in joules. It is the data basement for
 a later reaction UI or simulation; it does not run kinetics.
 
-    python3 projects/chemlab/reactions.py
+    python3 core/reactions.py
 """
 
 from __future__ import annotations

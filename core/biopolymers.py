@@ -3,7 +3,7 @@
 The MVP is machine-readable: `sequence` is a literal string and `pairs` is an
 explicit list of zero-based index pairs. Dot-bracket is not read here.
 
-    python3 projects/chemlab/biopolymers.py
+    python3 core/biopolymers.py
 """
 
 from __future__ import annotations

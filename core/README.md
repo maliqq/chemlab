@@ -24,20 +24,20 @@ for CI. Neither is required to run the current data, parsers or tests.
 
 ## Landing
 
-The separate landing is [`../../chemlab.html`](../../chemlab.html), served at
+The separate landing is [`../chemlab.html`](../chemlab.html), served at
 **https://chemlab.korgoo.kg/** together with the table, 3D catalog and reactions
 pages.
 
 ```sh
-bun run build:landing   # projects/chemlab/landing-dist/index.html
+bun run build:landing   # core/landing-dist/index.html
 bun run build           # all pages, assembled into public/
 ```
 
 ## Molecule graph
 
 ```sh
-python3 projects/chemlab/molecule.py "c - c - n - [^oh] - p - [_oh]"
-python3 projects/chemlab/molecule.py "(0)" --json
+python3 core/molecule.py "c - c - n - [^oh] - p - [_oh]"
+python3 core/molecule.py "(0)" --json
 ```
 
 The notation is graph-first and hydrogens stay implicit:
@@ -62,8 +62,8 @@ added to `molecule.py --json`, and the molecule and medicine reports print
 g/mol.
 
 ```sh
-python3 projects/chemlab/composition.py "c - c - [oh]"
-python3 projects/chemlab/molecule.py "o" --json
+python3 core/composition.py "c - c - [oh]"
+python3 core/molecule.py "o" --json
 ```
 
 ```text
@@ -102,8 +102,8 @@ Every molecule is defined **only by its DSL syntax**; there is no separate
 `formula` field. The display formula is computed from the parsed graph.
 
 ```sh
-python3 projects/chemlab/molecules.py
-python3 projects/chemlab/molecules.py --json
+python3 core/molecules.py
+python3 core/molecules.py --json
 ```
 
 The molecule library currently has 96 entries, grouped in six layers:
@@ -171,7 +171,7 @@ repeat-unit data until then.
 each defined by the same DSL and checked for its formula.
 
 ```sh
-python3 projects/chemlab/farm.py
+python3 core/farm.py
 ```
 
 ```text
@@ -211,8 +211,8 @@ ids, atom and mass balance, numeric joules, and a non-empty catalyst when one is
 present. It does not model kinetics or activation energy yet.
 
 ```sh
-python3 projects/chemlab/reactions.py
-python3 projects/chemlab/reactions.py --json
+python3 core/reactions.py
+python3 core/reactions.py --json
 ```
 
 ```text
@@ -231,13 +231,13 @@ unbalanced cases.
 ### Reaction catalog
 
 [`reactions_page.py`](reactions_page.py) renders the records into a static
-catalog at `projects/chemlab/reactions-dist/index.html`, published at
+catalog at `core/reactions-dist/index.html`, published at
 **https://chemlab.korgoo.kg/reactions/**. Each card shows the derived
 equation, inputs, outputs, masses, both kJ and raw joules, the energy sign and
 the catalyst. Search and filters cover exothermic/endothermic/catalyzed sets.
 
 ```sh
-python3 projects/chemlab/reactions_page.py
+python3 core/reactions_page.py
 bun run build:reactions
 bun run build         # landing + table + catalog + reactions
 ```
@@ -295,7 +295,7 @@ The classic VSEPR trio is the first test set:
 | benzene | trigonal planar | 120° |
 
 ```sh
-python3 projects/chemlab/geometry.py
+python3 core/geometry.py
 ```
 
 ```text
@@ -336,13 +336,13 @@ template reference plus a side-chain DSL fragment:
 ```
 
 ```sh
-python3 projects/chemlab/residues.py
+python3 core/residues.py
 ```
 
 Peptide chains are residue-level for now:
 
 ```sh
-python3 projects/chemlab/peptides.py "MKWVTF"
+python3 core/peptides.py "MKWVTF"
 ```
 
 `peptides.py` builds a residue graph, sums the residue formulas, removes one
@@ -377,8 +377,8 @@ remain repeat-unit data until that template is finished.
 ```
 
 ```sh
-python3 projects/chemlab/biopolymers.py
-python3 projects/chemlab/biopolymers.py --json
+python3 core/biopolymers.py
+python3 core/biopolymers.py --json
 ```
 
 The MVP provides:
@@ -468,7 +468,7 @@ the hardcoded `ELEMENTS` set in [`molecule.py`](molecule.py), so the two cannot
 drift.
 
 ```sh
-python3 projects/chemlab/elements.py          # 118 elements, 322 isotopes
+python3 core/elements.py          # 118 elements, 322 isotopes
 bun run test                                  # Python + 3D layout
 ```
 
@@ -482,8 +482,8 @@ reuses the same palette. On the page, group numbers 1–18 run across the top an
 period numbers 1–7 down the left; the f-block rows are marked `6*` and `7*`.
 
 ```sh
-python3 projects/chemlab/table.py
-python3 projects/chemlab/table.py --json
+python3 core/table.py
+python3 core/table.py --json
 ```
 
 ```text
@@ -511,7 +511,7 @@ python3 projects/chemlab/table.py --json
 ## Static table page
 
 [`table_page.py`](table_page.py) renders the grid and the palette into
-`projects/chemlab/table-dist/index.html`: one self-contained page with an
+`core/table-dist/index.html`: one self-contained page with an
 element button per cell and an inline property panel (mass, density, melting and
 boiling points, electronegativity, ionization energy, electron affinity,
 shells, configuration, phase, group/period/block and every isotope). The panel
@@ -520,7 +520,7 @@ where it equals the measured first ionization energy. The page is published at
 **https://chemlab.korgoo.kg/table/** and linked from the landing.
 
 ```sh
-python3 projects/chemlab/table_page.py   # projects/chemlab/table-dist/index.html
+python3 core/table_page.py   # core/table-dist/index.html
 bun run build:table                       # same, via bun
 bun run build                     # all pages, assembled into public/
 ```
@@ -531,7 +531,7 @@ embedded JSON payload matches `elements.yml`.
 
 ## 3D catalog
 
-[`chemlab3d.html`](../../chemlab3d.html) is a Three.js catalog over the same
+[`chemlab3d.html`](../chemlab3d.html) is a Three.js catalog over the same
 molecule graphs. [`export_catalog.py`](export_catalog.py) flattens the molecule
 and medicine tables into `catalog-data.json`; `src/chemlab3d/layout.ts` turns
 each graph into deterministic 3D coordinates with springs, repulsion, planar
@@ -540,7 +540,7 @@ spheres and cylinders; `src/chemlab3d/main.ts` builds the searchable catalog and
 the yaw/pitch/roll controls.
 
 ```sh
-python3 projects/chemlab/export_catalog.py   # catalog-data.json
+python3 core/export_catalog.py   # catalog-data.json
 bun run build:catalog              # catalog-dist/index.html + app.js
 bun run build                          # landing + table + catalog + reactions
 ```

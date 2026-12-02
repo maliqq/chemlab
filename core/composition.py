@@ -5,7 +5,7 @@ module joins the two: every atom gets its reference isotope, standard atomic
 mass, electron shells and nuclear charge, and a molecule gets a molar mass that
 includes implicit hydrogens.
 
-    python3 projects/chemlab/composition.py "c - c - [oh]"
+    python3 core/composition.py "c - c - [oh]"
 """
 
 from __future__ import annotations

@@ -12,13 +12,13 @@ export default defineConfig({
     {
       name: 'rename-chemlab-landing',
       writeBundle(options) {
-        const directory = options.dir ?? 'projects/chemlab/landing-dist';
+        const directory = options.dir ?? 'core/landing-dist';
         renameSync(join(directory, 'chemlab.html'), join(directory, 'index.html'));
       },
     },
   ],
   build: {
-    outDir: 'projects/chemlab/landing-dist',
+    outDir: 'core/landing-dist',
     emptyOutDir: true,
     rollupOptions: {
       input: { index: 'chemlab.html' },

@@ -4,7 +4,7 @@
 constructs that file uses: nested mappings, lists of mappings, scalars and
 inline JSON-style lists. That keeps the project free of a PyYAML dependency.
 
-    python3 projects/chemlab/elements.py
+    python3 core/elements.py
 """
 
 from __future__ import annotations

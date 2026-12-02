@@ -15,4 +15,4 @@ format:
     bun run format
 
 clean:
-    rm -rf node_modules public projects/chemlab/landing-dist projects/chemlab/table-dist projects/chemlab/catalog-dist projects/chemlab/reactions-dist projects/chemlab/catalog-data.json
+    rm -rf node_modules public core/landing-dist core/table-dist core/catalog-dist core/reactions-dist core/catalog-data.json

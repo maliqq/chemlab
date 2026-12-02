@@ -13,7 +13,7 @@ export default defineConfig({
     {
       name: 'rename-chemlab-catalog',
       writeBundle(options) {
-        const directory = options.dir ?? 'projects/chemlab/catalog-dist';
+        const directory = options.dir ?? 'core/catalog-dist';
         renameSync(
           join(directory, 'chemlab3d.html'),
           join(directory, 'index.html'),
@@ -22,7 +22,7 @@ export default defineConfig({
     },
   ],
   build: {
-    outDir: 'projects/chemlab/catalog-dist',
+    outDir: 'core/catalog-dist',
     emptyOutDir: true,
     rollupOptions: {
       input: { index: 'chemlab3d.html' },

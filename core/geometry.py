@@ -4,7 +4,7 @@ Sit on the central atom, look at the peers, and read the angles. Implicit
 hydrogens are represented as slots; heavy peers use atom indices. A `shape`
 provides the default angle set, and explicit `angles` override it.
 
-    python3 projects/chemlab/geometry.py
+    python3 core/geometry.py
 """
 
 from __future__ import annotations

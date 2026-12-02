@@ -3,7 +3,7 @@
 The page is self-contained HTML: the 18-column grid is built from `table.py`,
 and the property panel is plain inline JavaScript over the same element data.
 
-    python3 projects/chemlab/table_page.py
+    python3 core/table_page.py
 """
 
 from __future__ import annotations

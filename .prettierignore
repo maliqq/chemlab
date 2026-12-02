@@ -1,8 +1,8 @@
 node_modules
 .venv
 public
-projects/chemlab/landing-dist
-projects/chemlab/table-dist
-projects/chemlab/catalog-dist
-projects/chemlab/reactions-dist
-projects/chemlab/catalog-data.json
+core/landing-dist
+core/table-dist
+core/catalog-dist
+core/reactions-dist
+core/catalog-data.json

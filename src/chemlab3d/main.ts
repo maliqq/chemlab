@@ -1,4 +1,4 @@
-import catalogData from '../../projects/chemlab/catalog-data.json';
+import catalogData from '../../core/catalog-data.json';
 import { elementStyle } from './elements';
 import { layoutMolecule } from './layout';
 import type { Catalog, CatalogItem, Layout, PickedAtom } from './types';

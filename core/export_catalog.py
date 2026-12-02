@@ -4,7 +4,7 @@ The catalog page needs graphs, formulas and masses, not the YAML loader. This
 script flattens the molecule and medicine tables into one JSON file while
 keeping the DSL as the source of truth.
 
-    python3 projects/chemlab/export_catalog.py
+    python3 core/export_catalog.py
 """
 
 from __future__ import annotations

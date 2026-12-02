@@ -3,7 +3,7 @@
 A residue is a template reference plus a side-chain DSL fragment. The formula is
 derived by parsing the template expansion; it is not stored.
 
-    python3 projects/chemlab/residues.py
+    python3 core/residues.py
 """
 
 from __future__ import annotations

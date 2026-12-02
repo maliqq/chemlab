@@ -29,7 +29,7 @@ bun run build       # deployable tree in public/
 chemlab.html                 landing
 chemlab3d.html               3D catalog entry
 src/chemlab3d/               Three.js layout, viewer and catalog
-projects/chemlab/
+core/
   elements.yml               118 elements, isotopes, shells, Coulomb inputs
   molecule.py                molecular-graph parser and formula
   molecules.py               small-molecule library loader
@@ -42,7 +42,7 @@ projects/chemlab/
 ```
 
 The detailed contract lives in
-[`projects/chemlab/README.md`](projects/chemlab/README.md).
+[`core/README.md`](core/README.md).
 
 ## Data and attribution
 
@@ -55,4 +55,4 @@ redistributing the data outside this project.
 ## License
 
 Code is MIT licensed; see [LICENSE](LICENSE). Data files retain the attribution
-and source notes in [`projects/chemlab/README.md`](projects/chemlab/README.md).
+and source notes in [`core/README.md`](core/README.md).

@@ -4,7 +4,7 @@ Positions come from `xpos`/`ypos` in `elements.yml`; this module adds the two
 f-block placeholders and one stable color per category, so a renderer does not
 have to repeat either decision.
 
-    python3 projects/chemlab/table.py
+    python3 core/table.py
 """
 
 from __future__ import annotations

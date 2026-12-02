@@ -1,11 +1,9 @@
-"""Load and validate the polysaccharide repeat-unit table.
+"""Load and validate the basic-medicine table (`farm.yml`).
 
-Polysaccharides are not atom graphs yet: the sugar ring and the glycosidic
-stereochemistry are exactly where the molecule DSL stops. This module keeps the
-unambiguous part: the residue token, its formula, the linkage and the degree of
-polymerization.
+The file is deliberately a flat list, like the molecule library. Each medicine
+is defined by the same DSL; the formula is derived, not stored.
 
-    python3 projects/chemlab/polysaccharides.py
+    python3 core/farm.py
 """
 
 from __future__ import annotations
@@ -15,22 +13,18 @@ import json
 import re
 from pathlib import Path
 
+try:
+    from . import composition
+    from .molecule import MoleculeError, parse
+except ImportError:
+    import composition
+    from molecule import MoleculeError, parse
+
 ROOT = Path(__file__).resolve().parent
-DEFAULT_FILE = ROOT / 'polysaccharides.yml'
-REQUIRED = ('id', 'name', 'name_ru', 'syntax', 'linkage', 'structure', 'dp')
-SYNTAX_RE = re.compile(r'^(?P<unit>[a-z]+)\{(?P<count>[0-9]+)\}$')
+DEFAULT_FILE = ROOT / 'farm.yml'
+REQUIRED = ('id', 'name', 'name_ru', 'inn', 'syntax', 'drug_class', 'indication')
 ITEM_RE = re.compile(r'^\s*-\s+([a-z_]+):\s*(.*)$')
 FIELD_RE = re.compile(r'^\s+([a-z_]+):\s*(.*)$')
-
-# Residue formulas after the glycosidic water loss.
-UNIT_FORMULAS = {
-    'glc': 'C6H10O5',      # anhydroglucose
-    'fru': 'C6H10O5',      # anhydrofructose
-    'gal': 'C6H10O5',      # anhydrogalactose
-    'man': 'C6H10O5',      # anhydromannose
-    'xyl': 'C5H8O4',       # anhydoxylose
-    'glcnac': 'C8H13NO5',  # N-acetylglucosamine residue
-}
 
 
 def _value(text: str):
@@ -54,15 +48,15 @@ def _value(text: str):
 def load(path: Path = DEFAULT_FILE) -> list[dict]:
     entries: list[dict] = []
     current: dict | None = None
-    in_polymers = False
+    in_medicines = False
     for raw in path.read_text(encoding='utf-8').splitlines():
         line = raw.rstrip()
         if not line.strip() or line.lstrip().startswith('#'):
             continue
-        if line.strip() == 'polymers:':
-            in_polymers = True
+        if line.strip() == 'medicines:':
+            in_medicines = True
             continue
-        if not in_polymers:
+        if not in_medicines:
             continue
         match = ITEM_RE.match(line)
         if match:
@@ -76,19 +70,6 @@ def load(path: Path = DEFAULT_FILE) -> list[dict]:
     if current is not None:
         entries.append(current)
     return entries
-
-
-def parse_syntax(syntax: str) -> tuple[str, int]:
-    match = SYNTAX_RE.match(str(syntax).strip())
-    if not match:
-        raise ValueError(f'invalid polymer syntax {syntax!r}; expected unit{{count}}')
-    unit = match.group('unit')
-    if unit not in UNIT_FORMULAS:
-        raise ValueError(f'unknown repeat unit {unit!r}')
-    count = int(match.group('count'))
-    if count < 1:
-        raise ValueError('repeat count must be positive')
-    return unit, count
 
 
 def validate(entries: list[dict]) -> list[str]:
@@ -105,33 +86,30 @@ def validate(entries: list[dict]) -> list[str]:
         if not entry.get('syntax'):
             continue
         try:
-            unit, count = parse_syntax(str(entry['syntax']))
-        except ValueError as error:
-            errors.append(f'{label}: {error}')
+            molecule = parse(str(entry['syntax']))
+        except MoleculeError as error:
+            errors.append(f'{label}: syntax error: {error}')
             continue
-        if entry.get('dp') != count:
-            errors.append(f"{label}: dp {entry.get('dp')} != syntax count {count}")
-        if not entry.get('linkage'):
-            errors.append(f'{label}: missing linkage')
-        if entry.get('structure') not in {'linear', 'branched', 'highly branched'}:
-            errors.append(f"{label}: unsupported structure {entry.get('structure')!r}")
-        if not UNIT_FORMULAS.get(unit):
-            errors.append(f'{label}: no residue formula for {unit}')
+        if not molecule.atoms:
+            errors.append(f'{label}: parsed graph has no atoms')
+        if not molecule.formula():
+            errors.append(f'{label}: parsed graph has no formula')
     return errors
 
 
 def report(entries: list[dict]) -> list[dict]:
     rows = []
     for entry in entries:
-        unit, count = parse_syntax(str(entry['syntax']))
-        formula = f'({UNIT_FORMULAS[unit]})n'
+        molecule = parse(str(entry['syntax']))
         rows.append({
             'id': entry['id'],
-            'formula': formula,
-            'unit': unit,
-            'count': count,
-            'linkage': entry['linkage'],
-            'structure': entry['structure'],
+            'name': entry['name'],
+            'name_ru': entry['name_ru'],
+            'inn': entry['inn'],
+            'formula': molecule.formula(),
+            'mass': composition.molecular_mass(molecule),
+            'drug_class': entry['drug_class'],
+            'indication': entry['indication'],
             'syntax': entry['syntax'],
         })
     return rows
@@ -153,11 +131,11 @@ def main() -> None:
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return
-    print(f'{len(rows)} polysaccharides, residue formulas derived from the unit table')
+    print(f'{len(rows)} basic medicines, formulas derived from the DSL')
     for row in rows:
         print(
-            f"{row['id']:<14} {row['formula']:<12} "
-            f"dp {row['count']:>7}  {row['linkage']:<28} {row['structure']}"
+            f"{row['id']:<16} {row['formula']:<9} {row['mass']:>8.3f} g/mol  "
+            f"{row['drug_class']:<26} {row['indication']}"
         )
 
 

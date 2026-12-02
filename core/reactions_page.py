@@ -3,7 +3,7 @@
 Every card is one balanced record from `reactions.yml`: inputs, outputs, the
 enthalpy in joules, the catalyst and the derived equation.
 
-    python3 projects/chemlab/reactions_page.py
+    python3 core/reactions_page.py
 """
 
 from __future__ import annotations
