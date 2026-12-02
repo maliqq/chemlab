@@ -21,13 +21,14 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / 'particles-dist' / 'index.html'
 
-TYPE_ORDER = ['quark', 'lepton', 'gauge boson', 'scalar', 'baryon']
+TYPE_ORDER = ['quark', 'lepton', 'gauge boson', 'scalar', 'baryon', 'exotic hadron']
 TYPE_TITLES = {
     'quark': 'Кварки',
     'lepton': 'Лептоны',
     'gauge boson': 'Калибровочные бозоны',
     'scalar': 'Скаляр',
     'baryon': 'Барионы',
+    'exotic hadron': 'Экзотические адроны',
 }
 TYPE_SINGULAR = {
     'quark': 'кварк',
@@ -35,6 +36,7 @@ TYPE_SINGULAR = {
     'gauge boson': 'калибровочный бозон',
     'scalar': 'скаляр',
     'baryon': 'барион',
+    'exotic hadron': 'экзотический адрон',
 }
 TYPE_COLORS = {
     'quark': '#ff5a5f',
@@ -42,6 +44,7 @@ TYPE_COLORS = {
     'gauge boson': '#7fae9b',
     'scalar': '#d9a441',
     'baryon': '#607d8b',
+    'exotic hadron': '#a855f7',
 }
 INTERACTION_TITLES = {
     'strong': 'сильное',
@@ -53,6 +56,14 @@ INTERACTION_COLORS = {
     'electromagnetic': '#ff5a5f',
     'weak': '#1f4fff',
 }
+EXOTIC_TITLES = {
+    'tetraquark': 'тетракварк',
+    'pentaquark': 'пентакварк',
+    'hexaquark': 'гексакварк',
+    'glueball': 'глюбол',
+    'hybrid': 'гибридный мезон',
+}
+STATUS_TITLES = {'observed': 'наблюдаемый', 'candidate': 'кандидат'}
 TOPOLOGY_TITLES = {
     't-channel': 't-канал',
     's-channel': 's-канал',
@@ -74,21 +85,30 @@ def _mass(value: float) -> str:
 
 def _particle_card(row: dict) -> str:
     color = TYPE_COLORS[row['type']]
-    generation = (
-        f' · поколение {row["generation"]}' if row.get('generation') else ''
-    )
+    details = [row['name']]
+    if row.get('generation'):
+        details.append(f'поколение {row["generation"]}')
+    if row.get('exotic_kind'):
+        details.append(EXOTIC_TITLES[row['exotic_kind']])
+    if row.get('composition'):
+        details.append(row['composition'])
+    if row.get('status'):
+        details.append(STATUS_TITLES[row['status']])
+    details.append(TYPE_SINGULAR[row['type']])
     chips = ''.join(
         f'<span>{escape(INTERACTION_TITLES[item])}</span>'
         for item in row['interactions_list']
     )
     note = f'<p class="note">{escape(row["note"])}</p>' if row.get('note') else ''
+    long_symbol = len(row['symbol']) > 4
+    head_class = 'particle-head is-long' if long_symbol else 'particle-head'
     return (
-        f'<article class="particle" style="--type:{color}">'
-        '<header class="particle-head">'
+        f'<article class="particle" id="particle-{row["id"]}" style="--type:{color}">'
+        f'<header class="{head_class}">'
         f'<span class="particle-symbol">{escape(row["symbol"])}</span>'
         '<div>'
         f'<h3>{escape(row["name_ru"])}</h3>'
-        f'<p>{escape(row["name"])}{generation} · {escape(TYPE_SINGULAR[row["type"]])}</p>'
+        f'<p>{escape(" · ".join(details))}</p>'
         '</div>'
         '</header>'
         '<dl class="particle-facts">'
@@ -273,6 +293,7 @@ def _exchange_card(exchange: dict) -> str:
         f'<p class="process">{escape(exchange["process"])}</p>'
         '</header>'
         f'{_diagram(exchange)}'
+        f'<pre class="dsl"><code>{escape(particles.exchange_dsl(exchange))}</code></pre>'
         '<footer class="exchange-foot">'
         f'<span>{escape(TOPOLOGY_TITLES[exchange["topology"]])}</span>'
         f'<span>{escape(exchange.get("boson") or exchange.get("photon_in") or "—")}</span>'
@@ -327,7 +348,13 @@ def main() -> None:
         raise SystemExit(str(error)) from error
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(page, encoding='utf-8')
+    dsl = '# chem/lab Feynman exchange DSL\n\n' + ''.join(
+        f"{item['id']}: {particles.exchange_dsl(item)}\n"
+        for item in exchange_entries
+    )
+    (args.out.parent / 'exchanges.dsl').write_text(dsl, encoding='utf-8')
     print(args.out)
+    print(args.out.parent / 'exchanges.dsl')
 
 
 HTML_TEMPLATE = """<!doctype html>
@@ -506,6 +533,7 @@ HTML_TEMPLATE = """<!doctype html>
         margin-top: 14px;
       }
       .particle {
+        scroll-margin-top: 20px;
         padding: 13px 14px 14px;
         border: 1px solid var(--line);
         border-top: 3px solid var(--type);
@@ -541,6 +569,15 @@ HTML_TEMPLATE = """<!doctype html>
         font-size: 8px;
         letter-spacing: 0.04em;
         color: var(--muted);
+      }
+      .particle-head.is-long {
+        display: block;
+      }
+      .particle-head.is-long .particle-symbol {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 24px;
+        text-align: left;
       }
       .particle-facts {
         display: grid;
@@ -621,6 +658,22 @@ HTML_TEMPLATE = """<!doctype html>
         font-size: 10px;
         fill: var(--ink);
       }
+      .dsl {
+        margin: 0 0 5px;
+        padding: 6px 8px;
+        border: 1px dashed var(--line);
+        background: var(--paper);
+        overflow-x: auto;
+        font-family: var(--mono);
+        font-size: 8px;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      .dsl code { font: inherit; }
+      .particle:target {
+        border-color: var(--cobalt);
+        box-shadow: 4px 4px 0 color-mix(in srgb, var(--cobalt) 18%, transparent);
+      }
       .exchange-foot {
         display: flex;
         flex-wrap: wrap;
@@ -637,6 +690,24 @@ HTML_TEMPLATE = """<!doctype html>
         border: 1px solid var(--line);
         border-radius: 2px;
       }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .links a {
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: var(--paper-2);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+      .links a:hover { border-color: var(--ink); }
       footer.page-foot {
         max-width: 1360px;
         margin: 0 auto;
@@ -700,6 +771,11 @@ HTML_TEMPLATE = """<!doctype html>
         <div class="group-head"><h2>Базовые обмены</h2><span>%%EXCHANGE_COUNT%%</span></div>
         <div class="exchange-grid">%%EXCHANGES%%</div>
       </section>
+      <div class="links">
+        <a href="exchanges.dsl">DSL всех обменов ↓</a>
+        <a href="../standard-model/">Таблица Стандартной модели →</a>
+        <a href="../">chem/lab</a>
+      </div>
     </main>
 
     <footer class="page-foot">

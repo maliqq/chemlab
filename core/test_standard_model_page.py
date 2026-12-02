@@ -19,6 +19,8 @@ class StandardModelPageTest(unittest.TestCase):
         self.assertEqual(self.page.count('class="higgs"'), 1)
         self.assertIn('17', self.page)
         self.assertIn('Калибровочные бозоны', self.page)
+        self.assertIn('href="../particles/#particle-up"', self.page)
+        self.assertIn('href="../particles/#particle-higgs"', self.page)
 
     def test_generations_and_higgs(self):
         for name in (

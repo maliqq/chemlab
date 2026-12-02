@@ -267,3 +267,148 @@ particles:
     antiparticle: "n̄"
     interactions: "strong, electromagnetic, weak"
     note: "Composite udd baryon; free neutrons beta-decay."
+
+  # Exotic hadrons: colour-singlet multi-quark or gluon-rich candidates.
+  - id: "x_3872"
+    name: "X(3872)"
+    name_ru: "X(3872)"
+    symbol: "X(3872)"
+    type: "exotic hadron"
+    exotic_kind: "tetraquark"
+    composition: "cc̄uū"
+    status: "candidate"
+    mass_mev: 3871.65
+    charge: "0"
+    spin: "1"
+    color: false
+    antiparticle: "self"
+    interactions: "strong, electromagnetic, weak"
+    note: "The narrow charmonium-like state that launched the exotic-hadron era."
+
+  - id: "z_c_3900"
+    name: "Z_c(3900)+"
+    name_ru: "Z_c(3900)⁺"
+    symbol: "Z_c(3900)⁺"
+    type: "exotic hadron"
+    exotic_kind: "tetraquark"
+    composition: "cc̄u d̄"
+    status: "candidate"
+    mass_mev: 3887.1
+    charge: "1"
+    spin: "1"
+    color: false
+    antiparticle: "Z_c(3900)⁻"
+    interactions: "strong, electromagnetic, weak"
+    note: "Charged charmonium-like tetraquark candidate."
+
+  - id: "t_cc_plus"
+    name: "T_cc+"
+    name_ru: "T_cc⁺"
+    symbol: "T_cc⁺"
+    type: "exotic hadron"
+    exotic_kind: "tetraquark"
+    composition: "ccūd̄"
+    status: "candidate"
+    mass_mev: 3874.9
+    charge: "1"
+    spin: "1"
+    color: false
+    antiparticle: "T_cc⁻"
+    interactions: "strong, electromagnetic, weak"
+    note: "Doubly charmed tetraquark observed by LHCb in 2021."
+
+  - id: "p_c_4312"
+    name: "P_c(4312)+"
+    name_ru: "P_c(4312)⁺"
+    symbol: "P_c(4312)⁺"
+    type: "exotic hadron"
+    exotic_kind: "pentaquark"
+    composition: "uudcc̄"
+    status: "candidate"
+    mass_mev: 4311.9
+    charge: "1"
+    spin: "1/2"
+    color: false
+    antiparticle: "P_c(4312)⁻"
+    interactions: "strong, electromagnetic, weak"
+    note: "Hidden-charm pentaquark candidate."
+
+  - id: "p_c_4440"
+    name: "P_c(4440)+"
+    name_ru: "P_c(4440)⁺"
+    symbol: "P_c(4440)⁺"
+    type: "exotic hadron"
+    exotic_kind: "pentaquark"
+    composition: "uudcc̄"
+    status: "candidate"
+    mass_mev: 4440.3
+    charge: "1"
+    spin: "1/2"
+    color: false
+    antiparticle: "P_c(4440)⁻"
+    interactions: "strong, electromagnetic, weak"
+    note: "Second hidden-charm pentaquark candidate in the LHCb set."
+
+  - id: "d_star_2380"
+    name: "d*(2380)"
+    name_ru: "d*(2380)"
+    symbol: "d*(2380)"
+    type: "exotic hadron"
+    exotic_kind: "hexaquark"
+    composition: "uuddss"
+    status: "candidate"
+    mass_mev: 2380
+    charge: "0"
+    spin: "3"
+    color: false
+    antiparticle: "self"
+    interactions: "strong, electromagnetic, weak"
+    note: "Dibaryon resonance often described as a ΔΔ hexaquark."
+
+  - id: "f0_1710"
+    name: "f0(1710)"
+    name_ru: "f₀(1710)"
+    symbol: "f₀(1710)"
+    type: "exotic hadron"
+    exotic_kind: "glueball"
+    composition: "gg"
+    status: "candidate"
+    mass_mev: 1704
+    charge: "0"
+    spin: "0"
+    color: false
+    antiparticle: "self"
+    interactions: "strong"
+    note: "Scalar glueball candidate with a large gluonic component."
+
+  - id: "pi1_1600"
+    name: "pi1(1600)"
+    name_ru: "π₁(1600)"
+    symbol: "π₁(1600)"
+    type: "exotic hadron"
+    exotic_kind: "hybrid"
+    composition: "q q̄ g"
+    status: "candidate"
+    mass_mev: 1590
+    charge: "0"
+    spin: "1"
+    color: false
+    antiparticle: "self"
+    interactions: "strong, electromagnetic"
+    note: "Hybrid-meson candidate with an explicit gluonic excitation."
+
+  - id: "x_6900"
+    name: "X(6900)"
+    name_ru: "X(6900)"
+    symbol: "X(6900)"
+    type: "exotic hadron"
+    exotic_kind: "tetraquark"
+    composition: "cc̄cc̄"
+    status: "candidate"
+    mass_mev: 6900
+    charge: "0"
+    spin: "0"
+    color: false
+    antiparticle: "self"
+    interactions: "strong, electromagnetic, weak"
+    note: "Fully charmed tetraquark candidate seen in the di-J/ψ channel."

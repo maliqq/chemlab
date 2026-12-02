@@ -18,9 +18,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PARTICLES_FILE = ROOT / 'particles.yml'
 EXCHANGES_FILE = ROOT / 'exchanges.yml'
-PARTICLE_TYPES = {'quark', 'lepton', 'gauge boson', 'scalar', 'baryon'}
+PARTICLE_TYPES = {
+    'quark', 'lepton', 'gauge boson', 'scalar', 'baryon', 'exotic hadron'
+}
 INTERACTIONS = {'strong', 'electromagnetic', 'weak'}
-SPINS = {'0', '1/2', '1'}
+SPINS = {'0', '1/2', '1', '3/2', '2', '3'}
+EXOTIC_KINDS = {'tetraquark', 'pentaquark', 'hexaquark', 'glueball', 'hybrid'}
 TOPOLOGIES = {'t-channel', 's-channel', 'pair', 'decay', 'emission', 'compton'}
 TOPOLOGY_FIELDS = {
     't-channel': ('left_in', 'right_in', 'left_out', 'right_out', 'boson'),
@@ -170,6 +173,15 @@ def validate_particles(entries: list[dict]) -> list[str]:
             errors.append(f'{label}: {error}')
         if entry.get('generation') is not None and entry.get('generation') not in {1, 2, 3}:
             errors.append(f'{label}: generation must be 1, 2 or 3')
+        if entry.get('type') == 'exotic hadron':
+            if entry.get('exotic_kind') not in EXOTIC_KINDS:
+                errors.append(f'{label}: unknown exotic_kind {entry.get("exotic_kind")!r}')
+            if entry.get('composition') is not None and (
+                not isinstance(entry['composition'], str) or not entry['composition'].strip()
+            ):
+                errors.append(f'{label}: composition must be a non-empty label')
+            if entry.get('status') not in {'observed', 'candidate'}:
+                errors.append(f'{label}: exotic status must be observed or candidate')
         if not isinstance(entry.get('antiparticle'), str) or not entry['antiparticle'].strip():
             errors.append(f'{label}: antiparticle must be a non-empty label')
     return errors
@@ -201,6 +213,36 @@ def validate_exchanges(entries: list[dict]) -> list[str]:
     return errors
 
 
+
+def exchange_dsl(exchange: dict) -> str:
+    """Return the canonical one-line DSL for a Feynman exchange."""
+    topology = exchange['topology']
+    if topology in {'t-channel', 's-channel'}:
+        return (
+            f"{topology} {exchange['left_in']} {exchange['right_in']} -> "
+            f"{exchange['left_out']} {exchange['right_out']} | {exchange['boson']}"
+        )
+    if topology == 'pair':
+        return (
+            f"pair {exchange['boson']} -> "
+            f"{exchange['left_out']} + {exchange['right_out']}"
+        )
+    if topology == 'decay':
+        return (
+            f"decay {exchange['incoming']} -> {exchange['outgoing']} + "
+            f"{exchange['boson']} -> {exchange['product_left']} + "
+            f"{exchange['product_right']}"
+        )
+    if topology == 'emission':
+        return (
+            f"emission {exchange['incoming']} -> "
+            f"{exchange['outgoing']} + {exchange['boson']}"
+        )
+    return (
+        f"compton {exchange['fermion_in']} + {exchange['photon_in']} -> "
+        f"{exchange['fermion_out']} + {exchange['photon_out']}"
+    )
+
 def validate(particles: list[dict], exchanges: list[dict]) -> list[str]:
     return validate_particles(particles) + validate_exchanges(exchanges)
 
@@ -222,6 +264,7 @@ def main() -> None:
     parser.add_argument('--particles', type=Path, default=PARTICLES_FILE)
     parser.add_argument('--exchanges', type=Path, default=EXCHANGES_FILE)
     parser.add_argument('--json', action='store_true')
+    parser.add_argument('--dsl', action='store_true')
     args = parser.parse_args()
 
     particles = load_particles(args.particles)
@@ -233,6 +276,10 @@ def main() -> None:
         raise SystemExit(1)
 
     rows = particle_report(particles)
+    if args.dsl:
+        for exchange in exchanges:
+            print(f"{exchange['id']}: {exchange_dsl(exchange)}")
+        return
     if args.json:
         print(json.dumps(
             {'particles': rows, 'exchanges': exchanges},

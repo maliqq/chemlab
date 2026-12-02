@@ -21,7 +21,7 @@ YAML data, not stored twice.
   clickable atom cards.
 - [Reactions](https://chemlab.korgoo.kg/reactions/): 13 balanced reactions with
   inputs, outputs, masses, kJ and joules, and catalysts.
-- [Particles](https://chemlab.korgoo.kg/particles/): 20 particle records,
+- [Particles](https://chemlab.korgoo.kg/particles/): 29 particle records,
   quark/lepton/gauge/scalar/baryon cards and eight basic Feynman exchanges.
 - [Standard Model](https://chemlab.korgoo.kg/standard-model/): 17 fundamental
   fields in three generations, gauge bosons and the Higgs scalar.
@@ -45,9 +45,9 @@ YAML data, not stored twice.
   equations by molecule id, `energy_j` in joules per equation, optional
   catalyst.
 - [Particles](https://raw.githubusercontent.com/maliqq/chemlab/main/core/particles.yml):
-  20 particle records with charge, mass, spin, generation and interactions.
+  29 particle records with charge, mass, spin, generation, exotic kind and interactions.
 - [Exchanges](https://raw.githubusercontent.com/maliqq/chemlab/main/core/exchanges.yml):
-  eight Feynman diagrams by topology.
+  eight Feynman diagrams by topology; the page also serves `exchanges.dsl`.
 - [Geometry](https://raw.githubusercontent.com/maliqq/chemlab/main/core/geometry.yml):
   atom-centric angles and bond lengths.
 - [Biopolymers](https://raw.githubusercontent.com/maliqq/chemlab/main/core/biopolymers.yml):

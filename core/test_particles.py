@@ -12,16 +12,16 @@ class ParticleCatalogTest(unittest.TestCase):
         cls.by_id = {entry['id']: entry for entry in cls.particles}
 
     def test_library_is_valid(self):
-        self.assertEqual(len(self.particles), 20)
+        self.assertEqual(len(self.particles), 29)
         self.assertEqual(len(self.exchanges), 8)
         self.assertEqual(particles.validate(self.particles, self.exchanges), [])
-        self.assertEqual(len(self.by_id), 20)
+        self.assertEqual(len(self.by_id), 29)
 
     def test_particle_types_and_interactions(self):
         types = {entry['type'] for entry in self.particles}
         self.assertEqual(
             types,
-            {'quark', 'lepton', 'gauge boson', 'scalar', 'baryon'},
+            {'quark', 'lepton', 'gauge boson', 'scalar', 'baryon', 'exotic hadron'},
         )
         self.assertEqual(particles.interaction_list('strong, weak'), ['strong', 'weak'])
         self.assertEqual(
@@ -44,6 +44,14 @@ class ParticleCatalogTest(unittest.TestCase):
         self.assertIsNone(self.by_id['higgs'].get('generation'))
         self.assertEqual(self.by_id['proton']['name_ru'], 'Протон')
         self.assertEqual(self.by_id['neutron']['mass_mev'], 939.565)
+        self.assertEqual(self.by_id['x_3872']['exotic_kind'], 'tetraquark')
+        self.assertEqual(self.by_id['p_c_4312']['exotic_kind'], 'pentaquark')
+        self.assertEqual(self.by_id['f0_1710']['exotic_kind'], 'glueball')
+        self.assertEqual(self.by_id['t_cc_plus']['status'], 'candidate')
+        self.assertEqual(
+            particles.exchange_dsl(self.exchanges[0]),
+            't-channel e⁻ e⁻ -> e⁻ e⁻ | γ',
+        )
 
     def test_every_exchange_has_its_topology_fields(self):
         for exchange in self.exchanges:
