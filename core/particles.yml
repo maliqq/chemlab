@@ -1,0 +1,269 @@
+# Fundamental particles, one Higgs scalar and two composite baryons.
+#
+# charge is written as a fraction so +2/3 and -1/3 stay exact.
+# mass_mev is the Particle Data Group approximate mass in MeV.
+# interactions: strong, electromagnetic, weak.
+
+particles:
+  - id: "up"
+    name: "Up quark"
+    name_ru: "Верхний кварк"
+    symbol: "u"
+    type: "quark"
+    generation: 1
+    mass_mev: 2.16
+    charge: "2/3"
+    spin: "1/2"
+    color: true
+    antiparticle: "ū"
+    interactions: "strong, electromagnetic, weak"
+    note: "Lightest quark; proton has two."
+
+  - id: "down"
+    name: "Down quark"
+    name_ru: "Нижний кварк"
+    symbol: "d"
+    type: "quark"
+    generation: 1
+    mass_mev: 4.67
+    charge: "-1/3"
+    spin: "1/2"
+    color: true
+    antiparticle: "d̄"
+    interactions: "strong, electromagnetic, weak"
+    note: "Beta decay turns a down quark into an up quark."
+
+  - id: "charm"
+    name: "Charm quark"
+    name_ru: "Очарованный кварк"
+    symbol: "c"
+    type: "quark"
+    generation: 2
+    mass_mev: 1270
+    charge: "2/3"
+    spin: "1/2"
+    color: true
+    antiparticle: "c̄"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "strange"
+    name: "Strange quark"
+    name_ru: "Странный кварк"
+    symbol: "s"
+    type: "quark"
+    generation: 2
+    mass_mev: 93.4
+    charge: "-1/3"
+    spin: "1/2"
+    color: true
+    antiparticle: "s̄"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "top"
+    name: "Top quark"
+    name_ru: "Истинный кварк"
+    symbol: "t"
+    type: "quark"
+    generation: 3
+    mass_mev: 172570
+    charge: "2/3"
+    spin: "1/2"
+    color: true
+    antiparticle: "t̄"
+    interactions: "strong, electromagnetic, weak"
+    note: "Heaviest known elementary particle."
+
+  - id: "bottom"
+    name: "Bottom quark"
+    name_ru: "Прелестный кварк"
+    symbol: "b"
+    type: "quark"
+    generation: 3
+    mass_mev: 4180
+    charge: "-1/3"
+    spin: "1/2"
+    color: true
+    antiparticle: "b̄"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "electron"
+    name: "Electron"
+    name_ru: "Электрон"
+    symbol: "e⁻"
+    type: "lepton"
+    generation: 1
+    mass_mev: 0.511
+    charge: "-1"
+    spin: "1/2"
+    color: false
+    antiparticle: "e⁺"
+    interactions: "electromagnetic, weak"
+
+  - id: "electron_neutrino"
+    name: "Electron neutrino"
+    name_ru: "Электронное нейтрино"
+    symbol: "νₑ"
+    type: "lepton"
+    generation: 1
+    mass_mev: 0.0
+    charge: "0"
+    spin: "1/2"
+    color: false
+    antiparticle: "ν̄ₑ"
+    interactions: "weak"
+    note: "Non-zero mass is below current direct resolution."
+
+  - id: "muon"
+    name: "Muon"
+    name_ru: "Мюон"
+    symbol: "μ⁻"
+    type: "lepton"
+    generation: 2
+    mass_mev: 105.658
+    charge: "-1"
+    spin: "1/2"
+    color: false
+    antiparticle: "μ⁺"
+    interactions: "electromagnetic, weak"
+
+  - id: "muon_neutrino"
+    name: "Muon neutrino"
+    name_ru: "Мюонное нейтрино"
+    symbol: "ν_μ"
+    type: "lepton"
+    generation: 2
+    mass_mev: 0.0
+    charge: "0"
+    spin: "1/2"
+    color: false
+    antiparticle: "ν̄_μ"
+    interactions: "weak"
+
+  - id: "tau"
+    name: "Tau"
+    name_ru: "Тау-лептон"
+    symbol: "τ⁻"
+    type: "lepton"
+    generation: 3
+    mass_mev: 1776.86
+    charge: "-1"
+    spin: "1/2"
+    color: false
+    antiparticle: "τ⁺"
+    interactions: "electromagnetic, weak"
+
+  - id: "tau_neutrino"
+    name: "Tau neutrino"
+    name_ru: "Тау-нейтрино"
+    symbol: "ν_τ"
+    type: "lepton"
+    generation: 3
+    mass_mev: 0.0
+    charge: "0"
+    spin: "1/2"
+    color: false
+    antiparticle: "ν̄_τ"
+    interactions: "weak"
+
+  - id: "photon"
+    name: "Photon"
+    name_ru: "Фотон"
+    symbol: "γ"
+    type: "gauge boson"
+    mass_mev: 0.0
+    charge: "0"
+    spin: "1"
+    color: false
+    antiparticle: "self"
+    interactions: "electromagnetic"
+    note: "Carrier of the electromagnetic force."
+
+  - id: "gluon"
+    name: "Gluon"
+    name_ru: "Глюон"
+    symbol: "g"
+    type: "gauge boson"
+    mass_mev: 0.0
+    charge: "0"
+    spin: "1"
+    color: true
+    antiparticle: "self"
+    interactions: "strong"
+    note: "Carries colour charge and binds quarks."
+
+  - id: "w_minus"
+    name: "W− boson"
+    name_ru: "W⁻-бозон"
+    symbol: "W⁻"
+    type: "gauge boson"
+    mass_mev: 80377
+    charge: "-1"
+    spin: "1"
+    color: false
+    antiparticle: "W⁺"
+    interactions: "weak"
+    note: "Charged-current weak boson; beta decay emits it."
+
+  - id: "w_plus"
+    name: "W+ boson"
+    name_ru: "W⁺-бозон"
+    symbol: "W⁺"
+    type: "gauge boson"
+    mass_mev: 80377
+    charge: "1"
+    spin: "1"
+    color: false
+    antiparticle: "W⁻"
+    interactions: "weak"
+
+  - id: "z_boson"
+    name: "Z boson"
+    name_ru: "Z-бозон"
+    symbol: "Z"
+    type: "gauge boson"
+    mass_mev: 91188
+    charge: "0"
+    spin: "1"
+    color: false
+    antiparticle: "self"
+    interactions: "weak"
+    note: "Neutral-current weak boson."
+
+  - id: "higgs"
+    name: "Higgs boson"
+    name_ru: "Бозон Хиггса"
+    symbol: "H"
+    type: "scalar"
+    mass_mev: 125250
+    charge: "0"
+    spin: "0"
+    color: false
+    antiparticle: "self"
+    interactions: "weak"
+    note: "Quantum of the Higgs field; couples by mass."
+
+  - id: "proton"
+    name: "Proton"
+    name_ru: "Протон"
+    symbol: "p"
+    type: "baryon"
+    mass_mev: 938.272
+    charge: "1"
+    spin: "1/2"
+    color: false
+    antiparticle: "p̄"
+    interactions: "strong, electromagnetic, weak"
+    note: "Composite uud baryon."
+
+  - id: "neutron"
+    name: "Neutron"
+    name_ru: "Нейтрон"
+    symbol: "n"
+    type: "baryon"
+    mass_mev: 939.565
+    charge: "0"
+    spin: "1/2"
+    color: false
+    antiparticle: "n̄"
+    interactions: "strong, electromagnetic, weak"
+    note: "Composite udd baryon; free neutrons beta-decay."

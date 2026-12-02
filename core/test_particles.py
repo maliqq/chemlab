@@ -1,0 +1,86 @@
+import copy
+import unittest
+
+import particles
+
+
+class ParticleCatalogTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.particles = particles.load_particles()
+        cls.exchanges = particles.load_exchanges()
+        cls.by_id = {entry['id']: entry for entry in cls.particles}
+
+    def test_library_is_valid(self):
+        self.assertEqual(len(self.particles), 20)
+        self.assertEqual(len(self.exchanges), 8)
+        self.assertEqual(particles.validate(self.particles, self.exchanges), [])
+        self.assertEqual(len(self.by_id), 20)
+
+    def test_particle_types_and_interactions(self):
+        types = {entry['type'] for entry in self.particles}
+        self.assertEqual(
+            types,
+            {'quark', 'lepton', 'gauge boson', 'scalar', 'baryon'},
+        )
+        self.assertEqual(particles.interaction_list('strong, weak'), ['strong', 'weak'])
+        self.assertEqual(
+            set(particles.interaction_list(self.by_id['up']['interactions'])),
+            {'strong', 'electromagnetic', 'weak'},
+        )
+        self.assertEqual(
+            particles.interaction_list(self.by_id['photon']['interactions']),
+            ['electromagnetic'],
+        )
+
+    def test_exact_charges(self):
+        self.assertEqual(particles.charge_label(self.by_id['up']['charge']), '+2/3')
+        self.assertEqual(particles.charge_label(self.by_id['down']['charge']), '-1/3')
+        self.assertEqual(particles.charge_label(self.by_id['electron']['charge']), '-1')
+        self.assertEqual(particles.charge_label(self.by_id['photon']['charge']), '0')
+
+    def test_generations_and_composites(self):
+        self.assertEqual(self.by_id['top']['generation'], 3)
+        self.assertIsNone(self.by_id['higgs'].get('generation'))
+        self.assertEqual(self.by_id['proton']['name_ru'], 'Протон')
+        self.assertEqual(self.by_id['neutron']['mass_mev'], 939.565)
+
+    def test_every_exchange_has_its_topology_fields(self):
+        for exchange in self.exchanges:
+            for field in particles.TOPOLOGY_FIELDS[exchange['topology']]:
+                self.assertIn(field, exchange, exchange['id'])
+            self.assertIn(exchange['interaction'], particles.INTERACTIONS)
+
+    def test_invalid_particle_cases(self):
+        broken = copy.deepcopy(self.particles)
+        broken[0]['charge'] = '7/3'
+        self.assertTrue(particles.validate(broken, self.exchanges))
+
+        broken = copy.deepcopy(self.particles)
+        broken[1]['id'] = broken[0]['id']
+        self.assertTrue(particles.validate(broken, self.exchanges))
+
+        broken = copy.deepcopy(self.particles)
+        broken[0]['interactions'] = 'gravity'
+        self.assertTrue(particles.validate(broken, self.exchanges))
+
+        broken = copy.deepcopy(self.particles)
+        del broken[0]['spin']
+        self.assertTrue(particles.validate(broken, self.exchanges))
+
+    def test_invalid_exchange_cases(self):
+        broken = copy.deepcopy(self.exchanges)
+        broken[0]['topology'] = 'loop'
+        self.assertTrue(particles.validate(self.particles, broken))
+
+        broken = copy.deepcopy(self.exchanges)
+        del broken[3]['product_left']
+        self.assertTrue(particles.validate(self.particles, broken))
+
+        broken = copy.deepcopy(self.exchanges)
+        broken[0]['interaction'] = 'gravity'
+        self.assertTrue(particles.validate(self.particles, broken))
+
+
+if __name__ == '__main__':
+    unittest.main()
