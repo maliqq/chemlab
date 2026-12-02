@@ -1,0 +1,28 @@
+# Atom-centric geometry: sit on the center, look at the peers, know the angles.
+# Classic VSEPR trio: H2O 104.5, NH3 107.0, CH4 109.471.
+# `centers` is JSON so the flat loader can read nested peers and angles.
+geometries:
+  - id: "water"
+    molecule: "water"
+    centers: [{"atom":"O","index":0,"context":{"shape":"bent","hybridization":"sp3","lone_pairs":2,"implicit_h":2},"peers":[{"name":"H1","slot":"H1","element":"H","length_a":0.958},{"name":"H2","slot":"H2","element":"H","length_a":0.958}],"angles":[{"between":["H1","H2"],"degrees":104.5}]}]
+  - id: "ammonia"
+    molecule: "ammonia"
+    centers: [{"atom":"N","index":0,"context":{"shape":"trigonal_pyramidal","hybridization":"sp3","lone_pairs":1,"implicit_h":3},"peers":[{"name":"H1","slot":"H1","element":"H","length_a":1.012},{"name":"H2","slot":"H2","element":"H","length_a":1.012},{"name":"H3","slot":"H3","element":"H","length_a":1.012}],"angles":[{"between":["H1","H2"],"degrees":107.0},{"between":["H1","H3"],"degrees":107.0},{"between":["H2","H3"],"degrees":107.0}]}]
+  - id: "methane"
+    molecule: "methane"
+    centers: [{"atom":"C","index":0,"context":{"shape":"tetrahedral","hybridization":"sp3","implicit_h":4},"peers":[{"name":"H1","slot":"H1","element":"H","length_a":1.087},{"name":"H2","slot":"H2","element":"H","length_a":1.087},{"name":"H3","slot":"H3","element":"H","length_a":1.087},{"name":"H4","slot":"H4","element":"H","length_a":1.087}],"angles":"tetrahedral"}]
+  - id: "carbon_dioxide"
+    molecule: "carbon_dioxide"
+    centers: [{"atom":"C","index":1,"context":{"shape":"linear","hybridization":"sp","lone_pairs":0,"implicit_h":0},"peers":[{"name":"O1","index":0,"element":"O","length_a":1.16},{"name":"O2","index":2,"element":"O","length_a":1.16}],"angles":[{"between":["O1","O2"],"degrees":180.0}]}]
+  - id: "ethane"
+    molecule: "ethane"
+    centers: [{"atom":"C","index":0,"context":{"shape":"tetrahedral","hybridization":"sp3","implicit_h":3},"peers":[{"name":"C2","index":1,"element":"C","length_a":1.535},{"name":"H1","slot":"H1","element":"H","length_a":1.094},{"name":"H2","slot":"H2","element":"H","length_a":1.094},{"name":"H3","slot":"H3","element":"H","length_a":1.094}],"angles":"tetrahedral"},{"atom":"C","index":1,"context":{"shape":"tetrahedral","hybridization":"sp3","implicit_h":3},"peers":[{"name":"C1","index":0,"element":"C","length_a":1.535},{"name":"H1","slot":"H1","element":"H","length_a":1.094},{"name":"H2","slot":"H2","element":"H","length_a":1.094},{"name":"H3","slot":"H3","element":"H","length_a":1.094}],"angles":"tetrahedral"}]
+  - id: "ethylene"
+    molecule: "ethylene"
+    centers: [{"atom":"C","index":0,"context":{"shape":"trigonal_planar","hybridization":"sp2","implicit_h":2},"peers":[{"name":"C2","index":1,"element":"C","length_a":1.339},{"name":"H1","slot":"H1","element":"H","length_a":1.087},{"name":"H2","slot":"H2","element":"H","length_a":1.087}],"angles":"trigonal_planar"},{"atom":"C","index":1,"context":{"shape":"trigonal_planar","hybridization":"sp2","implicit_h":2},"peers":[{"name":"C1","index":0,"element":"C","length_a":1.339},{"name":"H1","slot":"H1","element":"H","length_a":1.087},{"name":"H2","slot":"H2","element":"H","length_a":1.087}],"angles":"trigonal_planar"}]
+  - id: "acetylene"
+    molecule: "acetylene"
+    centers: [{"atom":"C","index":0,"context":{"shape":"linear","hybridization":"sp","implicit_h":1},"peers":[{"name":"C2","index":1,"element":"C","length_a":1.203},{"name":"H1","slot":"H1","element":"H","length_a":1.063}],"angles":"linear"},{"atom":"C","index":1,"context":{"shape":"linear","hybridization":"sp","implicit_h":1},"peers":[{"name":"C1","index":0,"element":"C","length_a":1.203},{"name":"H1","slot":"H1","element":"H","length_a":1.063}],"angles":"linear"}]
+  - id: "benzene"
+    molecule: "benzene"
+    centers: [{"atom":"C","index":0,"context":{"shape":"trigonal_planar","hybridization":"sp2","implicit_h":1},"peers":[{"name":"Cleft","index":5,"element":"C","length_a":1.397},{"name":"Cright","index":1,"element":"C","length_a":1.397},{"name":"H","slot":"H1","element":"H","length_a":1.084}],"angles":"trigonal_planar"},{"atom":"C","index":1,"context":{"shape":"trigonal_planar","hybridization":"sp2","implicit_h":1},"peers":[{"name":"Cleft","index":0,"element":"C","length_a":1.397},{"name":"Cright","index":2,"element":"C","length_a":1.397},{"name":"H","slot":"H1","element":"H","length_a":1.084}],"angles":"trigonal_planar"},{"atom":"C","index":2,"context":{"shape":"trigonal_planar","hybridization":"sp2","implicit_h":1},"peers":[{"name":"Cleft","index":1,"element":"C","length_a":1.397},{"name":"Cright","index":3,"element":"C","length_a":1.397},{"name":"H","slot":"H1","element":"H","length_a":1.084}],"angles":"trigonal_planar"},{"atom":"C","index":3,"context":{"shape":"trigonal_planar","hybridization":"sp2","implicit_h":1},"peers":[{"name":"Cleft","index":2,"element":"C","length_a":1.397},{"name":"Cright","index":4,"element":"C","length_a":1.397},{"name":"H","slot":"H1","element":"H","length_a":1.084}],"angles":"trigonal_planar"},{"atom":"C","index":4,"context":{"shape":"trigonal_planar","hybridization":"sp2","implicit_h":1},"peers":[{"name":"Cleft","index":3,"element":"C","length_a":1.397},{"name":"Cright","index":5,"element":"C","length_a":1.397},{"name":"H","slot":"H1","element":"H","length_a":1.084}],"angles":"trigonal_planar"},{"atom":"C","index":5,"context":{"shape":"trigonal_planar","hybridization":"sp2","implicit_h":1},"peers":[{"name":"Cleft","index":4,"element":"C","length_a":1.397},{"name":"Cright","index":0,"element":"C","length_a":1.397},{"name":"H","slot":"H1","element":"H","length_a":1.084}],"angles":"trigonal_planar"}]

@@ -1,0 +1,30 @@
+# Machine-readable DNA/RNA/protein examples.
+#
+# `pairs` is an explicit zero-based list of [i, j] base pairs. There is no
+# dot-bracket string: the list is the source of truth, and loops are computed.
+biopolymers:
+  - id: "dna_hairpin"
+    type: "dna"
+    sequence: "GGGAAACCC"
+    pairs: [[0, 8], [1, 7], [2, 6]]
+    note: "Three-base-pair stem and a three-base hairpin loop."
+  - id: "rna_hairpin"
+    type: "rna"
+    sequence: "GGGAAACCC"
+    pairs: [[0, 8], [1, 7], [2, 6]]
+    note: "Same topology as the DNA hairpin."
+  - id: "dna_internal_loop"
+    type: "dna"
+    sequence: "GAGCCCCCCCAC"
+    pairs: [[0, 11], [2, 9]]
+    note: "Outer pair plus an inner pair; one unpaired base on each side."
+  - id: "dna_codon_literal"
+    type: "dna"
+    sequence: "ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG"
+    pairs: []
+    note: "Literal coding sequence used for translation and codon checks."
+  - id: "peptide_literal"
+    type: "protein"
+    sequence: "MKWVTFISLL"
+    pairs: []
+    note: "Literal peptide; codons do not apply."

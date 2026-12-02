@@ -1,0 +1,5657 @@
+meta:
+  title: "Периодическая таблица элементов"
+  count: 118
+  source: "https://github.com/Bowserinator/Periodic-Table-JSON"
+  isotope_source: "mendeleev (CIAAW/NUBASE-derived isotope table)"
+  retrieved: "2026-12-01"
+  note: "Фактические поля; русские названия добавлены локально. Природные изотопы перечислены все; для элементов без природных изотопов указан изотоп с массовым числом, ближайшим к табличной атомной массе."
+physics:
+  coulomb_constant: 8.9875517923e9
+  elementary_charge_c: 1.602176634e-19
+  bohr_radius_m: 5.29177210903e-11
+  note: "Кулоновское притяжение ядра: V(r) = -k * Z * e^2 / r. nuclear_charge хранит Z, first_ionization_ev — измеренную энергию связи внешнего электрона."
+elements:
+  - number: 1
+    symbol: "H"
+    name: "Hydrogen"
+    name_ru: "Водород"
+    atomic_mass: 1.008
+    category: "nonmetal"
+    group: 1
+    period: 1
+    block: "s"
+    phase: "gas"
+    protons: 1
+    neutrons: 0
+    electrons: 1
+    shells: [1]
+    reference_isotope: 1
+    nuclear_charge: 1
+    first_ionization_ev: 13.598
+    electron_affinity_ev: 0.754
+    electron_configuration: "1s1"
+    electronegativity: 2.2
+    density_g_cm3: 8.988e-05
+    melt_k: 13.99
+    boil_k: 20.271
+    xpos: 1
+    ypos: 1
+    isotopes:
+      - mass_number: 1
+        abundance_percent: 99.9855
+        neutrons: 0
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 2
+        abundance_percent: 0.0145
+        neutrons: 1
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 2
+    symbol: "He"
+    name: "Helium"
+    name_ru: "Гелий"
+    atomic_mass: 4.0026022
+    category: "noble gas"
+    group: 18
+    period: 1
+    block: "s"
+    phase: "gas"
+    protons: 2
+    neutrons: 2
+    electrons: 2
+    shells: [2]
+    reference_isotope: 4
+    nuclear_charge: 2
+    first_ionization_ev: 24.587
+    electron_affinity_ev: -0.497
+    electron_configuration: "1s2"
+    electronegativity: null
+    density_g_cm3: 0.0001786
+    melt_k: 0.95
+    boil_k: 4.222
+    xpos: 18
+    ypos: 1
+    isotopes:
+      - mass_number: 3
+        abundance_percent: 0.0002
+        neutrons: 1
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 4
+        abundance_percent: 99.9998
+        neutrons: 2
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 3
+    symbol: "Li"
+    name: "Lithium"
+    name_ru: "Литий"
+    atomic_mass: 6.94
+    category: "alkali metal"
+    group: 1
+    period: 2
+    block: "s"
+    phase: "solid"
+    protons: 3
+    neutrons: 4
+    electrons: 3
+    shells: [2, 1]
+    reference_isotope: 7
+    nuclear_charge: 3
+    first_ionization_ev: 5.391
+    electron_affinity_ev: 0.618
+    electron_configuration: "[He] 2s1"
+    electronegativity: 0.98
+    density_g_cm3: 0.534
+    melt_k: 453.65
+    boil_k: 1603
+    xpos: 1
+    ypos: 2
+    isotopes:
+      - mass_number: 6
+        abundance_percent: 4.85
+        neutrons: 3
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 7
+        abundance_percent: 95.15
+        neutrons: 4
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 4
+    symbol: "Be"
+    name: "Beryllium"
+    name_ru: "Бериллий"
+    atomic_mass: 9.01218315
+    category: "alkaline earth metal"
+    group: 2
+    period: 2
+    block: "s"
+    phase: "solid"
+    protons: 4
+    neutrons: 5
+    electrons: 4
+    shells: [2, 2]
+    reference_isotope: 9
+    nuclear_charge: 4
+    first_ionization_ev: 9.323
+    electron_affinity_ev: -0.497
+    electron_configuration: "[He] 2s2"
+    electronegativity: 1.57
+    density_g_cm3: 1.85
+    melt_k: 1560
+    boil_k: 2742
+    xpos: 2
+    ypos: 2
+    isotopes:
+      - mass_number: 9
+        abundance_percent: 100.0
+        neutrons: 5
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 5
+    symbol: "B"
+    name: "Boron"
+    name_ru: "Бор"
+    atomic_mass: 10.81
+    category: "metalloid"
+    group: 13
+    period: 2
+    block: "p"
+    phase: "solid"
+    protons: 5
+    neutrons: 6
+    electrons: 5
+    shells: [2, 3]
+    reference_isotope: 11
+    nuclear_charge: 5
+    first_ionization_ev: 8.298
+    electron_affinity_ev: 0.28
+    electron_configuration: "[He] 2s2 2p1"
+    electronegativity: 2.04
+    density_g_cm3: 2.08
+    melt_k: 2349
+    boil_k: 4200
+    xpos: 13
+    ypos: 2
+    isotopes:
+      - mass_number: 10
+        abundance_percent: 19.65
+        neutrons: 5
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 11
+        abundance_percent: 80.35
+        neutrons: 6
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 6
+    symbol: "C"
+    name: "Carbon"
+    name_ru: "Углерод"
+    atomic_mass: 12.011
+    category: "nonmetal"
+    group: 14
+    period: 2
+    block: "p"
+    phase: "solid"
+    protons: 6
+    neutrons: 6
+    electrons: 6
+    shells: [2, 4]
+    reference_isotope: 12
+    nuclear_charge: 6
+    first_ionization_ev: 11.261
+    electron_affinity_ev: 1.262
+    electron_configuration: "[He] 2s2 2p2"
+    electronegativity: 2.55
+    density_g_cm3: 1.821
+    melt_k: 3915
+    boil_k: 3915
+    xpos: 14
+    ypos: 2
+    isotopes:
+      - mass_number: 12
+        abundance_percent: 98.94
+        neutrons: 6
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 13
+        abundance_percent: 1.06
+        neutrons: 7
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 7
+    symbol: "N"
+    name: "Nitrogen"
+    name_ru: "Азот"
+    atomic_mass: 14.007
+    category: "nonmetal"
+    group: 15
+    period: 2
+    block: "p"
+    phase: "gas"
+    protons: 7
+    neutrons: 7
+    electrons: 7
+    shells: [2, 5]
+    reference_isotope: 14
+    nuclear_charge: 7
+    first_ionization_ev: 14.534
+    electron_affinity_ev: -0.07
+    electron_configuration: "[He] 2s2 2p3"
+    electronegativity: 3.04
+    density_g_cm3: 0.001251
+    melt_k: 63.15
+    boil_k: 77.355
+    xpos: 15
+    ypos: 2
+    isotopes:
+      - mass_number: 14
+        abundance_percent: 99.6205
+        neutrons: 7
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 15
+        abundance_percent: 0.3795
+        neutrons: 8
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 8
+    symbol: "O"
+    name: "Oxygen"
+    name_ru: "Кислород"
+    atomic_mass: 15.999
+    category: "nonmetal"
+    group: 16
+    period: 2
+    block: "p"
+    phase: "gas"
+    protons: 8
+    neutrons: 8
+    electrons: 8
+    shells: [2, 6]
+    reference_isotope: 16
+    nuclear_charge: 8
+    first_ionization_ev: 13.618
+    electron_affinity_ev: 1.461
+    electron_configuration: "[He] 2s2 2p4"
+    electronegativity: 3.44
+    density_g_cm3: 0.001429
+    melt_k: 54.36
+    boil_k: 90.188
+    xpos: 16
+    ypos: 2
+    isotopes:
+      - mass_number: 16
+        abundance_percent: 99.757
+        neutrons: 8
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 17
+        abundance_percent: 0.03835
+        neutrons: 9
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 18
+        abundance_percent: 0.2045
+        neutrons: 10
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 9
+    symbol: "F"
+    name: "Fluorine"
+    name_ru: "Фтор"
+    atomic_mass: 18.9984031636
+    category: "halogen"
+    group: 17
+    period: 2
+    block: "p"
+    phase: "gas"
+    protons: 9
+    neutrons: 10
+    electrons: 9
+    shells: [2, 7]
+    reference_isotope: 19
+    nuclear_charge: 9
+    first_ionization_ev: 17.422
+    electron_affinity_ev: 3.401
+    electron_configuration: "[He] 2s2 2p5"
+    electronegativity: 3.98
+    density_g_cm3: 0.001696
+    melt_k: 53.48
+    boil_k: 85.03
+    xpos: 17
+    ypos: 2
+    isotopes:
+      - mass_number: 19
+        abundance_percent: 100.0
+        neutrons: 10
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 10
+    symbol: "Ne"
+    name: "Neon"
+    name_ru: "Неон"
+    atomic_mass: 20.17976
+    category: "noble gas"
+    group: 18
+    period: 2
+    block: "p"
+    phase: "gas"
+    protons: 10
+    neutrons: 10
+    electrons: 10
+    shells: [2, 8]
+    reference_isotope: 20
+    nuclear_charge: 10
+    first_ionization_ev: 21.565
+    electron_affinity_ev: -1.202
+    electron_configuration: "[He] 2s2 2p6"
+    electronegativity: null
+    density_g_cm3: 0.0009002
+    melt_k: 24.56
+    boil_k: 27.104
+    xpos: 18
+    ypos: 2
+    isotopes:
+      - mass_number: 20
+        abundance_percent: 90.48
+        neutrons: 10
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 21
+        abundance_percent: 0.27
+        neutrons: 11
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 22
+        abundance_percent: 9.25
+        neutrons: 12
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 11
+    symbol: "Na"
+    name: "Sodium"
+    name_ru: "Натрий"
+    atomic_mass: 22.989769282
+    category: "alkali metal"
+    group: 1
+    period: 3
+    block: "s"
+    phase: "solid"
+    protons: 11
+    neutrons: 12
+    electrons: 11
+    shells: [2, 8, 1]
+    reference_isotope: 23
+    nuclear_charge: 11
+    first_ionization_ev: 5.139
+    electron_affinity_ev: 0.548
+    electron_configuration: "[Ne] 3s1"
+    electronegativity: 0.93
+    density_g_cm3: 0.968
+    melt_k: 370.944
+    boil_k: 1156.09
+    xpos: 1
+    ypos: 3
+    isotopes:
+      - mass_number: 23
+        abundance_percent: 100.0
+        neutrons: 12
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 12
+    symbol: "Mg"
+    name: "Magnesium"
+    name_ru: "Магний"
+    atomic_mass: 24.305
+    category: "alkaline earth metal"
+    group: 2
+    period: 3
+    block: "s"
+    phase: "solid"
+    protons: 12
+    neutrons: 12
+    electrons: 12
+    shells: [2, 8, 2]
+    reference_isotope: 24
+    nuclear_charge: 12
+    first_ionization_ev: 7.646
+    electron_affinity_ev: -0.415
+    electron_configuration: "[Ne] 3s2"
+    electronegativity: 1.31
+    density_g_cm3: 1.738
+    melt_k: 923
+    boil_k: 1363
+    xpos: 2
+    ypos: 3
+    isotopes:
+      - mass_number: 24
+        abundance_percent: 78.965
+        neutrons: 12
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 25
+        abundance_percent: 10.011
+        neutrons: 13
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 26
+        abundance_percent: 11.025
+        neutrons: 14
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 13
+    symbol: "Al"
+    name: "Aluminium"
+    name_ru: "Алюминий"
+    atomic_mass: 26.98153857
+    category: "post-transition metal"
+    group: 13
+    period: 3
+    block: "p"
+    phase: "solid"
+    protons: 13
+    neutrons: 14
+    electrons: 13
+    shells: [2, 8, 3]
+    reference_isotope: 27
+    nuclear_charge: 13
+    first_ionization_ev: 5.985
+    electron_affinity_ev: 0.433
+    electron_configuration: "[Ne] 3s2 3p1"
+    electronegativity: 1.61
+    density_g_cm3: 2.7
+    melt_k: 933.47
+    boil_k: 2743
+    xpos: 13
+    ypos: 3
+    isotopes:
+      - mass_number: 27
+        abundance_percent: 100.0
+        neutrons: 14
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 14
+    symbol: "Si"
+    name: "Silicon"
+    name_ru: "Кремний"
+    atomic_mass: 28.085
+    category: "metalloid"
+    group: 14
+    period: 3
+    block: "p"
+    phase: "solid"
+    protons: 14
+    neutrons: 14
+    electrons: 14
+    shells: [2, 8, 4]
+    reference_isotope: 28
+    nuclear_charge: 14
+    first_ionization_ev: 8.151
+    electron_affinity_ev: 1.39
+    electron_configuration: "[Ne] 3s2 3p2"
+    electronegativity: 1.9
+    density_g_cm3: 2.329
+    melt_k: 1687
+    boil_k: 3538
+    xpos: 14
+    ypos: 3
+    isotopes:
+      - mass_number: 28
+        abundance_percent: 92.2545
+        neutrons: 14
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 29
+        abundance_percent: 4.672
+        neutrons: 15
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 30
+        abundance_percent: 3.0735
+        neutrons: 16
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 15
+    symbol: "P"
+    name: "Phosphorus"
+    name_ru: "Фосфор"
+    atomic_mass: 30.9737619985
+    category: "nonmetal"
+    group: 15
+    period: 3
+    block: "p"
+    phase: "solid"
+    protons: 15
+    neutrons: 16
+    electrons: 15
+    shells: [2, 8, 5]
+    reference_isotope: 31
+    nuclear_charge: 15
+    first_ionization_ev: 10.487
+    electron_affinity_ev: 0.747
+    electron_configuration: "[Ne] 3s2 3p3"
+    electronegativity: 2.19
+    density_g_cm3: 1.823
+    melt_k: 317.3
+    boil_k: 553.7
+    xpos: 15
+    ypos: 3
+    isotopes:
+      - mass_number: 31
+        abundance_percent: 100.0
+        neutrons: 16
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 16
+    symbol: "S"
+    name: "Sulfur"
+    name_ru: "Сера"
+    atomic_mass: 32.06
+    category: "nonmetal"
+    group: 16
+    period: 3
+    block: "p"
+    phase: "solid"
+    protons: 16
+    neutrons: 16
+    electrons: 16
+    shells: [2, 8, 6]
+    reference_isotope: 32
+    nuclear_charge: 16
+    first_ionization_ev: 10.36
+    electron_affinity_ev: 2.077
+    electron_configuration: "[Ne] 3s2 3p4"
+    electronegativity: 2.58
+    density_g_cm3: 2.07
+    melt_k: 388.36
+    boil_k: 717.8
+    xpos: 16
+    ypos: 3
+    isotopes:
+      - mass_number: 32
+        abundance_percent: 94.85
+        neutrons: 16
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 33
+        abundance_percent: 0.763
+        neutrons: 17
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 34
+        abundance_percent: 4.365
+        neutrons: 18
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 36
+        abundance_percent: 0.0158
+        neutrons: 20
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 17
+    symbol: "Cl"
+    name: "Chlorine"
+    name_ru: "Хлор"
+    atomic_mass: 35.45
+    category: "halogen"
+    group: 17
+    period: 3
+    block: "p"
+    phase: "gas"
+    protons: 17
+    neutrons: 18
+    electrons: 17
+    shells: [2, 8, 7]
+    reference_isotope: 35
+    nuclear_charge: 17
+    first_ionization_ev: 12.968
+    electron_affinity_ev: 3.613
+    electron_configuration: "[Ne] 3s2 3p5"
+    electronegativity: 3.16
+    density_g_cm3: 0.0032
+    melt_k: 171.6
+    boil_k: 239.11
+    xpos: 17
+    ypos: 3
+    isotopes:
+      - mass_number: 35
+        abundance_percent: 75.8
+        neutrons: 18
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 37
+        abundance_percent: 24.2
+        neutrons: 20
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 18
+    symbol: "Ar"
+    name: "Argon"
+    name_ru: "Аргон"
+    atomic_mass: 39.9481
+    category: "noble gas"
+    group: 18
+    period: 3
+    block: "p"
+    phase: "gas"
+    protons: 18
+    neutrons: 22
+    electrons: 18
+    shells: [2, 8, 8]
+    reference_isotope: 40
+    nuclear_charge: 18
+    first_ionization_ev: 15.76
+    electron_affinity_ev: -0.995
+    electron_configuration: "[Ne] 3s2 3p6"
+    electronegativity: null
+    density_g_cm3: 0.001784
+    melt_k: 83.81
+    boil_k: 87.302
+    xpos: 18
+    ypos: 3
+    isotopes:
+      - mass_number: 36
+        abundance_percent: 0.3336
+        neutrons: 18
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 38
+        abundance_percent: 0.0629
+        neutrons: 20
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 40
+        abundance_percent: 99.6035
+        neutrons: 22
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 19
+    symbol: "K"
+    name: "Potassium"
+    name_ru: "Калий"
+    atomic_mass: 39.09831
+    category: "alkali metal"
+    group: 1
+    period: 4
+    block: "s"
+    phase: "solid"
+    protons: 19
+    neutrons: 20
+    electrons: 19
+    shells: [2, 8, 8, 1]
+    reference_isotope: 39
+    nuclear_charge: 19
+    first_ionization_ev: 4.341
+    electron_affinity_ev: 0.501
+    electron_configuration: "[Ar] 4s1"
+    electronegativity: 0.82
+    density_g_cm3: 0.862
+    melt_k: 336.7
+    boil_k: 1032
+    xpos: 1
+    ypos: 4
+    isotopes:
+      - mass_number: 39
+        abundance_percent: 93.2581
+        neutrons: 20
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 40
+        abundance_percent: 0.0117
+        neutrons: 21
+        stable: false
+        half_life: 1.248
+        half_life_unit: "Gyear"
+        decay_modes: ["B-", "B+"]
+        reference: false
+      - mass_number: 41
+        abundance_percent: 6.7302
+        neutrons: 22
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 20
+    symbol: "Ca"
+    name: "Calcium"
+    name_ru: "Кальций"
+    atomic_mass: 40.0784
+    category: "alkaline earth metal"
+    group: 2
+    period: 4
+    block: "s"
+    phase: "solid"
+    protons: 20
+    neutrons: 20
+    electrons: 20
+    shells: [2, 8, 8, 2]
+    reference_isotope: 40
+    nuclear_charge: 20
+    first_ionization_ev: 6.113
+    electron_affinity_ev: 0.025
+    electron_configuration: "[Ar] 4s2"
+    electronegativity: 1
+    density_g_cm3: 1.55
+    melt_k: 1115
+    boil_k: 1757
+    xpos: 2
+    ypos: 4
+    isotopes:
+      - mass_number: 40
+        abundance_percent: 96.941
+        neutrons: 20
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 42
+        abundance_percent: 0.647
+        neutrons: 22
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 43
+        abundance_percent: 0.135
+        neutrons: 23
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 44
+        abundance_percent: 2.086
+        neutrons: 24
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 46
+        abundance_percent: 0.004
+        neutrons: 26
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 48
+        abundance_percent: 0.187
+        neutrons: 28
+        stable: false
+        half_life: 56.0
+        half_life_unit: "Eyear"
+        decay_modes: ["2B-"]
+        reference: false
+  - number: 21
+    symbol: "Sc"
+    name: "Scandium"
+    name_ru: "Скандий"
+    atomic_mass: 44.9559085
+    category: "transition metal"
+    group: 3
+    period: 4
+    block: "d"
+    phase: "solid"
+    protons: 21
+    neutrons: 24
+    electrons: 21
+    shells: [2, 8, 9, 2]
+    reference_isotope: 45
+    nuclear_charge: 21
+    first_ionization_ev: 6.562
+    electron_affinity_ev: 0.187
+    electron_configuration: "[Ar] 3d1 4s2"
+    electronegativity: 1.36
+    density_g_cm3: 2.985
+    melt_k: 1814
+    boil_k: 3109
+    xpos: 3
+    ypos: 4
+    isotopes:
+      - mass_number: 45
+        abundance_percent: 100.0
+        neutrons: 24
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 22
+    symbol: "Ti"
+    name: "Titanium"
+    name_ru: "Титан"
+    atomic_mass: 47.8671
+    category: "transition metal"
+    group: 4
+    period: 4
+    block: "d"
+    phase: "solid"
+    protons: 22
+    neutrons: 26
+    electrons: 22
+    shells: [2, 8, 10, 2]
+    reference_isotope: 48
+    nuclear_charge: 22
+    first_ionization_ev: 6.828
+    electron_affinity_ev: 0.076
+    electron_configuration: "[Ar] 3d2 4s2"
+    electronegativity: 1.54
+    density_g_cm3: 4.506
+    melt_k: 1941
+    boil_k: 3560
+    xpos: 4
+    ypos: 4
+    isotopes:
+      - mass_number: 46
+        abundance_percent: 8.25
+        neutrons: 24
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 47
+        abundance_percent: 7.44
+        neutrons: 25
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 48
+        abundance_percent: 73.72
+        neutrons: 26
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 49
+        abundance_percent: 5.41
+        neutrons: 27
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 50
+        abundance_percent: 5.18
+        neutrons: 28
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 23
+    symbol: "V"
+    name: "Vanadium"
+    name_ru: "Ванадий"
+    atomic_mass: 50.94151
+    category: "transition metal"
+    group: 5
+    period: 4
+    block: "d"
+    phase: "solid"
+    protons: 23
+    neutrons: 28
+    electrons: 23
+    shells: [2, 8, 11, 2]
+    reference_isotope: 51
+    nuclear_charge: 23
+    first_ionization_ev: 6.746
+    electron_affinity_ev: 0.528
+    electron_configuration: "[Ar] 3d3 4s2"
+    electronegativity: 1.63
+    density_g_cm3: 6
+    melt_k: 2183
+    boil_k: 3680
+    xpos: 5
+    ypos: 4
+    isotopes:
+      - mass_number: 50
+        abundance_percent: 0.25
+        neutrons: 27
+        stable: false
+        half_life: 271.0
+        half_life_unit: "Pyear"
+        decay_modes: ["B+"]
+        reference: false
+      - mass_number: 51
+        abundance_percent: 99.75
+        neutrons: 28
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 24
+    symbol: "Cr"
+    name: "Chromium"
+    name_ru: "Хром"
+    atomic_mass: 51.99616
+    category: "transition metal"
+    group: 6
+    period: 4
+    block: "d"
+    phase: "solid"
+    protons: 24
+    neutrons: 28
+    electrons: 24
+    shells: [2, 8, 13, 1]
+    reference_isotope: 52
+    nuclear_charge: 24
+    first_ionization_ev: 6.767
+    electron_affinity_ev: 0.676
+    electron_configuration: "[Ar] 3d5 4s1"
+    electronegativity: 1.66
+    density_g_cm3: 7.19
+    melt_k: 2180
+    boil_k: 2944
+    xpos: 6
+    ypos: 4
+    isotopes:
+      - mass_number: 50
+        abundance_percent: 4.345
+        neutrons: 26
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 52
+        abundance_percent: 83.789
+        neutrons: 28
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 53
+        abundance_percent: 9.501
+        neutrons: 29
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 54
+        abundance_percent: 2.365
+        neutrons: 30
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 25
+    symbol: "Mn"
+    name: "Manganese"
+    name_ru: "Марганец"
+    atomic_mass: 54.9380443
+    category: "transition metal"
+    group: 7
+    period: 4
+    block: "d"
+    phase: "solid"
+    protons: 25
+    neutrons: 30
+    electrons: 25
+    shells: [2, 8, 13, 2]
+    reference_isotope: 55
+    nuclear_charge: 25
+    first_ionization_ev: 7.434
+    electron_affinity_ev: -0.518
+    electron_configuration: "[Ar] 3d5 4s2"
+    electronegativity: 1.55
+    density_g_cm3: 7.21
+    melt_k: 1519
+    boil_k: 2334
+    xpos: 7
+    ypos: 4
+    isotopes:
+      - mass_number: 55
+        abundance_percent: 100.0
+        neutrons: 30
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 26
+    symbol: "Fe"
+    name: "Iron"
+    name_ru: "Железо"
+    atomic_mass: 55.8452
+    category: "transition metal"
+    group: 8
+    period: 4
+    block: "d"
+    phase: "solid"
+    protons: 26
+    neutrons: 30
+    electrons: 26
+    shells: [2, 8, 14, 2]
+    reference_isotope: 56
+    nuclear_charge: 26
+    first_ionization_ev: 7.903
+    electron_affinity_ev: 0.153
+    electron_configuration: "[Ar] 3d6 4s2"
+    electronegativity: 1.83
+    density_g_cm3: 7.874
+    melt_k: 1811
+    boil_k: 3134
+    xpos: 8
+    ypos: 4
+    isotopes:
+      - mass_number: 54
+        abundance_percent: 5.845
+        neutrons: 28
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 56
+        abundance_percent: 91.754
+        neutrons: 30
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 57
+        abundance_percent: 2.119
+        neutrons: 31
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 58
+        abundance_percent: 0.282
+        neutrons: 32
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 27
+    symbol: "Co"
+    name: "Cobalt"
+    name_ru: "Кобальт"
+    atomic_mass: 58.9331944
+    category: "transition metal"
+    group: 9
+    period: 4
+    block: "d"
+    phase: "solid"
+    protons: 27
+    neutrons: 32
+    electrons: 27
+    shells: [2, 8, 15, 2]
+    reference_isotope: 59
+    nuclear_charge: 27
+    first_ionization_ev: 7.881
+    electron_affinity_ev: 0.662
+    electron_configuration: "[Ar] 3d7 4s2"
+    electronegativity: 1.88
+    density_g_cm3: 8.9
+    melt_k: 1768
+    boil_k: 3200
+    xpos: 9
+    ypos: 4
+    isotopes:
+      - mass_number: 59
+        abundance_percent: 100.0
+        neutrons: 32
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 28
+    symbol: "Ni"
+    name: "Nickel"
+    name_ru: "Никель"
+    atomic_mass: 58.69344
+    category: "transition metal"
+    group: 10
+    period: 4
+    block: "d"
+    phase: "solid"
+    protons: 28
+    neutrons: 30
+    electrons: 28
+    shells: [2, 8, 16, 2]
+    reference_isotope: 58
+    nuclear_charge: 28
+    first_ionization_ev: 7.64
+    electron_affinity_ev: 1.157
+    electron_configuration: "[Ar] 3d8 4s2"
+    electronegativity: 1.91
+    density_g_cm3: 8.908
+    melt_k: 1728
+    boil_k: 3003
+    xpos: 10
+    ypos: 4
+    isotopes:
+      - mass_number: 58
+        abundance_percent: 68.0769
+        neutrons: 30
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 60
+        abundance_percent: 26.2231
+        neutrons: 32
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 61
+        abundance_percent: 1.1399
+        neutrons: 33
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 62
+        abundance_percent: 3.6345
+        neutrons: 34
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 64
+        abundance_percent: 0.9256
+        neutrons: 36
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 29
+    symbol: "Cu"
+    name: "Copper"
+    name_ru: "Медь"
+    atomic_mass: 63.5463
+    category: "transition metal"
+    group: 11
+    period: 4
+    block: "d"
+    phase: "solid"
+    protons: 29
+    neutrons: 34
+    electrons: 29
+    shells: [2, 8, 18, 1]
+    reference_isotope: 63
+    nuclear_charge: 29
+    first_ionization_ev: 7.727
+    electron_affinity_ev: 1.236
+    electron_configuration: "[Ar] 3d10 4s1"
+    electronegativity: 1.9
+    density_g_cm3: 8.96
+    melt_k: 1357.77
+    boil_k: 2835
+    xpos: 11
+    ypos: 4
+    isotopes:
+      - mass_number: 63
+        abundance_percent: 69.15
+        neutrons: 34
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 65
+        abundance_percent: 30.85
+        neutrons: 36
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 30
+    symbol: "Zn"
+    name: "Zinc"
+    name_ru: "Цинк"
+    atomic_mass: 65.382
+    category: "transition metal"
+    group: 12
+    period: 4
+    block: "d"
+    phase: "solid"
+    protons: 30
+    neutrons: 34
+    electrons: 30
+    shells: [2, 8, 18, 2]
+    reference_isotope: 64
+    nuclear_charge: 30
+    first_ionization_ev: 9.394
+    electron_affinity_ev: -0.601
+    electron_configuration: "[Ar] 3d10 4s2"
+    electronegativity: 1.65
+    density_g_cm3: 7.14
+    melt_k: 692.68
+    boil_k: 1180
+    xpos: 12
+    ypos: 4
+    isotopes:
+      - mass_number: 64
+        abundance_percent: 49.17
+        neutrons: 34
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 66
+        abundance_percent: 27.73
+        neutrons: 36
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 67
+        abundance_percent: 4.04
+        neutrons: 37
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 68
+        abundance_percent: 18.45
+        neutrons: 38
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 70
+        abundance_percent: 0.61
+        neutrons: 40
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 31
+    symbol: "Ga"
+    name: "Gallium"
+    name_ru: "Галлий"
+    atomic_mass: 69.7231
+    category: "post-transition metal"
+    group: 13
+    period: 4
+    block: "p"
+    phase: "solid"
+    protons: 31
+    neutrons: 38
+    electrons: 31
+    shells: [2, 8, 18, 3]
+    reference_isotope: 69
+    nuclear_charge: 31
+    first_ionization_ev: 5.999
+    electron_affinity_ev: 0.425
+    electron_configuration: "[Ar] 3d10 4s2 4p1"
+    electronegativity: 1.81
+    density_g_cm3: 5.91
+    melt_k: 302.9146
+    boil_k: 2673
+    xpos: 13
+    ypos: 4
+    isotopes:
+      - mass_number: 69
+        abundance_percent: 60.108
+        neutrons: 38
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 71
+        abundance_percent: 39.892
+        neutrons: 40
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 32
+    symbol: "Ge"
+    name: "Germanium"
+    name_ru: "Германий"
+    atomic_mass: 72.6308
+    category: "metalloid"
+    group: 14
+    period: 4
+    block: "p"
+    phase: "solid"
+    protons: 32
+    neutrons: 42
+    electrons: 32
+    shells: [2, 8, 18, 4]
+    reference_isotope: 74
+    nuclear_charge: 32
+    first_ionization_ev: 7.898
+    electron_affinity_ev: 1.233
+    electron_configuration: "[Ar] 3d10 4s2 4p2"
+    electronegativity: 2.01
+    density_g_cm3: 5.323
+    melt_k: 1211.4
+    boil_k: 3106
+    xpos: 14
+    ypos: 4
+    isotopes:
+      - mass_number: 70
+        abundance_percent: 20.52
+        neutrons: 38
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 72
+        abundance_percent: 27.45
+        neutrons: 40
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 73
+        abundance_percent: 7.76
+        neutrons: 41
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 74
+        abundance_percent: 36.52
+        neutrons: 42
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 76
+        abundance_percent: 7.75
+        neutrons: 44
+        stable: false
+        half_life: 1.88
+        half_life_unit: "Zyear"
+        decay_modes: ["2B-"]
+        reference: false
+  - number: 33
+    symbol: "As"
+    name: "Arsenic"
+    name_ru: "Мышьяк"
+    atomic_mass: 74.9215956
+    category: "metalloid"
+    group: 15
+    period: 4
+    block: "p"
+    phase: "solid"
+    protons: 33
+    neutrons: 42
+    electrons: 33
+    shells: [2, 8, 18, 5]
+    reference_isotope: 75
+    nuclear_charge: 33
+    first_ionization_ev: 9.815
+    electron_affinity_ev: 0.805
+    electron_configuration: "[Ar] 3d10 4s2 4p3"
+    electronegativity: 2.18
+    density_g_cm3: 5.727
+    melt_k: 887
+    boil_k: 887
+    xpos: 15
+    ypos: 4
+    isotopes:
+      - mass_number: 75
+        abundance_percent: 100.0
+        neutrons: 42
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 34
+    symbol: "Se"
+    name: "Selenium"
+    name_ru: "Селен"
+    atomic_mass: 78.9718
+    category: "nonmetal"
+    group: 16
+    period: 4
+    block: "p"
+    phase: "solid"
+    protons: 34
+    neutrons: 46
+    electrons: 34
+    shells: [2, 8, 18, 6]
+    reference_isotope: 80
+    nuclear_charge: 34
+    first_ionization_ev: 9.753
+    electron_affinity_ev: 2.021
+    electron_configuration: "[Ar] 3d10 4s2 4p4"
+    electronegativity: 2.55
+    density_g_cm3: 4.81
+    melt_k: 494
+    boil_k: 958
+    xpos: 16
+    ypos: 4
+    isotopes:
+      - mass_number: 74
+        abundance_percent: 0.86
+        neutrons: 40
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 76
+        abundance_percent: 9.23
+        neutrons: 42
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 77
+        abundance_percent: 7.6
+        neutrons: 43
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 78
+        abundance_percent: 23.69
+        neutrons: 44
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 80
+        abundance_percent: 49.8
+        neutrons: 46
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 82
+        abundance_percent: 8.82
+        neutrons: 48
+        stable: false
+        half_life: 87.6
+        half_life_unit: "Eyear"
+        decay_modes: ["2B-"]
+        reference: false
+  - number: 35
+    symbol: "Br"
+    name: "Bromine"
+    name_ru: "Бром"
+    atomic_mass: 79.904
+    category: "halogen"
+    group: 17
+    period: 4
+    block: "p"
+    phase: "liquid"
+    protons: 35
+    neutrons: 44
+    electrons: 35
+    shells: [2, 8, 18, 7]
+    reference_isotope: 79
+    nuclear_charge: 35
+    first_ionization_ev: 11.814
+    electron_affinity_ev: 3.364
+    electron_configuration: "[Ar] 3d10 4s2 4p5"
+    electronegativity: 2.96
+    density_g_cm3: 3.1028
+    melt_k: 265.8
+    boil_k: 332
+    xpos: 17
+    ypos: 4
+    isotopes:
+      - mass_number: 79
+        abundance_percent: 50.65
+        neutrons: 44
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 81
+        abundance_percent: 49.35
+        neutrons: 46
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 36
+    symbol: "Kr"
+    name: "Krypton"
+    name_ru: "Криптон"
+    atomic_mass: 83.7982
+    category: "noble gas"
+    group: 18
+    period: 4
+    block: "p"
+    phase: "gas"
+    protons: 36
+    neutrons: 48
+    electrons: 36
+    shells: [2, 8, 18, 8]
+    reference_isotope: 84
+    nuclear_charge: 36
+    first_ionization_ev: 14.0
+    electron_affinity_ev: -0.995
+    electron_configuration: "[Ar] 3d10 4s2 4p6"
+    electronegativity: 3
+    density_g_cm3: 0.003749
+    melt_k: 115.78
+    boil_k: 119.93
+    xpos: 18
+    ypos: 4
+    isotopes:
+      - mass_number: 78
+        abundance_percent: 0.355
+        neutrons: 42
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 80
+        abundance_percent: 2.286
+        neutrons: 44
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 82
+        abundance_percent: 11.593
+        neutrons: 46
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 83
+        abundance_percent: 11.5
+        neutrons: 47
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 84
+        abundance_percent: 56.987
+        neutrons: 48
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 86
+        abundance_percent: 17.279
+        neutrons: 50
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 37
+    symbol: "Rb"
+    name: "Rubidium"
+    name_ru: "Рубидий"
+    atomic_mass: 85.46783
+    category: "alkali metal"
+    group: 1
+    period: 5
+    block: "s"
+    phase: "solid"
+    protons: 37
+    neutrons: 48
+    electrons: 37
+    shells: [2, 8, 18, 8, 1]
+    reference_isotope: 85
+    nuclear_charge: 37
+    first_ionization_ev: 4.177
+    electron_affinity_ev: 0.486
+    electron_configuration: "[Kr] 5s1"
+    electronegativity: 0.82
+    density_g_cm3: 1.532
+    melt_k: 312.45
+    boil_k: 961
+    xpos: 1
+    ypos: 5
+    isotopes:
+      - mass_number: 85
+        abundance_percent: 72.17
+        neutrons: 48
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 87
+        abundance_percent: 27.83
+        neutrons: 50
+        stable: false
+        half_life: 49.7
+        half_life_unit: "Gyear"
+        decay_modes: ["B-"]
+        reference: false
+  - number: 38
+    symbol: "Sr"
+    name: "Strontium"
+    name_ru: "Стронций"
+    atomic_mass: 87.621
+    category: "alkaline earth metal"
+    group: 2
+    period: 5
+    block: "s"
+    phase: "solid"
+    protons: 38
+    neutrons: 50
+    electrons: 38
+    shells: [2, 8, 18, 8, 2]
+    reference_isotope: 88
+    nuclear_charge: 38
+    first_ionization_ev: 5.695
+    electron_affinity_ev: 0.052
+    electron_configuration: "[Kr] 5s2"
+    electronegativity: 0.95
+    density_g_cm3: 2.64
+    melt_k: 1050
+    boil_k: 1650
+    xpos: 2
+    ypos: 5
+    isotopes:
+      - mass_number: 84
+        abundance_percent: 0.56
+        neutrons: 46
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 86
+        abundance_percent: 9.86
+        neutrons: 48
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 87
+        abundance_percent: 7.0
+        neutrons: 49
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 88
+        abundance_percent: 82.58
+        neutrons: 50
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 39
+    symbol: "Y"
+    name: "Yttrium"
+    name_ru: "Иттрий"
+    atomic_mass: 88.905842
+    category: "transition metal"
+    group: 3
+    period: 5
+    block: "d"
+    phase: "solid"
+    protons: 39
+    neutrons: 50
+    electrons: 39
+    shells: [2, 8, 18, 9, 2]
+    reference_isotope: 89
+    nuclear_charge: 39
+    first_ionization_ev: 6.219
+    electron_affinity_ev: 0.307
+    electron_configuration: "[Kr] 4d1 5s2"
+    electronegativity: 1.22
+    density_g_cm3: 4.472
+    melt_k: 1799
+    boil_k: 3203
+    xpos: 3
+    ypos: 5
+    isotopes:
+      - mass_number: 89
+        abundance_percent: 100.0
+        neutrons: 50
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 40
+    symbol: "Zr"
+    name: "Zirconium"
+    name_ru: "Цирконий"
+    atomic_mass: 91.2242
+    category: "transition metal"
+    group: 4
+    period: 5
+    block: "d"
+    phase: "solid"
+    protons: 40
+    neutrons: 50
+    electrons: 40
+    shells: [2, 8, 18, 10, 2]
+    reference_isotope: 90
+    nuclear_charge: 40
+    first_ionization_ev: 6.634
+    electron_affinity_ev: 0.433
+    electron_configuration: "[Kr] 4d2 5s2"
+    electronegativity: 1.33
+    density_g_cm3: 6.52
+    melt_k: 2128
+    boil_k: 4650
+    xpos: 4
+    ypos: 5
+    isotopes:
+      - mass_number: 90
+        abundance_percent: 51.45
+        neutrons: 50
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 91
+        abundance_percent: 11.22
+        neutrons: 51
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 92
+        abundance_percent: 17.15
+        neutrons: 52
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 94
+        abundance_percent: 17.38
+        neutrons: 54
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 96
+        abundance_percent: 2.8
+        neutrons: 56
+        stable: false
+        half_life: 23.4
+        half_life_unit: "Eyear"
+        decay_modes: ["2B-"]
+        reference: false
+  - number: 41
+    symbol: "Nb"
+    name: "Niobium"
+    name_ru: "Ниобий"
+    atomic_mass: 92.906372
+    category: "transition metal"
+    group: 5
+    period: 5
+    block: "d"
+    phase: "solid"
+    protons: 41
+    neutrons: 52
+    electrons: 41
+    shells: [2, 8, 18, 12, 1]
+    reference_isotope: 93
+    nuclear_charge: 41
+    first_ionization_ev: 6.759
+    electron_affinity_ev: 0.917
+    electron_configuration: "[Kr] 4d4 5s1"
+    electronegativity: 1.6
+    density_g_cm3: 8.57
+    melt_k: 2750
+    boil_k: 5017
+    xpos: 5
+    ypos: 5
+    isotopes:
+      - mass_number: 93
+        abundance_percent: 100.0
+        neutrons: 52
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 42
+    symbol: "Mo"
+    name: "Molybdenum"
+    name_ru: "Молибден"
+    atomic_mass: 95.951
+    category: "transition metal"
+    group: 6
+    period: 5
+    block: "d"
+    phase: "solid"
+    protons: 42
+    neutrons: 56
+    electrons: 42
+    shells: [2, 8, 18, 13, 1]
+    reference_isotope: 98
+    nuclear_charge: 42
+    first_ionization_ev: 7.092
+    electron_affinity_ev: 0.747
+    electron_configuration: "[Kr] 4d5 5s1"
+    electronegativity: 2.16
+    density_g_cm3: 10.28
+    melt_k: 2896
+    boil_k: 4912
+    xpos: 6
+    ypos: 5
+    isotopes:
+      - mass_number: 92
+        abundance_percent: 14.649
+        neutrons: 50
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 94
+        abundance_percent: 9.187
+        neutrons: 52
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 95
+        abundance_percent: 15.873
+        neutrons: 53
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 96
+        abundance_percent: 16.673
+        neutrons: 54
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 97
+        abundance_percent: 9.582
+        neutrons: 55
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 98
+        abundance_percent: 24.292
+        neutrons: 56
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 100
+        abundance_percent: 9.744
+        neutrons: 58
+        stable: false
+        half_life: 7.07
+        half_life_unit: "Eyear"
+        decay_modes: ["2B-"]
+        reference: false
+  - number: 43
+    symbol: "Tc"
+    name: "Technetium"
+    name_ru: "Технеций"
+    atomic_mass: 98
+    category: "transition metal"
+    group: 7
+    period: 5
+    block: "d"
+    phase: "solid"
+    protons: 43
+    neutrons: 55
+    electrons: 43
+    shells: [2, 8, 18, 13, 2]
+    reference_isotope: 98
+    nuclear_charge: 43
+    first_ionization_ev: 7.276
+    electron_affinity_ev: 0.549
+    electron_configuration: "[Kr] 4d5 5s2"
+    electronegativity: 1.9
+    density_g_cm3: 11
+    melt_k: 2430
+    boil_k: 4538
+    xpos: 7
+    ypos: 5
+    isotopes:
+      - mass_number: 98
+        abundance_percent: null
+        neutrons: 55
+        stable: false
+        half_life: 4.2
+        half_life_unit: "Myear"
+        decay_modes: ["B-", "B+"]
+        reference: true
+  - number: 44
+    symbol: "Ru"
+    name: "Ruthenium"
+    name_ru: "Рутений"
+    atomic_mass: 101.072
+    category: "transition metal"
+    group: 8
+    period: 5
+    block: "d"
+    phase: "solid"
+    protons: 44
+    neutrons: 58
+    electrons: 44
+    shells: [2, 8, 18, 15, 1]
+    reference_isotope: 102
+    nuclear_charge: 44
+    first_ionization_ev: 7.361
+    electron_affinity_ev: 1.046
+    electron_configuration: "[Kr] 4d7 5s1"
+    electronegativity: 2.2
+    density_g_cm3: 12.45
+    melt_k: 2607
+    boil_k: 4423
+    xpos: 8
+    ypos: 5
+    isotopes:
+      - mass_number: 96
+        abundance_percent: 5.54
+        neutrons: 52
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 98
+        abundance_percent: 1.87
+        neutrons: 54
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 99
+        abundance_percent: 12.76
+        neutrons: 55
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 100
+        abundance_percent: 12.6
+        neutrons: 56
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 101
+        abundance_percent: 17.06
+        neutrons: 57
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 102
+        abundance_percent: 31.55
+        neutrons: 58
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 104
+        abundance_percent: 18.62
+        neutrons: 60
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 45
+    symbol: "Rh"
+    name: "Rhodium"
+    name_ru: "Родий"
+    atomic_mass: 102.905502
+    category: "transition metal"
+    group: 9
+    period: 5
+    block: "d"
+    phase: "solid"
+    protons: 45
+    neutrons: 58
+    electrons: 45
+    shells: [2, 8, 18, 16, 1]
+    reference_isotope: 103
+    nuclear_charge: 45
+    first_ionization_ev: 7.459
+    electron_affinity_ev: 1.143
+    electron_configuration: "[Kr] 4d8 5s1"
+    electronegativity: 2.28
+    density_g_cm3: 12.41
+    melt_k: 2237
+    boil_k: 3968
+    xpos: 9
+    ypos: 5
+    isotopes:
+      - mass_number: 103
+        abundance_percent: 100.0
+        neutrons: 58
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 46
+    symbol: "Pd"
+    name: "Palladium"
+    name_ru: "Палладий"
+    atomic_mass: 106.421
+    category: "transition metal"
+    group: 10
+    period: 5
+    block: "d"
+    phase: "solid"
+    protons: 46
+    neutrons: 60
+    electrons: 46
+    shells: [2, 8, 18, 18]
+    reference_isotope: 106
+    nuclear_charge: 46
+    first_ionization_ev: 8.337
+    electron_affinity_ev: 0.562
+    electron_configuration: "[Kr] 4d10"
+    electronegativity: 2.2
+    density_g_cm3: 12.023
+    melt_k: 1828.05
+    boil_k: 3236
+    xpos: 10
+    ypos: 5
+    isotopes:
+      - mass_number: 102
+        abundance_percent: 1.02
+        neutrons: 56
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 104
+        abundance_percent: 11.14
+        neutrons: 58
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 105
+        abundance_percent: 22.33
+        neutrons: 59
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 106
+        abundance_percent: 27.33
+        neutrons: 60
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 108
+        abundance_percent: 26.46
+        neutrons: 62
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 110
+        abundance_percent: 11.72
+        neutrons: 64
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 47
+    symbol: "Ag"
+    name: "Silver"
+    name_ru: "Серебро"
+    atomic_mass: 107.86822
+    category: "transition metal"
+    group: 11
+    period: 5
+    block: "d"
+    phase: "solid"
+    protons: 47
+    neutrons: 60
+    electrons: 47
+    shells: [2, 8, 18, 18, 1]
+    reference_isotope: 107
+    nuclear_charge: 47
+    first_ionization_ev: 7.576
+    electron_affinity_ev: 1.304
+    electron_configuration: "[Kr] 4d10 5s1"
+    electronegativity: 1.93
+    density_g_cm3: 10.49
+    melt_k: 1234.93
+    boil_k: 2435
+    xpos: 11
+    ypos: 5
+    isotopes:
+      - mass_number: 107
+        abundance_percent: 51.839
+        neutrons: 60
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 109
+        abundance_percent: 48.161
+        neutrons: 62
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 48
+    symbol: "Cd"
+    name: "Cadmium"
+    name_ru: "Кадмий"
+    atomic_mass: 112.4144
+    category: "transition metal"
+    group: 12
+    period: 5
+    block: "d"
+    phase: "solid"
+    protons: 48
+    neutrons: 66
+    electrons: 48
+    shells: [2, 8, 18, 18, 2]
+    reference_isotope: 114
+    nuclear_charge: 48
+    first_ionization_ev: 8.994
+    electron_affinity_ev: -0.705
+    electron_configuration: "[Kr] 4d10 5s2"
+    electronegativity: 1.69
+    density_g_cm3: 8.65
+    melt_k: 594.22
+    boil_k: 1040
+    xpos: 12
+    ypos: 5
+    isotopes:
+      - mass_number: 106
+        abundance_percent: 1.245
+        neutrons: 58
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 108
+        abundance_percent: 0.888
+        neutrons: 60
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 110
+        abundance_percent: 12.47
+        neutrons: 62
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 111
+        abundance_percent: 12.795
+        neutrons: 63
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 112
+        abundance_percent: 24.109
+        neutrons: 64
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 113
+        abundance_percent: 12.227
+        neutrons: 65
+        stable: false
+        half_life: 8.04
+        half_life_unit: "Pyear"
+        decay_modes: ["B-"]
+        reference: false
+      - mass_number: 114
+        abundance_percent: 28.754
+        neutrons: 66
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 116
+        abundance_percent: 7.512
+        neutrons: 68
+        stable: false
+        half_life: 26.9
+        half_life_unit: "Eyear"
+        decay_modes: ["2B-"]
+        reference: false
+  - number: 49
+    symbol: "In"
+    name: "Indium"
+    name_ru: "Индий"
+    atomic_mass: 114.8181
+    category: "post-transition metal"
+    group: 13
+    period: 5
+    block: "p"
+    phase: "solid"
+    protons: 49
+    neutrons: 66
+    electrons: 49
+    shells: [2, 8, 18, 18, 3]
+    reference_isotope: 115
+    nuclear_charge: 49
+    first_ionization_ev: 5.786
+    electron_affinity_ev: 0.384
+    electron_configuration: "[Kr] 4d10 5s2 5p1"
+    electronegativity: 1.78
+    density_g_cm3: 7.31
+    melt_k: 429.7485
+    boil_k: 2345
+    xpos: 13
+    ypos: 5
+    isotopes:
+      - mass_number: 113
+        abundance_percent: 4.281
+        neutrons: 64
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 115
+        abundance_percent: 95.719
+        neutrons: 66
+        stable: false
+        half_life: 441.0
+        half_life_unit: "Tyear"
+        decay_modes: ["B-"]
+        reference: true
+  - number: 50
+    symbol: "Sn"
+    name: "Tin"
+    name_ru: "Олово"
+    atomic_mass: 118.7107
+    category: "post-transition metal"
+    group: 14
+    period: 5
+    block: "p"
+    phase: "solid"
+    protons: 50
+    neutrons: 70
+    electrons: 50
+    shells: [2, 8, 18, 18, 4]
+    reference_isotope: 120
+    nuclear_charge: 50
+    first_ionization_ev: 7.344
+    electron_affinity_ev: 1.112
+    electron_configuration: "[Kr] 4d10 5s2 5p2"
+    electronegativity: 1.96
+    density_g_cm3: 7.365
+    melt_k: 505.08
+    boil_k: 2875
+    xpos: 14
+    ypos: 5
+    isotopes:
+      - mass_number: 112
+        abundance_percent: 0.97
+        neutrons: 62
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 114
+        abundance_percent: 0.66
+        neutrons: 64
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 115
+        abundance_percent: 0.34
+        neutrons: 65
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 116
+        abundance_percent: 14.54
+        neutrons: 66
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 117
+        abundance_percent: 7.68
+        neutrons: 67
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 118
+        abundance_percent: 24.22
+        neutrons: 68
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 119
+        abundance_percent: 8.59
+        neutrons: 69
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 120
+        abundance_percent: 32.58
+        neutrons: 70
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 122
+        abundance_percent: 4.63
+        neutrons: 72
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 124
+        abundance_percent: 5.79
+        neutrons: 74
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 51
+    symbol: "Sb"
+    name: "Antimony"
+    name_ru: "Сурьма"
+    atomic_mass: 121.7601
+    category: "metalloid"
+    group: 15
+    period: 5
+    block: "p"
+    phase: "solid"
+    protons: 51
+    neutrons: 70
+    electrons: 51
+    shells: [2, 8, 18, 18, 5]
+    reference_isotope: 121
+    nuclear_charge: 51
+    first_ionization_ev: 8.644
+    electron_affinity_ev: 1.047
+    electron_configuration: "[Kr] 4d10 5s2 5p3"
+    electronegativity: 2.05
+    density_g_cm3: 6.697
+    melt_k: 903.78
+    boil_k: 1908
+    xpos: 15
+    ypos: 5
+    isotopes:
+      - mass_number: 121
+        abundance_percent: 57.21
+        neutrons: 70
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 123
+        abundance_percent: 42.79
+        neutrons: 72
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 52
+    symbol: "Te"
+    name: "Tellurium"
+    name_ru: "Теллур"
+    atomic_mass: 127.603
+    category: "metalloid"
+    group: 16
+    period: 5
+    block: "p"
+    phase: "solid"
+    protons: 52
+    neutrons: 78
+    electrons: 52
+    shells: [2, 8, 18, 18, 6]
+    reference_isotope: 130
+    nuclear_charge: 52
+    first_ionization_ev: 9.01
+    electron_affinity_ev: 1.971
+    electron_configuration: "[Kr] 4d10 5s2 5p4"
+    electronegativity: 2.1
+    density_g_cm3: 6.24
+    melt_k: 722.66
+    boil_k: 1261
+    xpos: 16
+    ypos: 5
+    isotopes:
+      - mass_number: 120
+        abundance_percent: 0.09
+        neutrons: 68
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 122
+        abundance_percent: 2.55
+        neutrons: 70
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 123
+        abundance_percent: 0.89
+        neutrons: 71
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: ["EC"]
+        reference: false
+      - mass_number: 124
+        abundance_percent: 4.74
+        neutrons: 72
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 125
+        abundance_percent: 7.07
+        neutrons: 73
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 126
+        abundance_percent: 18.84
+        neutrons: 74
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 128
+        abundance_percent: 31.74
+        neutrons: 76
+        stable: false
+        half_life: 2.25
+        half_life_unit: "Yyear"
+        decay_modes: ["2B-"]
+        reference: false
+      - mass_number: 130
+        abundance_percent: 34.08
+        neutrons: 78
+        stable: false
+        half_life: 791.0
+        half_life_unit: "Eyear"
+        decay_modes: ["2B-"]
+        reference: true
+  - number: 53
+    symbol: "I"
+    name: "Iodine"
+    name_ru: "Иод"
+    atomic_mass: 126.904473
+    category: "halogen"
+    group: 17
+    period: 5
+    block: "p"
+    phase: "solid"
+    protons: 53
+    neutrons: 74
+    electrons: 53
+    shells: [2, 8, 18, 18, 7]
+    reference_isotope: 127
+    nuclear_charge: 53
+    first_ionization_ev: 10.451
+    electron_affinity_ev: 3.059
+    electron_configuration: "[Kr] 4d10 5s2 5p5"
+    electronegativity: 2.66
+    density_g_cm3: 4.933
+    melt_k: 386.85
+    boil_k: 457.4
+    xpos: 17
+    ypos: 5
+    isotopes:
+      - mass_number: 127
+        abundance_percent: 100.0
+        neutrons: 74
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 54
+    symbol: "Xe"
+    name: "Xenon"
+    name_ru: "Ксенон"
+    atomic_mass: 131.2936
+    category: "noble gas"
+    group: 18
+    period: 5
+    block: "p"
+    phase: "gas"
+    protons: 54
+    neutrons: 78
+    electrons: 54
+    shells: [2, 8, 18, 18, 8]
+    reference_isotope: 132
+    nuclear_charge: 54
+    first_ionization_ev: 12.13
+    electron_affinity_ev: -0.798
+    electron_configuration: "[Kr] 4d10 5s2 5p6"
+    electronegativity: 2.6
+    density_g_cm3: 0.005894
+    melt_k: 161.4
+    boil_k: 165.051
+    xpos: 18
+    ypos: 5
+    isotopes:
+      - mass_number: 124
+        abundance_percent: 0.095
+        neutrons: 70
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 126
+        abundance_percent: 0.089
+        neutrons: 72
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 128
+        abundance_percent: 1.91
+        neutrons: 74
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 129
+        abundance_percent: 26.401
+        neutrons: 75
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 130
+        abundance_percent: 4.071
+        neutrons: 76
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 131
+        abundance_percent: 21.232
+        neutrons: 77
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 132
+        abundance_percent: 26.909
+        neutrons: 78
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 134
+        abundance_percent: 10.436
+        neutrons: 80
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 136
+        abundance_percent: 8.857
+        neutrons: 82
+        stable: false
+        half_life: 2.18
+        half_life_unit: "Zyear"
+        decay_modes: ["2B-"]
+        reference: false
+  - number: 55
+    symbol: "Cs"
+    name: "Cesium"
+    name_ru: "Цезий"
+    atomic_mass: 132.905451966
+    category: "alkali metal"
+    group: 1
+    period: 6
+    block: "s"
+    phase: "solid"
+    protons: 55
+    neutrons: 78
+    electrons: 55
+    shells: [2, 8, 18, 18, 8, 1]
+    reference_isotope: 133
+    nuclear_charge: 55
+    first_ionization_ev: 3.894
+    electron_affinity_ev: 0.472
+    electron_configuration: "[Xe] 6s1"
+    electronegativity: 0.79
+    density_g_cm3: 1.93
+    melt_k: 301.7
+    boil_k: 944
+    xpos: 1
+    ypos: 6
+    isotopes:
+      - mass_number: 133
+        abundance_percent: 100.0
+        neutrons: 78
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 56
+    symbol: "Ba"
+    name: "Barium"
+    name_ru: "Барий"
+    atomic_mass: 137.3277
+    category: "alkaline earth metal"
+    group: 2
+    period: 6
+    block: "s"
+    phase: "solid"
+    protons: 56
+    neutrons: 82
+    electrons: 56
+    shells: [2, 8, 18, 18, 8, 2]
+    reference_isotope: 138
+    nuclear_charge: 56
+    first_ionization_ev: 5.212
+    electron_affinity_ev: 0.145
+    electron_configuration: "[Xe] 6s2"
+    electronegativity: 0.89
+    density_g_cm3: 3.51
+    melt_k: 1000
+    boil_k: 2118
+    xpos: 2
+    ypos: 6
+    isotopes:
+      - mass_number: 130
+        abundance_percent: 0.11
+        neutrons: 74
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 132
+        abundance_percent: 0.1
+        neutrons: 76
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 134
+        abundance_percent: 2.42
+        neutrons: 78
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 135
+        abundance_percent: 6.59
+        neutrons: 79
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 136
+        abundance_percent: 7.85
+        neutrons: 80
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 137
+        abundance_percent: 11.23
+        neutrons: 81
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 138
+        abundance_percent: 71.7
+        neutrons: 82
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 57
+    symbol: "La"
+    name: "Lanthanum"
+    name_ru: "Лантан"
+    atomic_mass: 138.905477
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 57
+    neutrons: 82
+    electrons: 57
+    shells: [2, 8, 18, 18, 9, 2]
+    reference_isotope: 139
+    nuclear_charge: 57
+    first_ionization_ev: 5.577
+    electron_affinity_ev: 0.549
+    electron_configuration: "[Xe] 5d1 6s2"
+    electronegativity: 1.1
+    density_g_cm3: 6.162
+    melt_k: 1193
+    boil_k: 3737
+    xpos: 3
+    ypos: 9
+    isotopes:
+      - mass_number: 138
+        abundance_percent: 0.08881
+        neutrons: 81
+        stable: false
+        half_life: 103.0
+        half_life_unit: "Gyear"
+        decay_modes: ["B+", "B-"]
+        reference: false
+      - mass_number: 139
+        abundance_percent: 99.91119
+        neutrons: 82
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 58
+    symbol: "Ce"
+    name: "Cerium"
+    name_ru: "Церий"
+    atomic_mass: 140.1161
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 58
+    neutrons: 82
+    electrons: 58
+    shells: [2, 8, 18, 19, 9, 2]
+    reference_isotope: 140
+    nuclear_charge: 58
+    first_ionization_ev: 5.539
+    electron_affinity_ev: 0.57
+    electron_configuration: "[Xe] 4f1 5d1 6s2"
+    electronegativity: 1.12
+    density_g_cm3: 6.77
+    melt_k: 1068
+    boil_k: 3716
+    xpos: 4
+    ypos: 9
+    isotopes:
+      - mass_number: 136
+        abundance_percent: 0.186
+        neutrons: 78
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 138
+        abundance_percent: 0.251
+        neutrons: 80
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 140
+        abundance_percent: 88.449
+        neutrons: 82
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 142
+        abundance_percent: 11.114
+        neutrons: 84
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 59
+    symbol: "Pr"
+    name: "Praseodymium"
+    name_ru: "Празеодим"
+    atomic_mass: 140.907662
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 59
+    neutrons: 82
+    electrons: 59
+    shells: [2, 8, 18, 21, 8, 2]
+    reference_isotope: 141
+    nuclear_charge: 59
+    first_ionization_ev: 5.462
+    electron_affinity_ev: 0.964
+    electron_configuration: "[Xe] 4f3 6s2"
+    electronegativity: 1.13
+    density_g_cm3: 6.77
+    melt_k: 1208
+    boil_k: 3403
+    xpos: 5
+    ypos: 9
+    isotopes:
+      - mass_number: 141
+        abundance_percent: 100.0
+        neutrons: 82
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 60
+    symbol: "Nd"
+    name: "Neodymium"
+    name_ru: "Неодим"
+    atomic_mass: 144.2423
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 60
+    neutrons: 82
+    electrons: 60
+    shells: [2, 8, 18, 22, 8, 2]
+    reference_isotope: 142
+    nuclear_charge: 60
+    first_ionization_ev: 5.525
+    electron_affinity_ev: 1.916
+    electron_configuration: "[Xe] 4f4 6s2"
+    electronegativity: 1.14
+    density_g_cm3: 7.01
+    melt_k: 1297
+    boil_k: 3347
+    xpos: 6
+    ypos: 9
+    isotopes:
+      - mass_number: 142
+        abundance_percent: 27.153
+        neutrons: 82
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 143
+        abundance_percent: 12.173
+        neutrons: 83
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 144
+        abundance_percent: 23.798
+        neutrons: 84
+        stable: false
+        half_life: 2.29
+        half_life_unit: "Pyear"
+        decay_modes: ["A"]
+        reference: false
+      - mass_number: 145
+        abundance_percent: 8.293
+        neutrons: 85
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 146
+        abundance_percent: 17.189
+        neutrons: 86
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 148
+        abundance_percent: 5.756
+        neutrons: 88
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 150
+        abundance_percent: 5.638
+        neutrons: 90
+        stable: false
+        half_life: 9.3
+        half_life_unit: "Eyear"
+        decay_modes: ["2B-"]
+        reference: false
+  - number: 61
+    symbol: "Pm"
+    name: "Promethium"
+    name_ru: "Прометий"
+    atomic_mass: 145
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 61
+    neutrons: 84
+    electrons: 61
+    shells: [2, 8, 18, 23, 8, 2]
+    reference_isotope: 145
+    nuclear_charge: 61
+    first_ionization_ev: 5.597
+    electron_affinity_ev: 0.129
+    electron_configuration: "[Xe] 4f5 6s2"
+    electronegativity: 1.13
+    density_g_cm3: 7.26
+    melt_k: 1315
+    boil_k: 3273
+    xpos: 7
+    ypos: 9
+    isotopes:
+      - mass_number: 145
+        abundance_percent: null
+        neutrons: 84
+        stable: false
+        half_life: 17.7
+        half_life_unit: "year"
+        decay_modes: ["EC", "A"]
+        reference: true
+  - number: 62
+    symbol: "Sm"
+    name: "Samarium"
+    name_ru: "Самарий"
+    atomic_mass: 150.362
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 62
+    neutrons: 90
+    electrons: 62
+    shells: [2, 8, 18, 24, 8, 2]
+    reference_isotope: 152
+    nuclear_charge: 62
+    first_ionization_ev: 5.643
+    electron_affinity_ev: 0.162
+    electron_configuration: "[Xe] 4f6 6s2"
+    electronegativity: 1.17
+    density_g_cm3: 7.52
+    melt_k: 1345
+    boil_k: 2173
+    xpos: 8
+    ypos: 9
+    isotopes:
+      - mass_number: 144
+        abundance_percent: 3.08
+        neutrons: 82
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 147
+        abundance_percent: 15.0
+        neutrons: 85
+        stable: false
+        half_life: 106.6
+        half_life_unit: "Gyear"
+        decay_modes: ["A"]
+        reference: false
+      - mass_number: 148
+        abundance_percent: 11.25
+        neutrons: 86
+        stable: false
+        half_life: 6.3
+        half_life_unit: "Pyear"
+        decay_modes: ["A"]
+        reference: false
+      - mass_number: 149
+        abundance_percent: 13.82
+        neutrons: 87
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 150
+        abundance_percent: 7.37
+        neutrons: 88
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 152
+        abundance_percent: 26.74
+        neutrons: 90
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 154
+        abundance_percent: 22.74
+        neutrons: 92
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 63
+    symbol: "Eu"
+    name: "Europium"
+    name_ru: "Европий"
+    atomic_mass: 151.9641
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 63
+    neutrons: 90
+    electrons: 63
+    shells: [2, 8, 18, 25, 8, 2]
+    reference_isotope: 153
+    nuclear_charge: 63
+    first_ionization_ev: 5.67
+    electron_affinity_ev: 0.116
+    electron_configuration: "[Xe] 4f7 6s2"
+    electronegativity: 1.2
+    density_g_cm3: 5.264
+    melt_k: 1099
+    boil_k: 1802
+    xpos: 9
+    ypos: 9
+    isotopes:
+      - mass_number: 151
+        abundance_percent: 47.81
+        neutrons: 88
+        stable: false
+        half_life: 4.6
+        half_life_unit: "Eyear"
+        decay_modes: ["A"]
+        reference: false
+      - mass_number: 153
+        abundance_percent: 52.19
+        neutrons: 90
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 64
+    symbol: "Gd"
+    name: "Gadolinium"
+    name_ru: "Гадолиний"
+    atomic_mass: 157.253
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 64
+    neutrons: 94
+    electrons: 64
+    shells: [2, 8, 18, 25, 9, 2]
+    reference_isotope: 158
+    nuclear_charge: 64
+    first_ionization_ev: 6.15
+    electron_affinity_ev: 0.137
+    electron_configuration: "[Xe] 4f7 5d1 6s2"
+    electronegativity: 1.2
+    density_g_cm3: 7.9
+    melt_k: 1585
+    boil_k: 3273
+    xpos: 10
+    ypos: 9
+    isotopes:
+      - mass_number: 152
+        abundance_percent: 0.2
+        neutrons: 88
+        stable: false
+        half_life: 108.0
+        half_life_unit: "Tyear"
+        decay_modes: ["A"]
+        reference: false
+      - mass_number: 154
+        abundance_percent: 2.18
+        neutrons: 90
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 155
+        abundance_percent: 14.8
+        neutrons: 91
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 156
+        abundance_percent: 20.47
+        neutrons: 92
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 157
+        abundance_percent: 15.65
+        neutrons: 93
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 158
+        abundance_percent: 24.84
+        neutrons: 94
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 160
+        abundance_percent: 21.86
+        neutrons: 96
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 65
+    symbol: "Tb"
+    name: "Terbium"
+    name_ru: "Тербий"
+    atomic_mass: 158.925352
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 65
+    neutrons: 94
+    electrons: 65
+    shells: [2, 8, 18, 27, 8, 2]
+    reference_isotope: 159
+    nuclear_charge: 65
+    first_ionization_ev: 5.864
+    electron_affinity_ev: 1.165
+    electron_configuration: "[Xe] 4f9 6s2"
+    electronegativity: 1.1
+    density_g_cm3: 8.23
+    melt_k: 1629
+    boil_k: 3396
+    xpos: 11
+    ypos: 9
+    isotopes:
+      - mass_number: 159
+        abundance_percent: 100.0
+        neutrons: 94
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 66
+    symbol: "Dy"
+    name: "Dysprosium"
+    name_ru: "Диспрозий"
+    atomic_mass: 162.5001
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 66
+    neutrons: 98
+    electrons: 66
+    shells: [2, 8, 18, 28, 8, 2]
+    reference_isotope: 164
+    nuclear_charge: 66
+    first_ionization_ev: 5.939
+    electron_affinity_ev: 0.352
+    electron_configuration: "[Xe] 4f10 6s2"
+    electronegativity: 1.22
+    density_g_cm3: 8.54
+    melt_k: 1680
+    boil_k: 2840
+    xpos: 12
+    ypos: 9
+    isotopes:
+      - mass_number: 156
+        abundance_percent: 0.056
+        neutrons: 90
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 158
+        abundance_percent: 0.095
+        neutrons: 92
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 160
+        abundance_percent: 2.329
+        neutrons: 94
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 161
+        abundance_percent: 18.889
+        neutrons: 95
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 162
+        abundance_percent: 25.475
+        neutrons: 96
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 163
+        abundance_percent: 24.896
+        neutrons: 97
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 164
+        abundance_percent: 28.26
+        neutrons: 98
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 67
+    symbol: "Ho"
+    name: "Holmium"
+    name_ru: "Гольмий"
+    atomic_mass: 164.930332
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 67
+    neutrons: 98
+    electrons: 67
+    shells: [2, 8, 18, 29, 8, 2]
+    reference_isotope: 165
+    nuclear_charge: 67
+    first_ionization_ev: 6.022
+    electron_affinity_ev: 0.338
+    electron_configuration: "[Xe] 4f11 6s2"
+    electronegativity: 1.23
+    density_g_cm3: 8.79
+    melt_k: 1734
+    boil_k: 2873
+    xpos: 13
+    ypos: 9
+    isotopes:
+      - mass_number: 165
+        abundance_percent: 100.0
+        neutrons: 98
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 68
+    symbol: "Er"
+    name: "Erbium"
+    name_ru: "Эрбий"
+    atomic_mass: 167.2593
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 68
+    neutrons: 98
+    electrons: 68
+    shells: [2, 8, 18, 30, 8, 2]
+    reference_isotope: 166
+    nuclear_charge: 68
+    first_ionization_ev: 6.108
+    electron_affinity_ev: 0.312
+    electron_configuration: "[Xe] 4f12 6s2"
+    electronegativity: 1.24
+    density_g_cm3: 9.066
+    melt_k: 1802
+    boil_k: 3141
+    xpos: 14
+    ypos: 9
+    isotopes:
+      - mass_number: 162
+        abundance_percent: 0.139
+        neutrons: 94
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 164
+        abundance_percent: 1.601
+        neutrons: 96
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 166
+        abundance_percent: 33.503
+        neutrons: 98
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 167
+        abundance_percent: 22.869
+        neutrons: 99
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 168
+        abundance_percent: 26.978
+        neutrons: 100
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 170
+        abundance_percent: 14.91
+        neutrons: 102
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 69
+    symbol: "Tm"
+    name: "Thulium"
+    name_ru: "Тулий"
+    atomic_mass: 168.934222
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 69
+    neutrons: 100
+    electrons: 69
+    shells: [2, 8, 18, 31, 8, 2]
+    reference_isotope: 169
+    nuclear_charge: 69
+    first_ionization_ev: 6.184
+    electron_affinity_ev: 1.026
+    electron_configuration: "[Xe] 4f13 6s2"
+    electronegativity: 1.25
+    density_g_cm3: 9.32
+    melt_k: 1818
+    boil_k: 2223
+    xpos: 15
+    ypos: 9
+    isotopes:
+      - mass_number: 169
+        abundance_percent: 100.0
+        neutrons: 100
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 70
+    symbol: "Yb"
+    name: "Ytterbium"
+    name_ru: "Иттербий"
+    atomic_mass: 173.0451
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "f"
+    phase: "solid"
+    protons: 70
+    neutrons: 104
+    electrons: 70
+    shells: [2, 8, 18, 32, 8, 2]
+    reference_isotope: 174
+    nuclear_charge: 70
+    first_ionization_ev: 6.254
+    electron_affinity_ev: -0.02
+    electron_configuration: "[Xe] 4f14 6s2"
+    electronegativity: 1.1
+    density_g_cm3: 6.9
+    melt_k: 1097
+    boil_k: 1469
+    xpos: 16
+    ypos: 9
+    isotopes:
+      - mass_number: 168
+        abundance_percent: 0.123
+        neutrons: 98
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 170
+        abundance_percent: 2.982
+        neutrons: 100
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 171
+        abundance_percent: 14.086
+        neutrons: 101
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 172
+        abundance_percent: 21.686
+        neutrons: 102
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 173
+        abundance_percent: 16.103
+        neutrons: 103
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 174
+        abundance_percent: 32.025
+        neutrons: 104
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 176
+        abundance_percent: 12.995
+        neutrons: 106
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 71
+    symbol: "Lu"
+    name: "Lutetium"
+    name_ru: "Лютеций"
+    atomic_mass: 174.96681
+    category: "lanthanide"
+    group: 3
+    period: 6
+    block: "d"
+    phase: "solid"
+    protons: 71
+    neutrons: 104
+    electrons: 71
+    shells: [2, 8, 18, 32, 9, 2]
+    reference_isotope: 175
+    nuclear_charge: 71
+    first_ionization_ev: 5.426
+    electron_affinity_ev: 0.346
+    electron_configuration: "[Xe] 4f14 5d1 6s2"
+    electronegativity: 1.27
+    density_g_cm3: 9.841
+    melt_k: 1925
+    boil_k: 3675
+    xpos: 17
+    ypos: 9
+    isotopes:
+      - mass_number: 175
+        abundance_percent: 97.401
+        neutrons: 104
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 176
+        abundance_percent: 2.599
+        neutrons: 105
+        stable: false
+        half_life: 37.01
+        half_life_unit: "Gyear"
+        decay_modes: ["B-", "B+"]
+        reference: false
+  - number: 72
+    symbol: "Hf"
+    name: "Hafnium"
+    name_ru: "Гафний"
+    atomic_mass: 178.492
+    category: "transition metal"
+    group: 4
+    period: 6
+    block: "d"
+    phase: "solid"
+    protons: 72
+    neutrons: 108
+    electrons: 72
+    shells: [2, 8, 18, 32, 10, 2]
+    reference_isotope: 180
+    nuclear_charge: 72
+    first_ionization_ev: 6.825
+    electron_affinity_ev: 0.178
+    electron_configuration: "[Xe] 4f14 5d2 6s2"
+    electronegativity: 1.3
+    density_g_cm3: 13.31
+    melt_k: 2506
+    boil_k: 4876
+    xpos: 4
+    ypos: 6
+    isotopes:
+      - mass_number: 174
+        abundance_percent: 0.16
+        neutrons: 102
+        stable: false
+        half_life: 2.0
+        half_life_unit: "Pyear"
+        decay_modes: ["A"]
+        reference: false
+      - mass_number: 176
+        abundance_percent: 5.26
+        neutrons: 104
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 177
+        abundance_percent: 18.6
+        neutrons: 105
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 178
+        abundance_percent: 27.28
+        neutrons: 106
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 179
+        abundance_percent: 13.62
+        neutrons: 107
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 180
+        abundance_percent: 35.08
+        neutrons: 108
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 73
+    symbol: "Ta"
+    name: "Tantalum"
+    name_ru: "Тантал"
+    atomic_mass: 180.947882
+    category: "transition metal"
+    group: 5
+    period: 6
+    block: "d"
+    phase: "solid"
+    protons: 73
+    neutrons: 108
+    electrons: 73
+    shells: [2, 8, 18, 32, 11, 2]
+    reference_isotope: 181
+    nuclear_charge: 73
+    first_ionization_ev: 7.887
+    electron_affinity_ev: 0.321
+    electron_configuration: "[Xe] 4f14 5d3 6s2"
+    electronegativity: 1.5
+    density_g_cm3: 16.69
+    melt_k: 3290
+    boil_k: 5731
+    xpos: 5
+    ypos: 6
+    isotopes:
+      - mass_number: 181
+        abundance_percent: 99.98799
+        neutrons: 108
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 74
+    symbol: "W"
+    name: "Tungsten"
+    name_ru: "Вольфрам"
+    atomic_mass: 183.841
+    category: "transition metal"
+    group: 6
+    period: 6
+    block: "d"
+    phase: "solid"
+    protons: 74
+    neutrons: 110
+    electrons: 74
+    shells: [2, 8, 18, 32, 12, 2]
+    reference_isotope: 184
+    nuclear_charge: 74
+    first_ionization_ev: 7.98
+    electron_affinity_ev: 0.816
+    electron_configuration: "[Xe] 4f14 5d4 6s2"
+    electronegativity: 2.36
+    density_g_cm3: 19.25
+    melt_k: 3695
+    boil_k: 6203
+    xpos: 6
+    ypos: 6
+    isotopes:
+      - mass_number: 180
+        abundance_percent: 0.12
+        neutrons: 106
+        stable: false
+        half_life: 1.59
+        half_life_unit: "Eyear"
+        decay_modes: ["A"]
+        reference: false
+      - mass_number: 182
+        abundance_percent: 26.5
+        neutrons: 108
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 183
+        abundance_percent: 14.31
+        neutrons: 109
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 184
+        abundance_percent: 30.64
+        neutrons: 110
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 186
+        abundance_percent: 28.43
+        neutrons: 112
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 75
+    symbol: "Re"
+    name: "Rhenium"
+    name_ru: "Рений"
+    atomic_mass: 186.2071
+    category: "transition metal"
+    group: 7
+    period: 6
+    block: "d"
+    phase: "solid"
+    protons: 75
+    neutrons: 112
+    electrons: 75
+    shells: [2, 8, 18, 32, 13, 2]
+    reference_isotope: 187
+    nuclear_charge: 75
+    first_ionization_ev: 7.877
+    electron_affinity_ev: 0.06
+    electron_configuration: "[Xe] 4f14 5d5 6s2"
+    electronegativity: 1.9
+    density_g_cm3: 21.02
+    melt_k: 3459
+    boil_k: 5869
+    xpos: 7
+    ypos: 6
+    isotopes:
+      - mass_number: 185
+        abundance_percent: 37.4
+        neutrons: 110
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 187
+        abundance_percent: 62.6
+        neutrons: 112
+        stable: false
+        half_life: 41.6
+        half_life_unit: "Gyear"
+        decay_modes: ["B-", "A"]
+        reference: true
+  - number: 76
+    symbol: "Os"
+    name: "Osmium"
+    name_ru: "Осмий"
+    atomic_mass: 190.233
+    category: "transition metal"
+    group: 8
+    period: 6
+    block: "d"
+    phase: "solid"
+    protons: 76
+    neutrons: 116
+    electrons: 76
+    shells: [2, 8, 18, 32, 14, 2]
+    reference_isotope: 192
+    nuclear_charge: 76
+    first_ionization_ev: 8.706
+    electron_affinity_ev: 1.078
+    electron_configuration: "[Xe] 4f14 5d6 6s2"
+    electronegativity: 2.2
+    density_g_cm3: 22.59
+    melt_k: 3306
+    boil_k: 5285
+    xpos: 8
+    ypos: 6
+    isotopes:
+      - mass_number: 184
+        abundance_percent: 0.02
+        neutrons: 108
+        stable: false
+        half_life: 11.2
+        half_life_unit: "Tyear"
+        decay_modes: []
+        reference: false
+      - mass_number: 186
+        abundance_percent: 1.59
+        neutrons: 110
+        stable: false
+        half_life: 2.0
+        half_life_unit: "Pyear"
+        decay_modes: ["A"]
+        reference: false
+      - mass_number: 187
+        abundance_percent: 1.96
+        neutrons: 111
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 188
+        abundance_percent: 13.24
+        neutrons: 112
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 189
+        abundance_percent: 16.15
+        neutrons: 113
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 190
+        abundance_percent: 26.26
+        neutrons: 114
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 192
+        abundance_percent: 40.78
+        neutrons: 116
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 77
+    symbol: "Ir"
+    name: "Iridium"
+    name_ru: "Иридий"
+    atomic_mass: 192.2173
+    category: "transition metal"
+    group: 9
+    period: 6
+    block: "d"
+    phase: "solid"
+    protons: 77
+    neutrons: 116
+    electrons: 77
+    shells: [2, 8, 18, 32, 15, 2]
+    reference_isotope: 193
+    nuclear_charge: 77
+    first_ionization_ev: 9.121
+    electron_affinity_ev: 1.564
+    electron_configuration: "[Xe] 4f14 5d7 6s2"
+    electronegativity: 2.2
+    density_g_cm3: 22.56
+    melt_k: 2719
+    boil_k: 4403
+    xpos: 9
+    ypos: 6
+    isotopes:
+      - mass_number: 191
+        abundance_percent: 37.3
+        neutrons: 114
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 193
+        abundance_percent: 62.7
+        neutrons: 116
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 78
+    symbol: "Pt"
+    name: "Platinum"
+    name_ru: "Платина"
+    atomic_mass: 195.0849
+    category: "transition metal"
+    group: 10
+    period: 6
+    block: "d"
+    phase: "solid"
+    protons: 78
+    neutrons: 117
+    electrons: 78
+    shells: [2, 8, 18, 32, 17, 1]
+    reference_isotope: 195
+    nuclear_charge: 78
+    first_ionization_ev: 9.017
+    electron_affinity_ev: 2.125
+    electron_configuration: "[Xe] 4f14 5d9 6s1"
+    electronegativity: 2.28
+    density_g_cm3: 21.45
+    melt_k: 2041.4
+    boil_k: 4098
+    xpos: 10
+    ypos: 6
+    isotopes:
+      - mass_number: 190
+        abundance_percent: 0.012
+        neutrons: 112
+        stable: false
+        half_life: 483.0
+        half_life_unit: "Gyear"
+        decay_modes: ["A"]
+        reference: false
+      - mass_number: 192
+        abundance_percent: 0.782
+        neutrons: 114
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 194
+        abundance_percent: 32.864
+        neutrons: 116
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 195
+        abundance_percent: 33.775
+        neutrons: 117
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 196
+        abundance_percent: 25.211
+        neutrons: 118
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 198
+        abundance_percent: 7.356
+        neutrons: 120
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 79
+    symbol: "Au"
+    name: "Gold"
+    name_ru: "Золото"
+    atomic_mass: 196.9665695
+    category: "transition metal"
+    group: 11
+    period: 6
+    block: "d"
+    phase: "solid"
+    protons: 79
+    neutrons: 118
+    electrons: 79
+    shells: [2, 8, 18, 32, 18, 1]
+    reference_isotope: 197
+    nuclear_charge: 79
+    first_ionization_ev: 9.225
+    electron_affinity_ev: 2.309
+    electron_configuration: "[Xe] 4f14 5d10 6s1"
+    electronegativity: 2.54
+    density_g_cm3: 19.3
+    melt_k: 1337.33
+    boil_k: 3243
+    xpos: 11
+    ypos: 6
+    isotopes:
+      - mass_number: 197
+        abundance_percent: 100.0
+        neutrons: 118
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 80
+    symbol: "Hg"
+    name: "Mercury"
+    name_ru: "Ртуть"
+    atomic_mass: 200.5923
+    category: "transition metal"
+    group: 12
+    period: 6
+    block: "d"
+    phase: "liquid"
+    protons: 80
+    neutrons: 122
+    electrons: 80
+    shells: [2, 8, 18, 32, 18, 2]
+    reference_isotope: 202
+    nuclear_charge: 80
+    first_ionization_ev: 10.438
+    electron_affinity_ev: -0.497
+    electron_configuration: "[Xe] 4f14 5d10 6s2"
+    electronegativity: 2
+    density_g_cm3: 13.534
+    melt_k: 234.321
+    boil_k: 629.88
+    xpos: 12
+    ypos: 6
+    isotopes:
+      - mass_number: 196
+        abundance_percent: 0.15
+        neutrons: 116
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 198
+        abundance_percent: 10.04
+        neutrons: 118
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 199
+        abundance_percent: 16.94
+        neutrons: 119
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 200
+        abundance_percent: 23.14
+        neutrons: 120
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 201
+        abundance_percent: 13.17
+        neutrons: 121
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 202
+        abundance_percent: 29.74
+        neutrons: 122
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+      - mass_number: 204
+        abundance_percent: 6.82
+        neutrons: 124
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+  - number: 81
+    symbol: "Tl"
+    name: "Thallium"
+    name_ru: "Таллий"
+    atomic_mass: 204.38
+    category: "post-transition metal"
+    group: 13
+    period: 6
+    block: "p"
+    phase: "solid"
+    protons: 81
+    neutrons: 124
+    electrons: 81
+    shells: [2, 8, 18, 32, 18, 3]
+    reference_isotope: 205
+    nuclear_charge: 81
+    first_ionization_ev: 6.109
+    electron_affinity_ev: 0.377
+    electron_configuration: "[Xe] 4f14 5d10 6s2 6p1"
+    electronegativity: 1.62
+    density_g_cm3: 11.85
+    melt_k: 577
+    boil_k: 1746
+    xpos: 13
+    ypos: 6
+    isotopes:
+      - mass_number: 203
+        abundance_percent: 29.515
+        neutrons: 122
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 205
+        abundance_percent: 70.485
+        neutrons: 124
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 82
+    symbol: "Pb"
+    name: "Lead"
+    name_ru: "Свинец"
+    atomic_mass: 207.21
+    category: "post-transition metal"
+    group: 14
+    period: 6
+    block: "p"
+    phase: "solid"
+    protons: 82
+    neutrons: 126
+    electrons: 82
+    shells: [2, 8, 18, 32, 18, 4]
+    reference_isotope: 208
+    nuclear_charge: 82
+    first_ionization_ev: 7.417
+    electron_affinity_ev: 0.357
+    electron_configuration: "[Xe] 4f14 5d10 6s2 6p2"
+    electronegativity: 1.87
+    density_g_cm3: 11.34
+    melt_k: 600.61
+    boil_k: 2022
+    xpos: 14
+    ypos: 6
+    isotopes:
+      - mass_number: 204
+        abundance_percent: 1.4
+        neutrons: 122
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 206
+        abundance_percent: 24.1
+        neutrons: 124
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 207
+        abundance_percent: 22.1
+        neutrons: 125
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: false
+      - mass_number: 208
+        abundance_percent: 52.4
+        neutrons: 126
+        stable: true
+        half_life: null
+        half_life_unit: null
+        decay_modes: []
+        reference: true
+  - number: 83
+    symbol: "Bi"
+    name: "Bismuth"
+    name_ru: "Висмут"
+    atomic_mass: 208.980401
+    category: "post-transition metal"
+    group: 15
+    period: 6
+    block: "p"
+    phase: "solid"
+    protons: 83
+    neutrons: 126
+    electrons: 83
+    shells: [2, 8, 18, 32, 18, 5]
+    reference_isotope: 209
+    nuclear_charge: 83
+    first_ionization_ev: 7.286
+    electron_affinity_ev: 0.942
+    electron_configuration: "[Xe] 4f14 5d10 6s2 6p3"
+    electronegativity: 2.02
+    density_g_cm3: 9.78
+    melt_k: 544.7
+    boil_k: 1837
+    xpos: 15
+    ypos: 6
+    isotopes:
+      - mass_number: 209
+        abundance_percent: 100.0
+        neutrons: 126
+        stable: false
+        half_life: 20.1
+        half_life_unit: "Eyear"
+        decay_modes: ["A"]
+        reference: true
+  - number: 84
+    symbol: "Po"
+    name: "Polonium"
+    name_ru: "Полоний"
+    atomic_mass: 209
+    category: "post-transition metal"
+    group: 16
+    period: 6
+    block: "p"
+    phase: "solid"
+    protons: 84
+    neutrons: 125
+    electrons: 84
+    shells: [2, 8, 18, 32, 18, 6]
+    reference_isotope: 209
+    nuclear_charge: 84
+    first_ionization_ev: 8.417
+    electron_affinity_ev: 1.41
+    electron_configuration: "[Xe] 4f14 5d10 6s2 6p4"
+    electronegativity: 2
+    density_g_cm3: 9.196
+    melt_k: 527
+    boil_k: 1235
+    xpos: 16
+    ypos: 6
+    isotopes:
+      - mass_number: 209
+        abundance_percent: null
+        neutrons: 125
+        stable: false
+        half_life: 124.0
+        half_life_unit: "year"
+        decay_modes: ["A", "B+"]
+        reference: true
+  - number: 85
+    symbol: "At"
+    name: "Astatine"
+    name_ru: "Астат"
+    atomic_mass: 210
+    category: "halogen"
+    group: 17
+    period: 6
+    block: "p"
+    phase: "solid"
+    protons: 85
+    neutrons: 125
+    electrons: 85
+    shells: [2, 8, 18, 32, 18, 7]
+    reference_isotope: 210
+    nuclear_charge: 85
+    first_ionization_ev: 9.318
+    electron_affinity_ev: 2.415
+    electron_configuration: "[Xe] 4f14 5d10 6s2 6p5"
+    electronegativity: 2.2
+    density_g_cm3: 6.35
+    melt_k: 575
+    boil_k: 610
+    xpos: 17
+    ypos: 6
+    isotopes:
+      - mass_number: 210
+        abundance_percent: null
+        neutrons: 125
+        stable: false
+        half_life: 8.1
+        half_life_unit: "hour"
+        decay_modes: ["B+", "A"]
+        reference: true
+  - number: 86
+    symbol: "Rn"
+    name: "Radon"
+    name_ru: "Радон"
+    atomic_mass: 222
+    category: "noble gas"
+    group: 18
+    period: 6
+    block: "p"
+    phase: "gas"
+    protons: 86
+    neutrons: 136
+    electrons: 86
+    shells: [2, 8, 18, 32, 18, 8]
+    reference_isotope: 222
+    nuclear_charge: 86
+    first_ionization_ev: 10.748
+    electron_affinity_ev: -0.705
+    electron_configuration: "[Xe] 4f14 5d10 6s2 6p6"
+    electronegativity: 2.2
+    density_g_cm3: 0.00973
+    melt_k: 202
+    boil_k: 211.5
+    xpos: 18
+    ypos: 6
+    isotopes:
+      - mass_number: 222
+        abundance_percent: null
+        neutrons: 136
+        stable: false
+        half_life: 3.8215
+        half_life_unit: "day"
+        decay_modes: ["A"]
+        reference: true
+  - number: 87
+    symbol: "Fr"
+    name: "Francium"
+    name_ru: "Франций"
+    atomic_mass: 223
+    category: "alkali metal"
+    group: 1
+    period: 7
+    block: "s"
+    phase: "solid"
+    protons: 87
+    neutrons: 136
+    electrons: 87
+    shells: [2, 8, 18, 32, 18, 8, 1]
+    reference_isotope: 223
+    nuclear_charge: 87
+    first_ionization_ev: 3.938
+    electron_affinity_ev: 0.486
+    electron_configuration: "[Rn] 7s1"
+    electronegativity: 0.79
+    density_g_cm3: 1.87
+    melt_k: 300
+    boil_k: 950
+    xpos: 1
+    ypos: 7
+    isotopes:
+      - mass_number: 223
+        abundance_percent: null
+        neutrons: 136
+        stable: false
+        half_life: 22.0
+        half_life_unit: "minute"
+        decay_modes: ["B-", "A"]
+        reference: true
+  - number: 88
+    symbol: "Ra"
+    name: "Radium"
+    name_ru: "Радий"
+    atomic_mass: 226
+    category: "alkaline earth metal"
+    group: 2
+    period: 7
+    block: "s"
+    phase: "solid"
+    protons: 88
+    neutrons: 138
+    electrons: 88
+    shells: [2, 8, 18, 32, 18, 8, 2]
+    reference_isotope: 226
+    nuclear_charge: 88
+    first_ionization_ev: 5.279
+    electron_affinity_ev: 0.1
+    electron_configuration: "[Rn] 7s2"
+    electronegativity: 0.9
+    density_g_cm3: 5.5
+    melt_k: 1233
+    boil_k: 2010
+    xpos: 2
+    ypos: 7
+    isotopes:
+      - mass_number: 226
+        abundance_percent: null
+        neutrons: 138
+        stable: false
+        half_life: 1.6
+        half_life_unit: "kyear"
+        decay_modes: ["A", "14C"]
+        reference: true
+  - number: 89
+    symbol: "Ac"
+    name: "Actinium"
+    name_ru: "Актиний"
+    atomic_mass: 227
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 89
+    neutrons: 138
+    electrons: 89
+    shells: [2, 8, 18, 32, 18, 9, 2]
+    reference_isotope: 227
+    nuclear_charge: 89
+    first_ionization_ev: 5.172
+    electron_affinity_ev: 0.35
+    electron_configuration: "[Rn] 6d1 7s2"
+    electronegativity: 1.1
+    density_g_cm3: 10
+    melt_k: 1500
+    boil_k: 3500
+    xpos: 3
+    ypos: 10
+    isotopes:
+      - mass_number: 227
+        abundance_percent: null
+        neutrons: 138
+        stable: false
+        half_life: 21.772
+        half_life_unit: "year"
+        decay_modes: ["B-", "A"]
+        reference: true
+  - number: 90
+    symbol: "Th"
+    name: "Thorium"
+    name_ru: "Торий"
+    atomic_mass: 232.03774
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 90
+    neutrons: 142
+    electrons: 90
+    shells: [2, 8, 18, 32, 18, 10, 2]
+    reference_isotope: 232
+    nuclear_charge: 90
+    first_ionization_ev: 6.084
+    electron_affinity_ev: 1.168
+    electron_configuration: "[Rn] 6d2 7s2"
+    electronegativity: 1.3
+    density_g_cm3: 11.724
+    melt_k: 2023
+    boil_k: 5061
+    xpos: 4
+    ypos: 10
+    isotopes:
+      - mass_number: 230
+        abundance_percent: 0.02
+        neutrons: 140
+        stable: false
+        half_life: 75.4
+        half_life_unit: "kyear"
+        decay_modes: ["A", "SF", "24Ne"]
+        reference: false
+      - mass_number: 232
+        abundance_percent: 99.98
+        neutrons: 142
+        stable: false
+        half_life: 14.0
+        half_life_unit: "Gyear"
+        decay_modes: ["A", "SF", "26Ne"]
+        reference: true
+  - number: 91
+    symbol: "Pa"
+    name: "Protactinium"
+    name_ru: "Протактиний"
+    atomic_mass: 231.035882
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 91
+    neutrons: 140
+    electrons: 91
+    shells: [2, 8, 18, 32, 20, 9, 2]
+    reference_isotope: 231
+    nuclear_charge: 91
+    first_ionization_ev: 5.887
+    electron_affinity_ev: 0.55
+    electron_configuration: "[Rn] 5f2 6d1 7s2"
+    electronegativity: 1.5
+    density_g_cm3: 15.37
+    melt_k: 1841
+    boil_k: 4300
+    xpos: 5
+    ypos: 10
+    isotopes:
+      - mass_number: 231
+        abundance_percent: 100.0
+        neutrons: 140
+        stable: false
+        half_life: 32.65
+        half_life_unit: "kyear"
+        decay_modes: ["A", "SF", "24Ne", "23F"]
+        reference: true
+  - number: 92
+    symbol: "U"
+    name: "Uranium"
+    name_ru: "Уран"
+    atomic_mass: 238.028913
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 92
+    neutrons: 146
+    electrons: 92
+    shells: [2, 8, 18, 32, 21, 9, 2]
+    reference_isotope: 238
+    nuclear_charge: 92
+    first_ionization_ev: 6.194
+    electron_affinity_ev: 0.528
+    electron_configuration: "[Rn] 5f3 6d1 7s2"
+    electronegativity: 1.38
+    density_g_cm3: 19.1
+    melt_k: 1405.3
+    boil_k: 4404
+    xpos: 6
+    ypos: 10
+    isotopes:
+      - mass_number: 234
+        abundance_percent: 0.0054
+        neutrons: 142
+        stable: false
+        half_life: 245.5
+        half_life_unit: "kyear"
+        decay_modes: ["A", "SF", "28Mg", "26Ne"]
+        reference: false
+      - mass_number: 235
+        abundance_percent: 0.7204
+        neutrons: 143
+        stable: false
+        half_life: 704.0
+        half_life_unit: "Myear"
+        decay_modes: ["A", "SF", "20Ne", "25Ne", "28Mg"]
+        reference: false
+      - mass_number: 238
+        abundance_percent: 99.2742
+        neutrons: 146
+        stable: false
+        half_life: 4.463
+        half_life_unit: "Gyear"
+        decay_modes: ["A", "SF", "2B-"]
+        reference: true
+  - number: 93
+    symbol: "Np"
+    name: "Neptunium"
+    name_ru: "Нептуний"
+    atomic_mass: 237
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 93
+    neutrons: 144
+    electrons: 93
+    shells: [2, 8, 18, 32, 22, 9, 2]
+    reference_isotope: 237
+    nuclear_charge: 93
+    first_ionization_ev: 6.265
+    electron_affinity_ev: 0.475
+    electron_configuration: "[Rn] 5f4 6d1 7s2"
+    electronegativity: 1.36
+    density_g_cm3: 20.45
+    melt_k: 912
+    boil_k: 4447
+    xpos: 7
+    ypos: 10
+    isotopes:
+      - mass_number: 237
+        abundance_percent: null
+        neutrons: 144
+        stable: false
+        half_life: 2.144
+        half_life_unit: "Myear"
+        decay_modes: ["A", "SF", "30Mg"]
+        reference: true
+  - number: 94
+    symbol: "Pu"
+    name: "Plutonium"
+    name_ru: "Плутоний"
+    atomic_mass: 244
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 94
+    neutrons: 150
+    electrons: 94
+    shells: [2, 8, 18, 32, 24, 8, 2]
+    reference_isotope: 244
+    nuclear_charge: 94
+    first_ionization_ev: 6.06
+    electron_affinity_ev: -0.501
+    electron_configuration: "[Rn] 5f6 7s2"
+    electronegativity: 1.28
+    density_g_cm3: 19.816
+    melt_k: 912.5
+    boil_k: 3505
+    xpos: 8
+    ypos: 10
+    isotopes:
+      - mass_number: 244
+        abundance_percent: null
+        neutrons: 150
+        stable: false
+        half_life: 81.3
+        half_life_unit: "Myear"
+        decay_modes: ["A", "SF", "2B-"]
+        reference: true
+  - number: 95
+    symbol: "Am"
+    name: "Americium"
+    name_ru: "Америций"
+    atomic_mass: 243
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 95
+    neutrons: 148
+    electrons: 95
+    shells: [2, 8, 18, 32, 25, 8, 2]
+    reference_isotope: 243
+    nuclear_charge: 95
+    first_ionization_ev: 5.991
+    electron_affinity_ev: 0.103
+    electron_configuration: "[Rn] 5f7 7s2"
+    electronegativity: 1.13
+    density_g_cm3: 12
+    melt_k: 1449
+    boil_k: 2880
+    xpos: 9
+    ypos: 10
+    isotopes:
+      - mass_number: 243
+        abundance_percent: null
+        neutrons: 148
+        stable: false
+        half_life: 7.35
+        half_life_unit: "kyear"
+        decay_modes: ["A", "SF"]
+        reference: true
+  - number: 96
+    symbol: "Cm"
+    name: "Curium"
+    name_ru: "Кюрий"
+    atomic_mass: 247
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 96
+    neutrons: 151
+    electrons: 96
+    shells: [2, 8, 18, 32, 25, 9, 2]
+    reference_isotope: 247
+    nuclear_charge: 96
+    first_ionization_ev: 6.022
+    electron_affinity_ev: 0.282
+    electron_configuration: "[Rn] 5f7 6d1 7s2"
+    electronegativity: 1.28
+    density_g_cm3: 13.51
+    melt_k: 1613
+    boil_k: 3383
+    xpos: 10
+    ypos: 10
+    isotopes:
+      - mass_number: 247
+        abundance_percent: null
+        neutrons: 151
+        stable: false
+        half_life: 15.6
+        half_life_unit: "Myear"
+        decay_modes: ["A"]
+        reference: true
+  - number: 97
+    symbol: "Bk"
+    name: "Berkelium"
+    name_ru: "Берклий"
+    atomic_mass: 247
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 97
+    neutrons: 150
+    electrons: 97
+    shells: [2, 8, 18, 32, 27, 8, 2]
+    reference_isotope: 247
+    nuclear_charge: 97
+    first_ionization_ev: 6.229
+    electron_affinity_ev: -1.713
+    electron_configuration: "[Rn] 5f9 7s2"
+    electronegativity: 1.3
+    density_g_cm3: 14.78
+    melt_k: 1259
+    boil_k: 2900
+    xpos: 11
+    ypos: 10
+    isotopes:
+      - mass_number: 247
+        abundance_percent: null
+        neutrons: 150
+        stable: false
+        half_life: 1.38
+        half_life_unit: "kyear"
+        decay_modes: ["A"]
+        reference: true
+  - number: 98
+    symbol: "Cf"
+    name: "Californium"
+    name_ru: "Калифорний"
+    atomic_mass: 251
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 98
+    neutrons: 153
+    electrons: 98
+    shells: [2, 8, 18, 32, 28, 8, 2]
+    reference_isotope: 251
+    nuclear_charge: 98
+    first_ionization_ev: 6.301
+    electron_affinity_ev: -1.009
+    electron_configuration: "[Rn] 5f10 7s2"
+    electronegativity: 1.3
+    density_g_cm3: 15.1
+    melt_k: 1173
+    boil_k: 1743
+    xpos: 12
+    ypos: 10
+    isotopes:
+      - mass_number: 251
+        abundance_percent: null
+        neutrons: 153
+        stable: false
+        half_life: 898.0
+        half_life_unit: "year"
+        decay_modes: ["A"]
+        reference: true
+  - number: 99
+    symbol: "Es"
+    name: "Einsteinium"
+    name_ru: "Эйнштейний"
+    atomic_mass: 252
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 99
+    neutrons: 153
+    electrons: 99
+    shells: [2, 8, 18, 32, 29, 8, 2]
+    reference_isotope: 252
+    nuclear_charge: 99
+    first_ionization_ev: 6.415
+    electron_affinity_ev: -0.296
+    electron_configuration: "[Rn] 5f11 7s2"
+    electronegativity: 1.3
+    density_g_cm3: 8.84
+    melt_k: 1133
+    boil_k: 1269
+    xpos: 13
+    ypos: 10
+    isotopes:
+      - mass_number: 252
+        abundance_percent: null
+        neutrons: 153
+        stable: false
+        half_life: 471.7
+        half_life_unit: "day"
+        decay_modes: ["A", "EC"]
+        reference: true
+  - number: 100
+    symbol: "Fm"
+    name: "Fermium"
+    name_ru: "Фермий"
+    atomic_mass: 257
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 100
+    neutrons: 157
+    electrons: 100
+    shells: [2, 8, 18, 32, 30, 8, 2]
+    reference_isotope: 257
+    nuclear_charge: 100
+    first_ionization_ev: 6.498
+    electron_affinity_ev: 0.352
+    electron_configuration: "[Rn] 5f12 7s2"
+    electronegativity: 1.3
+    density_g_cm3: null
+    melt_k: 1800
+    boil_k: null
+    xpos: 14
+    ypos: 10
+    isotopes:
+      - mass_number: 257
+        abundance_percent: null
+        neutrons: 157
+        stable: false
+        half_life: 100.5
+        half_life_unit: "day"
+        decay_modes: ["A", "SF"]
+        reference: true
+  - number: 101
+    symbol: "Md"
+    name: "Mendelevium"
+    name_ru: "Менделевий"
+    atomic_mass: 258
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 101
+    neutrons: 157
+    electrons: 101
+    shells: [2, 8, 18, 32, 31, 8, 2]
+    reference_isotope: 258
+    nuclear_charge: 101
+    first_ionization_ev: 6.581
+    electron_affinity_ev: 0.973
+    electron_configuration: "[Rn] 5f13 7s2"
+    electronegativity: 1.3
+    density_g_cm3: null
+    melt_k: 1100
+    boil_k: null
+    xpos: 15
+    ypos: 10
+    isotopes:
+      - mass_number: 258
+        abundance_percent: null
+        neutrons: 157
+        stable: false
+        half_life: 51.59
+        half_life_unit: "day"
+        decay_modes: ["A", "B+", "B-"]
+        reference: true
+  - number: 102
+    symbol: "No"
+    name: "Nobelium"
+    name_ru: "Нобелий"
+    atomic_mass: 259
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "f"
+    phase: "solid"
+    protons: 102
+    neutrons: 157
+    electrons: 102
+    shells: [2, 8, 18, 32, 32, 8, 2]
+    reference_isotope: 259
+    nuclear_charge: 102
+    first_ionization_ev: 6.654
+    electron_affinity_ev: -2.314
+    electron_configuration: "[Rn] 5f14 7s2"
+    electronegativity: 1.3
+    density_g_cm3: null
+    melt_k: 1100
+    boil_k: null
+    xpos: 16
+    ypos: 10
+    isotopes:
+      - mass_number: 259
+        abundance_percent: null
+        neutrons: 157
+        stable: false
+        half_life: 58.0
+        half_life_unit: "minute"
+        decay_modes: ["A", "EC", "SF"]
+        reference: true
+  - number: 103
+    symbol: "Lr"
+    name: "Lawrencium"
+    name_ru: "Лоуренсий"
+    atomic_mass: 266
+    category: "actinide"
+    group: 3
+    period: 7
+    block: "d"
+    phase: "solid"
+    protons: 103
+    neutrons: 163
+    electrons: 103
+    shells: [2, 8, 18, 32, 32, 8, 3]
+    reference_isotope: 266
+    nuclear_charge: 103
+    first_ionization_ev: 4.871
+    electron_affinity_ev: -0.311
+    electron_configuration: "[Rn] 5f14 7s2 7p1"
+    electronegativity: 1.3
+    density_g_cm3: null
+    melt_k: 1900
+    boil_k: null
+    xpos: 17
+    ypos: 10
+    isotopes:
+      - mass_number: 266
+        abundance_percent: null
+        neutrons: 163
+        stable: false
+        half_life: 22.0
+        half_life_unit: "hour"
+        decay_modes: ["SF"]
+        reference: true
+  - number: 104
+    symbol: "Rf"
+    name: "Rutherfordium"
+    name_ru: "Резерфордий"
+    atomic_mass: 267
+    category: "transition metal"
+    group: 4
+    period: 7
+    block: "d"
+    phase: "solid"
+    protons: 104
+    neutrons: 163
+    electrons: 104
+    shells: [2, 8, 18, 32, 32, 10, 2]
+    reference_isotope: 267
+    nuclear_charge: 104
+    first_ionization_ev: 6.011
+    electron_affinity_ev: null
+    electron_configuration: "[Rn] 5f14 6d2 7s2"
+    electronegativity: null
+    density_g_cm3: 23.2
+    melt_k: 2400
+    boil_k: 5800
+    xpos: 4
+    ypos: 7
+    isotopes:
+      - mass_number: 267
+        abundance_percent: null
+        neutrons: 163
+        stable: false
+        half_life: 2.5
+        half_life_unit: "hour"
+        decay_modes: ["SF"]
+        reference: true
+  - number: 105
+    symbol: "Db"
+    name: "Dubnium"
+    name_ru: "Дубний"
+    atomic_mass: 268
+    category: "transition metal"
+    group: 5
+    period: 7
+    block: "d"
+    phase: "solid"
+    protons: 105
+    neutrons: 163
+    electrons: 105
+    shells: [2, 8, 18, 32, 32, 11, 2]
+    reference_isotope: 268
+    nuclear_charge: 105
+    first_ionization_ev: null
+    electron_affinity_ev: null
+    electron_configuration: "*[Rn] 5f14 6d3 7s2"
+    electronegativity: null
+    density_g_cm3: 29.3
+    melt_k: null
+    boil_k: null
+    xpos: 5
+    ypos: 7
+    isotopes:
+      - mass_number: 268
+        abundance_percent: null
+        neutrons: 163
+        stable: false
+        half_life: 29.0
+        half_life_unit: "hour"
+        decay_modes: ["SF"]
+        reference: true
+  - number: 106
+    symbol: "Sg"
+    name: "Seaborgium"
+    name_ru: "Сиборгий"
+    atomic_mass: 269
+    category: "transition metal"
+    group: 6
+    period: 7
+    block: "d"
+    phase: "solid"
+    protons: 106
+    neutrons: 163
+    electrons: 106
+    shells: [2, 8, 18, 32, 32, 12, 2]
+    reference_isotope: 269
+    nuclear_charge: 106
+    first_ionization_ev: null
+    electron_affinity_ev: null
+    electron_configuration: "*[Rn] 5f14 6d4 7s2"
+    electronegativity: null
+    density_g_cm3: 35
+    melt_k: null
+    boil_k: null
+    xpos: 6
+    ypos: 7
+    isotopes:
+      - mass_number: 269
+        abundance_percent: null
+        neutrons: 163
+        stable: false
+        half_life: 5.0
+        half_life_unit: "minute"
+        decay_modes: ["A"]
+        reference: true
+  - number: 107
+    symbol: "Bh"
+    name: "Bohrium"
+    name_ru: "Борий"
+    atomic_mass: 270
+    category: "transition metal"
+    group: 7
+    period: 7
+    block: "d"
+    phase: "solid"
+    protons: 107
+    neutrons: 163
+    electrons: 107
+    shells: [2, 8, 18, 32, 32, 13, 2]
+    reference_isotope: 270
+    nuclear_charge: 107
+    first_ionization_ev: null
+    electron_affinity_ev: null
+    electron_configuration: "*[Rn] 5f14 6d5 7s2"
+    electronegativity: null
+    density_g_cm3: 37.1
+    melt_k: null
+    boil_k: null
+    xpos: 7
+    ypos: 7
+    isotopes:
+      - mass_number: 270
+        abundance_percent: null
+        neutrons: 163
+        stable: false
+        half_life: 3.8
+        half_life_unit: "minute"
+        decay_modes: ["A"]
+        reference: true
+  - number: 108
+    symbol: "Hs"
+    name: "Hassium"
+    name_ru: "Хассий"
+    atomic_mass: 269
+    category: "transition metal"
+    group: 8
+    period: 7
+    block: "d"
+    phase: "solid"
+    protons: 108
+    neutrons: 161
+    electrons: 108
+    shells: [2, 8, 18, 32, 32, 14, 2]
+    reference_isotope: 269
+    nuclear_charge: 108
+    first_ionization_ev: null
+    electron_affinity_ev: null
+    electron_configuration: "*[Rn] 5f14 6d6 7s2"
+    electronegativity: null
+    density_g_cm3: 40.7
+    melt_k: null
+    boil_k: null
+    xpos: 8
+    ypos: 7
+    isotopes:
+      - mass_number: 269
+        abundance_percent: null
+        neutrons: 161
+        stable: false
+        half_life: 15.0
+        half_life_unit: "sec"
+        decay_modes: ["A"]
+        reference: true
+  - number: 109
+    symbol: "Mt"
+    name: "Meitnerium"
+    name_ru: "Мейтнерий"
+    atomic_mass: 278
+    category: "transition metal"
+    group: 9
+    period: 7
+    block: "d"
+    phase: "solid"
+    protons: 109
+    neutrons: 169
+    electrons: 109
+    shells: [2, 8, 18, 32, 32, 15, 2]
+    reference_isotope: 278
+    nuclear_charge: 109
+    first_ionization_ev: null
+    electron_affinity_ev: null
+    electron_configuration: "*[Rn] 5f14 6d7 7s2"
+    electronegativity: null
+    density_g_cm3: 37.4
+    melt_k: null
+    boil_k: null
+    xpos: 9
+    ypos: 7
+    isotopes:
+      - mass_number: 278
+        abundance_percent: null
+        neutrons: 169
+        stable: false
+        half_life: 6.0
+        half_life_unit: "sec"
+        decay_modes: ["A"]
+        reference: true
+  - number: 110
+    symbol: "Ds"
+    name: "Darmstadtium"
+    name_ru: "Дармштадтий"
+    atomic_mass: 281
+    category: "transition metal"
+    group: 10
+    period: 7
+    block: "d"
+    phase: "solid"
+    protons: 110
+    neutrons: 171
+    electrons: 110
+    shells: [2, 8, 18, 32, 32, 16, 2]
+    reference_isotope: 281
+    nuclear_charge: 110
+    first_ionization_ev: null
+    electron_affinity_ev: null
+    electron_configuration: "*[Rn] 5f14 6d9 7s1"
+    electronegativity: null
+    density_g_cm3: 34.8
+    melt_k: null
+    boil_k: null
+    xpos: 10
+    ypos: 7
+    isotopes:
+      - mass_number: 281
+        abundance_percent: null
+        neutrons: 171
+        stable: false
+        half_life: 14.0
+        half_life_unit: "sec"
+        decay_modes: ["SF", "A"]
+        reference: true
+  - number: 111
+    symbol: "Rg"
+    name: "Roentgenium"
+    name_ru: "Рентгений"
+    atomic_mass: 282
+    category: "transition metal"
+    group: 11
+    period: 7
+    block: "d"
+    phase: "solid"
+    protons: 111
+    neutrons: 171
+    electrons: 111
+    shells: [2, 8, 18, 32, 32, 17, 2]
+    reference_isotope: 282
+    nuclear_charge: 111
+    first_ionization_ev: null
+    electron_affinity_ev: 1.565
+    electron_configuration: "*[Rn] 5f14 6d10 7s1"
+    electronegativity: null
+    density_g_cm3: 28.7
+    melt_k: null
+    boil_k: null
+    xpos: 11
+    ypos: 7
+    isotopes:
+      - mass_number: 282
+        abundance_percent: null
+        neutrons: 171
+        stable: false
+        half_life: 130.0
+        half_life_unit: "sec"
+        decay_modes: ["A"]
+        reference: true
+  - number: 112
+    symbol: "Cn"
+    name: "Copernicium"
+    name_ru: "Коперниций"
+    atomic_mass: 285
+    category: "transition metal"
+    group: 12
+    period: 7
+    block: "d"
+    phase: "liquid"
+    protons: 112
+    neutrons: 173
+    electrons: 112
+    shells: [2, 8, 18, 32, 32, 18, 2]
+    reference_isotope: 285
+    nuclear_charge: 112
+    first_ionization_ev: null
+    electron_affinity_ev: null
+    electron_configuration: "*[Rn] 5f14 6d10 7s2"
+    electronegativity: null
+    density_g_cm3: 14.0
+    melt_k: 283
+    boil_k: 340
+    xpos: 12
+    ypos: 7
+    isotopes:
+      - mass_number: 285
+        abundance_percent: null
+        neutrons: 173
+        stable: false
+        half_life: 30.0
+        half_life_unit: "sec"
+        decay_modes: ["A"]
+        reference: true
+  - number: 113
+    symbol: "Nh"
+    name: "Nihonium"
+    name_ru: "Нихоний"
+    atomic_mass: 286
+    category: "transition metal"
+    group: 13
+    period: 7
+    block: "p"
+    phase: "solid"
+    protons: 113
+    neutrons: 173
+    electrons: 113
+    shells: [2, 8, 18, 32, 32, 18, 3]
+    reference_isotope: 286
+    nuclear_charge: 113
+    first_ionization_ev: null
+    electron_affinity_ev: 0.69
+    electron_configuration: "*[Rn] 5f14 6d10 7s2 7p1"
+    electronegativity: null
+    density_g_cm3: 16
+    melt_k: 700
+    boil_k: 1430
+    xpos: 13
+    ypos: 7
+    isotopes:
+      - mass_number: 286
+        abundance_percent: null
+        neutrons: 173
+        stable: false
+        half_life: 12.0
+        half_life_unit: "sec"
+        decay_modes: ["A"]
+        reference: true
+  - number: 114
+    symbol: "Fl"
+    name: "Flerovium"
+    name_ru: "Флеровий"
+    atomic_mass: 289
+    category: "post-transition metal"
+    group: 14
+    period: 7
+    block: "p"
+    phase: "solid"
+    protons: 114
+    neutrons: 175
+    electrons: 114
+    shells: [2, 8, 18, 32, 32, 18, 4]
+    reference_isotope: 289
+    nuclear_charge: 114
+    first_ionization_ev: null
+    electron_affinity_ev: null
+    electron_configuration: "*[Rn] 5f14 6d10 7s2 7p2"
+    electronegativity: null
+    density_g_cm3: 14
+    melt_k: 340
+    boil_k: 420
+    xpos: 14
+    ypos: 7
+    isotopes:
+      - mass_number: 289
+        abundance_percent: null
+        neutrons: 175
+        stable: false
+        half_life: 2.1
+        half_life_unit: "sec"
+        decay_modes: ["A"]
+        reference: true
+  - number: 115
+    symbol: "Mc"
+    name: "Moscovium"
+    name_ru: "Московий"
+    atomic_mass: 289
+    category: "post-transition metal"
+    group: 15
+    period: 7
+    block: "p"
+    phase: "solid"
+    protons: 115
+    neutrons: 174
+    electrons: 115
+    shells: [2, 8, 18, 32, 32, 18, 5]
+    reference_isotope: 289
+    nuclear_charge: 115
+    first_ionization_ev: null
+    electron_affinity_ev: 0.366
+    electron_configuration: "*[Rn] 5f14 6d10 7s2 7p3"
+    electronegativity: null
+    density_g_cm3: 13.5
+    melt_k: 670
+    boil_k: 1400
+    xpos: 15
+    ypos: 7
+    isotopes:
+      - mass_number: 289
+        abundance_percent: null
+        neutrons: 174
+        stable: false
+        half_life: 410.0
+        half_life_unit: "msec"
+        decay_modes: ["A"]
+        reference: true
+  - number: 116
+    symbol: "Lv"
+    name: "Livermorium"
+    name_ru: "Ливерморий"
+    atomic_mass: 293
+    category: "post-transition metal"
+    group: 16
+    period: 7
+    block: "p"
+    phase: "solid"
+    protons: 116
+    neutrons: 177
+    electrons: 116
+    shells: [2, 8, 18, 32, 32, 18, 6]
+    reference_isotope: 293
+    nuclear_charge: 116
+    first_ionization_ev: null
+    electron_affinity_ev: 0.776
+    electron_configuration: "*[Rn] 5f14 6d10 7s2 7p4"
+    electronegativity: null
+    density_g_cm3: 12.9
+    melt_k: 709
+    boil_k: 1085
+    xpos: 16
+    ypos: 7
+    isotopes:
+      - mass_number: 293
+        abundance_percent: null
+        neutrons: 177
+        stable: false
+        half_life: 70.0
+        half_life_unit: "msec"
+        decay_modes: ["A"]
+        reference: true
+  - number: 117
+    symbol: "Ts"
+    name: "Tennessine"
+    name_ru: "Теннессин"
+    atomic_mass: 294
+    category: "halogen"
+    group: 17
+    period: 7
+    block: "p"
+    phase: "solid"
+    protons: 117
+    neutrons: 177
+    electrons: 117
+    shells: [2, 8, 18, 32, 32, 18, 7]
+    reference_isotope: 294
+    nuclear_charge: 117
+    first_ionization_ev: null
+    electron_affinity_ev: 1.719
+    electron_configuration: "*[Rn] 5f14 6d10 7s2 7p5"
+    electronegativity: null
+    density_g_cm3: 7.17
+    melt_k: 723
+    boil_k: 883
+    xpos: 17
+    ypos: 7
+    isotopes:
+      - mass_number: 294
+        abundance_percent: null
+        neutrons: 177
+        stable: false
+        half_life: 70.0
+        half_life_unit: "msec"
+        decay_modes: ["A"]
+        reference: true
+  - number: 118
+    symbol: "Og"
+    name: "Oganesson"
+    name_ru: "Оганесон"
+    atomic_mass: 294
+    category: "noble gas"
+    group: 18
+    period: 7
+    block: "p"
+    phase: "solid"
+    protons: 118
+    neutrons: 176
+    electrons: 118
+    shells: [2, 8, 18, 32, 32, 18, 8]
+    reference_isotope: 294
+    nuclear_charge: 118
+    first_ionization_ev: null
+    electron_affinity_ev: 0.056
+    electron_configuration: "*[Rn] 5f14 6d10 7s2 7p6"
+    electronegativity: null
+    density_g_cm3: 4.95
+    melt_k: null
+    boil_k: 350
+    xpos: 18
+    ypos: 7
+    isotopes:
+      - mass_number: 294
+        abundance_percent: null
+        neutrons: 176
+        stable: false
+        half_life: 0.7
+        half_life_unit: "msec"
+        decay_modes: ["A"]
+        reference: true

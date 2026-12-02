@@ -1,0 +1,100 @@
+# Simple reaction basement.
+#
+# `equation` uses molecule ids from inorganic.yml / organic.yml / farm.yml.
+# A coefficient is separated from the id by a space: "2 hydrogen".
+# `energy_j` is the enthalpy change in joules for the equation as written:
+# negative is exothermic, positive is endothermic.
+# `catalyst` is an optional short label (element, formula, surface or process).
+
+reactions:
+  - id: "hydrogen_combustion"
+    name: "Hydrogen combustion"
+    name_ru: "Горение водорода"
+    equation: "2 hydrogen + oxygen -> 2 water"
+    energy_j: -483600
+    catalyst: "Pt"
+    note: "The classic exothermic reference; platinum lowers the ignition barrier."
+
+  - id: "methane_combustion"
+    name: "Methane combustion"
+    name_ru: "Горение метана"
+    equation: "methane + 2 oxygen -> carbon_dioxide + 2 water"
+    energy_j: -890300
+    note: "Natural-gas combustion and the reference for the alkane series."
+
+  - id: "ammonia_synthesis"
+    name: "Haber-Bosch ammonia synthesis"
+    name_ru: "Синтез аммиака (Габер-Бош)"
+    equation: "nitrogen + 3 hydrogen -> 2 ammonia"
+    energy_j: -92400
+    catalyst: "Fe"
+    note: "High pressure and an iron catalyst; the reaction is exothermic but slow without one."
+
+  - id: "hydrogen_peroxide_decomposition"
+    name: "Hydrogen peroxide decomposition"
+    name_ru: "Разложение пероксида водорода"
+    equation: "2 hydrogen_peroxide -> 2 water + oxygen"
+    energy_j: -196100
+    catalyst: "MnO2"
+    note: "Manganese dioxide is the textbook heterogeneous catalyst."
+
+  - id: "neutralization"
+    name: "Hydrochloric acid neutralization"
+    name_ru: "Нейтрализация соляной кислоты"
+    equation: "hydrogen_chloride + sodium_hydroxide -> sodium_chloride + water"
+    energy_j: -57300
+    note: "Strong acid plus strong base; the heat is the enthalpy of water formation."
+
+  - id: "ethanol_combustion"
+    name: "Ethanol combustion"
+    name_ru: "Горение этанола"
+    equation: "ethanol + 3 oxygen -> 2 carbon_dioxide + 3 water"
+    energy_j: -1366800
+    note: "A complete combustion of a two-carbon alcohol."
+
+  - id: "sulfur_dioxide_oxidation"
+    name: "Sulfur dioxide oxidation"
+    name_ru: "Окисление диоксида серы"
+    equation: "2 sulfur_dioxide + oxygen -> 2 sulfur_trioxide"
+    energy_j: -197800
+    catalyst: "V2O5"
+    note: "The contact-process step that makes sulfuric acid."
+
+  - id: "ammonia_oxidation"
+    name: "Ammonia oxidation"
+    name_ru: "Окисление аммиака"
+    equation: "4 ammonia + 3 oxygen -> 2 nitrogen + 6 water"
+    energy_j: -1267000
+    catalyst: "Pt"
+    note: "Platinum gauze at high temperature; the first step of nitric-acid production."
+
+  - id: "ozone_decomposition"
+    name: "Ozone decomposition"
+    name_ru: "Разложение озона"
+    equation: "2 ozone -> 3 oxygen"
+    energy_j: -285000
+    catalyst: "MnO2"
+    note: "Ozone is metastable; a surface accelerates the decay to oxygen."
+
+  - id: "ethylene_hydrogenation"
+    name: "Ethylene hydrogenation"
+    name_ru: "Гидрирование этилена"
+    equation: "ethylene + hydrogen -> ethane"
+    energy_j: -137000
+    catalyst: "Ni"
+    note: "Nickel hydrogenation turns the double bond into a single bond."
+
+  - id: "water_electrolysis"
+    name: "Water electrolysis"
+    name_ru: "Электролиз воды"
+    equation: "2 water -> 2 hydrogen + oxygen"
+    energy_j: 571600
+    note: "The reverse of hydrogen combustion; energy must be supplied."
+
+  - id: "photosynthesis"
+    name: "Photosynthesis"
+    name_ru: "Фотосинтез"
+    equation: "6 carbon_dioxide + 6 water -> glucose_open + 6 oxygen"
+    energy_j: 2802000
+    catalyst: "хлорофилл"
+    note: "Light-driven glucose synthesis; an endothermic reference."

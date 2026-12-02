@@ -1,0 +1,602 @@
+# chemlab
+
+chemlab starts with several layers:
+
+- [`elements.yml`](elements.yml) — all 118 elements, isotopes, shells and the
+  Coulomb inputs.
+- [`syntax.md`](syntax.md) — a small molecular-graph syntax.
+- [`math.md`](math.md) — the mathematical foundation for the graph, forces,
+  integration, accumulators and smoothing.
+- [`biopolymers.yml`](biopolymers.yml) — DNA/RNA/protein literals, explicit
+  base pairs and computed loops.
+
+`elements.yml` is the data; `molecule.py` parses the graph syntax into plain
+JSON; `math.md` is the contract the Python reference implementation and the
+planned Rust/WASM kernel follow.
+
+## Stack
+
+Current: static HTML + Python 3. The landing and data pages are HTML; the
+parsers, YAML validators and tests are Python 3.
+
+Planned: a Rust/WASM kernel for simulation, and later a Lean 4 proof machine
+for CI. Neither is required to run the current data, parsers or tests.
+
+## Landing
+
+The separate landing is [`../../chemlab.html`](../../chemlab.html), served at
+**https://chemlab.korgoo.kg/** together with the table, 3D catalog and reactions
+pages.
+
+```sh
+bun run build:landing   # projects/chemlab/landing-dist/index.html
+bun run build           # all pages, assembled into public/
+```
+
+## Molecule graph
+
+```sh
+python3 projects/chemlab/molecule.py "c - c - n - [^oh] - p - [_oh]"
+python3 projects/chemlab/molecule.py "(0)" --json
+```
+
+The notation is graph-first and hydrogens stay implicit:
+
+```text
+c - c - n - [^oh] - p - [_oh]
+(0)                 benzene, C6H6
+(0) - c             toluene, C7H8
+c{1} - c - c - c - c - c{1}   cyclohexane, C6H12
+```
+
+See [`syntax.md`](syntax.md) for atoms, bonds, groups, branches, ring templates,
+explicit ring labels and `^`/`_` stereochemistry.
+
+## Element resolution
+
+[`composition.py`](composition.py) joins the graph to the table. Every graph
+atom gets `atomic_mass`, `reference_isotope`, `neutrons`, `shells`,
+`shell_count` and `nuclear_charge`; every molecule gets `mass` (standard atomic
+weights plus implicit hydrogens) and `implicit_hydrogens`. The same fields are
+added to `molecule.py --json`, and the molecule and medicine reports print
+g/mol.
+
+```sh
+python3 projects/chemlab/composition.py "c - c - [oh]"
+python3 projects/chemlab/molecule.py "o" --json
+```
+
+```text
+C2H6O  46.069 g/mol  atoms=3  implicit H=6
+  #0  C   mass=12.011     isotope=12  shells=2 Z=6
+  #1  C   mass=12.011     isotope=12  shells=2 Z=6
+  #2  O   mass=15.999     isotope=16  shells=2 Z=8
+```
+
+## Small molecule library
+
+The data is split across four YAML files:
+
+- [`inorganic.yml`](inorganic.yml) — water, halogens, N2, oxides and hydrides.
+- [`organic.yml`](organic.yml) — chains, benzene derivatives, fats and
+  carbohydrates.
+- [`polysaccharides.yml`](polysaccharides.yml) — repeat-unit data for starch,
+  cellulose, glycogen and chitin.
+- [`farm.yml`](farm.yml) — basic medicines with class and indication.
+- [`biopolymers.yml`](biopolymers.yml) — DNA/RNA/protein literals and base
+  pairs.
+
+The examples:
+
+```text
+o                              water, H2O
+f - f                          fluorine, F2
+n # n                          nitrogen, N2
+c - c - [oh]                   ethanol, C2H6O
+(0)                            benzene, C6H6
+C{20}                          twenty carbons, C20H42
+C{17} - c(=o) - [oh]           stearic acid, C18H36O2
+```
+
+Every molecule is defined **only by its DSL syntax**; there is no separate
+`formula` field. The display formula is computed from the parsed graph.
+
+```sh
+python3 projects/chemlab/molecules.py
+python3 projects/chemlab/molecules.py --json
+```
+
+The molecule library currently has 96 entries, grouped in six layers:
+
+- simple inorganic: water, hydrogen peroxide, ammonia, nitrogen, oxygen, ozone,
+  halogens, hydrogen halides, CO2, SO2, SO3, H2S, PH3;
+- alkalis and bases: NaOH, KOH, Ca(OH)2, Mg(OH)2, Ba(OH)2, Al(OH)3, Fe(OH)3;
+- salts: NaCl, KCl, CaCl2, MgCl2, FeCl3, Na2CO3, CaCO3, NaHCO3, Na2SO4,
+  CaSO4, CuSO4, KNO3, NaNO3, AgNO3, NH4Cl, Na3PO4;
+- carbon chains: C5–C10 alkanes, branched C4/C5 isomers, cyclopropane,
+  cyclopentane, butenes and butadiene;
+- benzene family: benzene, toluene, phenol, aniline, chlorobenzene, benzoic
+  acid, benzaldehyde, styrene, anisole, catechol, resorcinol, hydroquinone and
+  1,4-dichlorobenzene;
+- lipids: glycerol, butyric/caproic/palmitic/stearic/oleic acids, triacetin and
+  tributyrin;
+- carbohydrates: glyceraldehyde, open-chain ribose, glucose and fructose.
+
+Long chains use the repeat shortcut: `C{20}` is twenty carbons with implicit
+hydrogens, `C{17} - c(=o) - [oh]` is stearic acid. The polysaccharides are a
+separate repeat-unit table (`glc{1000}`, `glcnac{1000}`) because their ring form
+and glycosidic stereo are not atom graphs yet.
+
+`test_molecules.py` validates every molecule syntax; `test_polysaccharides.py` validates the repeat units.
+
+### Explicit ring positions
+
+`(0)` has one attachment port, so a second benzene substituent is written as an
+explicit aromatic ring with labels:
+
+```text
+c{0}([oh]) : c : c([oh]) : c : c : c : {0}      resorcinol, C6H6O2
+c{0}(cl) : c : c : c(cl) : c : c : {0}          1,4-dichlorobenzene, C6H4Cl2
+```
+
+`c{0}` opens ring 0, the final `: {0}` closes it with an aromatic bond, and a
+branch on any ring atom is that position's substituent.
+
+### Where the DSL stops
+
+- **ring forms of sugars** (pyranose/furanose). Open-chain glucose, fructose
+  and ribose are present; the cyclic hemiacetal and its five stereocentres are
+  not.
+- **polysaccharides as atom graphs**. Starch, cellulose, glycogen and chitin
+  are in [`polysaccharides.yml`](polysaccharides.yml) as repeat-unit records;
+  the ring form and glycosidic stereochemistry are not atom graphs yet.
+- **fused aromatics** (naphthalene, indole): explicit ring labels produce
+  separate rings, not fused systems.
+- **E/Z double-bond geometry**. `but-2-ene` and `oleic acid` are in the library,
+  but `^`/`_` is atom stereo, not a double-bond descriptor.
+- **formal ionic charges**. Salts are drawn as connected graphs; the graph
+  stores composition and bonds, not `Na+` / `Cl-`. Hydroxides and bicarbonates
+  are rendered as `M(OH)n` / `MHCO3`, but a general polyatomic ion with a charge
+  still needs a charge model.
+- **general polymers**: only `C{n}` carbon chains and named sugar residues have a repeat shorthand; there is no general `[...]n` group yet.
+
+The next syntax decision is the sugar ring: a pyranose template with five
+positions, or explicit ring labels plus up/down stereo on every substituent.
+That is where I stop until the representation is chosen; polysaccharides stay
+repeat-unit data until then.
+
+## Basic medicines
+
+[`farm.yml`](farm.yml) is the small "pharmacy shelf": five common medicines,
+each defined by the same DSL and checked for its formula.
+
+```sh
+python3 projects/chemlab/farm.py
+```
+
+```text
+aspirin          C9H8O4    NSAID
+paracetamol      C8H9NO2   analgesic / antipyretic
+ibuprofen        C13H18O2  NSAID
+metformin        C4H11N5   biguanide antidiabetic
+salicylic acid   C7H6O3    keratolytic
+```
+
+Aspirin, paracetamol, ibuprofen and salicylic acid use the explicit ring
+notation, so their ortho/para substitution is part of the graph rather than a
+note. Metformin is acyclic and shows a biguanide chain.
+
+Caffeine, nicotine, penicillin and morphine are deliberately absent: they need
+fused rings, stereocentres or graphs too large for the current DSL. They belong
+to the same "not yet" list as the sugar ring forms.
+
+## Simple reactions
+
+[`reactions.yml`](reactions.yml) is the reaction basement. Inputs and outputs
+are derived from an equation of molecule ids, `energy_j` is the enthalpy change
+in joules for the equation as written, and `catalyst` is an optional label:
+
+```yaml
+- id: "hydrogen_combustion"
+  name: "Hydrogen combustion"
+  name_ru: "Горение водорода"
+  equation: "2 hydrogen + oxygen -> 2 water"
+  energy_j: -483600
+  catalyst: "Pt"
+```
+
+A coefficient is written before the id (`2 hydrogen`); the arrow is `->` or
+`→`. [`reactions.py`](reactions.py) checks the required fields, known molecule
+ids, atom and mass balance, numeric joules, and a non-empty catalyst when one is
+present. It does not model kinetics or activation energy yet.
+
+```sh
+python3 projects/chemlab/reactions.py
+python3 projects/chemlab/reactions.py --json
+```
+
+```text
+12 reactions, atom-balanced; energy in joules per equation
+hydrogen_combustion               -483.6 kJ  exothermic   Pt       2H2 + O2 -> 2H2O
+ammonia_synthesis                  -92.4 kJ  exothermic   Fe       N2 + 3H2 -> 2NH3
+water_electrolysis                 571.6 kJ  endothermic  —        2H2O -> 2H2 + O2
+photosynthesis                    2802.0 kJ  endothermic  хлорофилл 6CO2 + 6H2O -> C6H12O6 + 6O2
+```
+
+The JSON payload exposes `inputs`, `outputs`, atom counts, `mass_in`/`mass_out`,
+`energy_j`, `energy_kj`, `energy_kind`, `energy_per_gram_j` and the catalyst.
+`test_reactions.py` checks the balanced library plus malformed, unknown and
+unbalanced cases.
+
+### Reaction catalog
+
+[`reactions_page.py`](reactions_page.py) renders the records into a static
+catalog at `projects/chemlab/reactions-dist/index.html`, published at
+**https://chemlab.korgoo.kg/reactions/**. Each card shows the derived
+equation, inputs, outputs, masses, both kJ and raw joules, the energy sign and
+the catalyst. Search and filters cover exothermic/endothermic/catalyzed sets.
+
+```sh
+python3 projects/chemlab/reactions_page.py
+bun run build:reactions
+bun run build         # landing + table + catalog + reactions
+```
+
+## Rings
+
+Rings are a computed layer, not only a syntax feature. `molecule.py` adds a
+`cycles` array to every `--json` payload:
+
+- DFS cycle basis;
+- ring size, atom ids and bond ids;
+- aromaticity;
+- relation to other rings: `fused`, `spiro` or `bridged`.
+
+Templates such as `(0)` and explicit labels such as `c{0} ... {0}` remain
+shortcuts; the graph is the source of truth. The current basis is not a
+minimised SSSR, so a fused system can include the outer cycle until the
+minimisation step lands.
+
+```json
+"cycles": [
+  {"id": 0, "size": 6, "aromatic": true, "type": "isolated", "atoms": [0, 1, 2, 3, 4, 5]}
+]
+```
+
+## Geometry and angles
+
+[`geometry.yml`](geometry.yml) is atom-centric: sit on a center, look at its
+peers, and read the angles. Implicit hydrogens are slots (`H1`, `H2`), not atoms
+in the graph.
+
+```yaml
+- id: "water"
+  molecule: "water"
+  centers: [{"atom":"O","index":0,
+             "context":{"shape":"bent","hybridization":"sp3","lone_pairs":2,"implicit_h":2},
+             "peers":[{"name":"H1","slot":"H1","element":"H","length_a":0.958},
+                      {"name":"H2","slot":"H2","element":"H","length_a":0.958}],
+             "angles":[{"between":["H1","H2"],"degrees":104.5}]}]
+```
+
+`shape` provides the default angle set, and explicit `angles` override it:
+
+The classic VSEPR trio is the first test set:
+
+| molecule | shape | angle |
+| --- | --- | --- |
+| water, H2O | bent | H–O–H 104.5° |
+| ammonia, NH3 | trigonal pyramidal | H–N–H 107.0° |
+| methane, CH4 | tetrahedral | H–C–H 109.47° |
+| CO2 | linear | O=C=O 180° |
+| ethane | tetrahedral | 109.47° |
+| ethylene | trigonal planar | 120° |
+| acetylene | linear | 180° |
+| benzene | trigonal planar | 120° |
+
+```sh
+python3 projects/chemlab/geometry.py
+```
+
+```text
+8 geometries, resolved against parsed molecules
+water            water            centers=1  angles=1  first=104.5
+methane          methane          centers=1  angles=6  first=109.471
+benzene          benzene          centers=6  angles=18 first=120.0
+```
+
+`geometry.py` validates that the center is bonded to every heavy peer and that
+the number of H slots does not exceed the atom's implicit hydrogens. Bond
+lengths are stored with the peer. Dihedrals (peptide `phi`/`psi`/`omega`, sugar
+pucker) are a separate layer, not a single angle field.
+
+## Templates and residues
+
+[`templates.yml`](templates.yml) is the named pragma layer. `molecule.py`
+expands `@name` or `@name:port` into atoms and bonds, then ring perception runs
+as usual. YAML records can refer to the same names:
+
+```yaml
+- id: "toluene"
+  syntax: "@benzene - c"
+```
+
+The registry currently contains benzene, pyridine, cyclohexane, furanose,
+pyranose, amino acid backbone, proline, imidazole and indole.
+
+[`residues.yml`](residues.yml) has the 20 standard amino acids. A residue is a
+template reference plus a side-chain DSL fragment:
+
+```yaml
+- code: "K"
+  name: "Lysine"
+  template: "amino_acid"
+  side_chain: "c - c - c - c - n"
+  charge_ph7: 1
+```
+
+```sh
+python3 projects/chemlab/residues.py
+```
+
+Peptide chains are residue-level for now:
+
+```sh
+python3 projects/chemlab/peptides.py "MKWVTF"
+```
+
+`peptides.py` builds a residue graph, sums the residue formulas, removes one
+water per peptide bond and adds the side-chain charges. Example:
+
+```text
+AG: formula C5H10N2O3, charge +0, water losses 1
+K:  formula C6H14N2O2, charge +1
+DK: formula C10H19N3O5, charge +0
+```
+
+Atom-level peptide assembly is the next step: take the `amino_acid` template,
+attach the side chain at `Calpha`, connect `C` of residue i to `N` of residue
+i+1, and drop the `OH` oxygen. The residue graph already carries the order and
+the formulas, so that assembly is mechanical.
+
+Furanose and pyranose are present as **generic ring templates** with ports
+(`1'`, `2'`, `3'`, `5'`). They are not yet a stereochemically complete sugar:
+substituents, `^`/`_` and pucker still need to be filled in. Polysaccharides
+remain repeat-unit data until that template is finished.
+
+## DNA, RNA and proteins (MVP)
+
+`biopolymers.yml` is machine-readable on purpose: `sequence` is a literal and
+`pairs` is an explicit zero-based list. There is no dot-bracket string.
+
+```yaml
+- id: "dna_hairpin"
+  type: "dna"
+  sequence: "GGGAAACCC"
+  pairs: [[0, 8], [1, 7], [2, 6]]
+```
+
+```sh
+python3 projects/chemlab/biopolymers.py
+python3 projects/chemlab/biopolymers.py --json
+```
+
+The MVP provides:
+
+- alphabet validation for DNA (`ACGT`), RNA (`ACGU`) and proteins;
+- the standard genetic code in [`codons.py`](codons.py), translation and
+  reverse complement;
+- GC content;
+- loop classification in [`loops.py`](loops.py): `hairpin`, `internal`,
+  `bulge`, `multiloop`, `exterior`;
+- crossing pairs are reported as `pseudoknot: true` instead of being forced
+  into a nested loop.
+
+```text
+dna_hairpin          dna     n=9   loops=hairpin       GKP
+dna_internal_loop    dna     n=12  loops=internal, hairpin
+dna_codon_literal    dna     n=39  loops=-             MAIVMGR
+peptide_literal      protein n=10  loops=-             MKWVTFISLL
+```
+
+The biopolymer layer is residue-level. It does not assemble atoms, sugars or
+phosphates yet; that waits for the furanose/purine templates and a charge model.
+
+## Element data
+
+- Russian names are included as `name_ru`; the English `name` stays as the
+  stable lookup key.
+
+## Fields
+
+| Key | Meaning |
+| --- | --- |
+| `number` | atomic number, 1–118 |
+| `symbol` | IUPAC symbol |
+| `name` | English name |
+| `name_ru` | Russian name |
+| `atomic_mass` | standard atomic weight; synthetic elements use the tabulated mass number |
+| `category` | one of `alkali metal`, `alkaline earth metal`, `transition metal`, `post-transition metal`, `metalloid`, `nonmetal`, `halogen`, `noble gas`, `lanthanide`, `actinide` |
+| `group` | 1–18; lanthanides and actinides use 3 |
+| `period` | 1–7 |
+| `block` | `s`, `p`, `d`, `f` |
+| `phase` | `solid`, `liquid`, `gas` at standard conditions |
+| `protons`, `neutrons`, `electrons` | counts for the reference isotope; a neutral atom has as many electrons as protons |
+| `shells` | electrons per shell, innermost first |
+| `reference_isotope` | mass number that supplies `neutrons` |
+| `nuclear_charge` | Z, the charge in the Coulomb term |
+| `first_ionization_ev` | measured first ionization energy in eV, may be `null` |
+| `electron_affinity_ev` | electron affinity in eV, may be `null` |
+| `electron_configuration` | noble-gas shorthand; a leading `*` marks a predicted configuration |
+| `electronegativity` | Pauling scale, may be `null` |
+| `density_g_cm3` | density at standard conditions, may be `null` |
+| `melt_k`, `boil_k` | melting/boiling point in kelvin, may be `null` |
+| `xpos`, `ypos` | grid position for the standard 18-column table; lanthanides and actinides sit on rows 9–10 |
+| `isotopes` | natural isotopes, or the reference isotope for elements with none |
+
+### Isotopes
+
+Each isotope record has `mass_number`, `abundance_percent` (null when not
+natural), `neutrons`, `stable`, `half_life`, `half_life_unit`, `decay_modes`
+and `reference`. Natural isotopes are all listed. For technetium, promethium
+and the synthetic elements, the list contains the isotope whose mass number is
+closest to the tabulated atomic mass; that isotope is marked `reference: true`.
+
+### Coulomb attraction of the nucleus
+
+The top-level `physics` block holds the constants. Per element,
+`nuclear_charge` is Z and `first_ionization_ev` is the measured binding of the
+loosest electron, so a visualization can compute the Coulomb well
+
+```text
+V(r) = -k * Z * e^2 / r
+```
+
+and compare it with the measured ionization energy. `first_ionization_ev` is
+converted from the source's kJ/mol (1 eV = 96.4853321233 kJ/mol). The last 14
+elements have no measured first ionization energy and carry `null`.
+
+### Validation
+
+[`elements.py`](elements.py) reads the table without a PyYAML dependency and
+checks its invariants: 118 contiguous atomic numbers, unique numbers and
+symbols, the documented fields, shell counts against protons/electrons,
+reference-isotope consistency, isotope mass/neutron arithmetic, abundance sums,
+unique 18-column grid positions, and the s/p-block group/column alignment.
+[`test_elements.py`](test_elements.py) also cross-checks the symbol set against
+the hardcoded `ELEMENTS` set in [`molecule.py`](molecule.py), so the two cannot
+drift.
+
+```sh
+python3 projects/chemlab/elements.py          # 118 elements, 322 isotopes
+bun run test                                  # Python + 3D layout
+```
+
+## Table layout and colors
+
+[`table.py`](table.py) turns `xpos`/`ypos` into the standard 18-column,
+10-row grid: rows 1–7 are the main table, row 8 is the gap, and rows 9–10 hold
+the lanthanides and actinides in columns 3–17. The two f-block placeholders sit
+at (3, 6) and (3, 7). Every category has one stable color, so the static page
+reuses the same palette. On the page, group numbers 1–18 run across the top and
+period numbers 1–7 down the left; the f-block rows are marked `6*` and `7*`.
+
+```sh
+python3 projects/chemlab/table.py
+python3 projects/chemlab/table.py --json
+```
+
+```text
+18 columns x 10 rows, 118 elements, 2 f-block placeholders
+ 1       H                                                                                             He
+ 2      Li     Be                                                          B      C      N      O      F     Ne
+...
+ 6      Cs     Ba  57-71     Hf     Ta ...
+ 7      Fr     Ra 89-103     Rf     Db ...
+```
+
+| category | color |
+| --- | --- |
+| alkali metal | `#d34d40` |
+| alkaline earth metal | `#d9812f` |
+| transition metal | `#b8860b` |
+| post-transition metal | `#7fae9b` |
+| metalloid | `#159575` |
+| nonmetal | `#1f4fff` |
+| halogen | `#8259b5` |
+| noble gas | `#b6478c` |
+| lanthanide | `#8c6d46` |
+| actinide | `#607d8b` |
+
+## Static table page
+
+[`table_page.py`](table_page.py) renders the grid and the palette into
+`projects/chemlab/table-dist/index.html`: one self-contained page with an
+element button per cell and an inline property panel (mass, density, melting and
+boiling points, electronegativity, ionization energy, electron affinity,
+shells, configuration, phase, group/period/block and every isotope). The panel
+also draws the unscreened Coulomb well `V(r) = -kZe²/r` and marks the radius
+where it equals the measured first ionization energy. The page is published at
+**https://chemlab.korgoo.kg/table/** and linked from the landing.
+
+```sh
+python3 projects/chemlab/table_page.py   # projects/chemlab/table-dist/index.html
+bun run build:table                       # same, via bun
+bun run build                     # all pages, assembled into public/
+```
+
+`test_table_page.py` checks the shell, all 118 buttons, grid placement, the
+f-block placeholders, the legend, the Russian names, HTML escaping and that the
+embedded JSON payload matches `elements.yml`.
+
+## 3D catalog
+
+[`chemlab3d.html`](../../chemlab3d.html) is a Three.js catalog over the same
+molecule graphs. [`export_catalog.py`](export_catalog.py) flattens the molecule
+and medicine tables into `catalog-data.json`; `src/chemlab3d/layout.ts` turns
+each graph into deterministic 3D coordinates with springs, repulsion, planar
+rings and implicit hydrogens; `src/chemlab3d/viewer.ts` draws ball-and-stick
+spheres and cylinders; `src/chemlab3d/main.ts` builds the searchable catalog and
+the yaw/pitch/roll controls.
+
+```sh
+python3 projects/chemlab/export_catalog.py   # catalog-data.json
+bun run build:catalog              # catalog-dist/index.html + app.js
+bun run build                          # landing + table + catalog + reactions
+```
+
+The page is published at **https://chemlab.korgoo.kg/catalog/** and
+linked from the landing and the table page.
+
+Controls: drag changes **yaw** and **pitch**, the wheel zooms, and the three
+sliders or their buttons set **yaw**, **pitch** and **roll**. `Авто-yaw`
+spins the model around the vertical axis; `Сброс` returns the orientation and
+camera to zero. Every heavy atom carries an element sign; clicking an atom opens
+a card with its mass, reference isotope, shells, Coulomb charge and attached
+hydrogens. `Подписи` hides the signs. Every molecule card is a projected 2D
+thumbnail of its 3D layout; the URL hash (`#benzene`) selects a molecule, and
+query parameters such as `?yaw=25&pitch=30&roll=15` preset an orientation and
+pause auto-yaw.
+
+`test_export_catalog.py` checks the 101-item export; `catalog.test.ts` checks
+that every layout has finite coordinates, stays near the bond rest length,
+keeps rings planar and never puts two atoms on the same point.
+
+## Source
+
+Factual fields come from the
+[Periodic-Table-JSON](https://github.com/Bowserinator/Periodic-Table-JSON)
+dataset (retrieved 2026-12-01). Isotope masses, abundances, half-lives and
+decay modes come from the `mendeleev` package's CIAAW/NUBASE-derived isotope
+table. Russian names were added locally. Only factual fields and names are
+used; the upstream prose, images and summaries are not copied. The upstream
+repositories do not declare standard SPDX licenses, so check them before
+redistributing the file outside this project.
+
+## Deliberately missing
+
+- oxidation states,
+- atomic/ionic radii and higher ionization energies,
+- discovery year and discoverer,
+- an element-level radioactive flag (per-isotope `stable` is present).
+
+Those can be a second, optional layer once the table renders.
+
+## Next
+
+The validator, the layout, the static page (with the property panel and the
+Coulomb well), the graph-to-table join, the reaction basement and its catalog
+landed with [`elements.py`](elements.py), [`table.py`](table.py),
+[`table_page.py`](table_page.py), [`composition.py`](composition.py),
+[`reactions.py`](reactions.py), [`reactions_page.py`](reactions_page.py) and
+`bun run test`.
+
+The remaining data gap is exact isotope masses: `elements.yml` carries standard
+atomic weights and isotope mass numbers, not each isotope's measured mass.
+Adding that needs a new isotope-mass source, so the next step is blocked until
+one is chosen.
+
+1. Give `composition.py` exact isotope masses once a source is added.
+2. Add an energy-level diagram to the reaction catalog.
+3. Add a group/period comparison view (density, melting point,
+   electronegativity) on top of the same payload.

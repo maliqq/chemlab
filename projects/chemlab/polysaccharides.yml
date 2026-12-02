@@ -1,0 +1,47 @@
+# Polysaccharides are repeat-unit data, not atom graphs.
+#
+# The DSL entry is `glc{1000}`: a monomer token and a degree of polymerization.
+# The ring form and the glycosidic stereochemistry are not represented by the
+# molecule graph yet, so this file stores only what is unambiguous:
+# the residue, the linkage and the approximate DP.
+polymers:
+  - id: "amylose"
+    name: "Amylose"
+    name_ru: "Амилоза"
+    syntax: "glc{1000}"
+    linkage: "alpha-1,4"
+    structure: "linear"
+    dp: 1000
+    note: "Linear starch component; DP is illustrative."
+  - id: "amylopectin"
+    name: "Amylopectin"
+    name_ru: "Амилопектин"
+    syntax: "glc{100000}"
+    linkage: "alpha-1,4 with alpha-1,6 branches"
+    structure: "branched"
+    dp: 100000
+    note: "Branched starch component; DP is illustrative."
+  - id: "cellulose"
+    name: "Cellulose"
+    name_ru: "Целлюлоза"
+    syntax: "glc{10000}"
+    linkage: "beta-1,4"
+    structure: "linear"
+    dp: 10000
+    note: "Structural plant polysaccharide; beta linkage is the key difference from starch."
+  - id: "glycogen"
+    name: "Glycogen"
+    name_ru: "Гликоген"
+    syntax: "glc{50000}"
+    linkage: "alpha-1,4 with alpha-1,6 branches"
+    structure: "highly branched"
+    dp: 50000
+    note: "Animal storage polysaccharide; DP is illustrative."
+  - id: "chitin"
+    name: "Chitin"
+    name_ru: "Хитин"
+    syntax: "glcnac{1000}"
+    linkage: "beta-1,4"
+    structure: "linear"
+    dp: 1000
+    note: "N-acetylglucosamine repeat; the residue formula is C8H13NO5."

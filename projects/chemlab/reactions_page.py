@@ -1,0 +1,662 @@
+"""Render the static reaction catalog for the chemlab site.
+
+Every card is one balanced record from `reactions.yml`: inputs, outputs, the
+enthalpy in joules, the catalyst and the derived equation.
+
+    python3 projects/chemlab/reactions_page.py
+"""
+
+from __future__ import annotations
+
+import argparse
+from html import escape
+from pathlib import Path
+
+try:
+    from . import reactions
+except ImportError:
+    import reactions
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT_OUT = ROOT / 'reactions-dist' / 'index.html'
+
+KIND_RU = {
+    'exothermic': 'экзотермическая',
+    'endothermic': 'эндотермическая',
+    'thermoneutral': 'нейтральная',
+}
+KIND_COLOR = {
+    'exothermic': '#ff5a5f',
+    'endothermic': '#1f4fff',
+    'thermoneutral': '#7fae9b',
+}
+
+
+def _joules(value: float) -> str:
+    return f'{value:,.0f}'.replace(',', ' ')
+
+
+def _mass(value: float) -> str:
+    return f'{value:.3f}'
+
+
+def _number(value: float) -> str:
+    if abs(value - round(value)) < 1e-9:
+        return str(int(round(value)))
+    return f'{value:.1f}'
+
+
+def _side_html(items: list[dict]) -> str:
+    rows = []
+    for item in items:
+        rows.append(
+            '<li>'
+            f'<span class="coef">{item["coefficient"]}×</span>'
+            f'<strong>{escape(item["formula"])}</strong>'
+            f'<span class="molecule">{escape(item["name_ru"])}</span>'
+            f'<span class="amount">{_mass(item["total_mass"])} g</span>'
+            '</li>'
+        )
+    return ''.join(rows)
+
+
+def _reaction_card(row: dict) -> str:
+    kind = row['energy_kind']
+    color = KIND_COLOR[kind]
+    catalyst = row['catalyst']
+    search = ' '.join(
+        [
+            row['id'],
+            row['name'],
+            row['name_ru'],
+            row['display_equation'],
+            kind,
+            catalyst or '',
+            ' '.join(
+                item['formula'] + ' ' + item['name_ru']
+                for item in row['inputs'] + row['outputs']
+            ),
+        ]
+    ).lower()
+    note = (
+        f'<p class="note">{escape(row["note"])}</p>' if row['note'] else ''
+    )
+    catalyst_text = (
+        f'Катализатор: {escape(catalyst)}'
+        if catalyst
+        else 'Без катализатора'
+    )
+    return (
+        f'<article class="reaction" data-kind="{kind}" '
+        f'data-catalyst="{1 if catalyst else 0}" '
+        f'data-search="{escape(search, quote=True)}" '
+        f'style="--energy:{color}">'
+        '<header class="reaction-head">'
+        '<div>'
+        f'<p class="eyebrow">{escape(row["name"])}</p>'
+        f'<h2>{escape(row["name_ru"])}</h2>'
+        f'<p class="reaction-id">{escape(row["id"])}</p>'
+        '</div>'
+        f'<div class="energy"><strong>{_number(row["energy_kj"])}</strong>'
+        f'<span>кДж</span><em>{KIND_RU[kind]}</em></div>'
+        '</header>'
+        f'<p class="equation">{escape(row["display_equation"])}</p>'
+        '<div class="sides">'
+        f'<section><h3>Входы</h3><ul>{_side_html(row["inputs"])}</ul></section>'
+        f'<section><h3>Выходы</h3><ul>{_side_html(row["outputs"])}</ul></section>'
+        '</div>'
+        '<footer class="reaction-foot">'
+        f'<span>масса {_mass(row["mass_in"])} g</span>'
+        f'<span>{_joules(row["energy_j"])} Дж</span>'
+        f'<span class="catalyst">{catalyst_text}</span>'
+        '</footer>'
+        f'{note}'
+        '</article>'
+    )
+
+
+def render(entries: list[dict] | None = None) -> str:
+    """Return a complete HTML document for the reaction catalog."""
+    entries = entries if entries is not None else reactions.load()
+    errors = reactions.validate(entries)
+    if errors:
+        raise ValueError('invalid reactions:\n' + '\n'.join(errors))
+    rows = reactions.report(entries)
+
+    exothermic = sum(row['energy_kind'] == 'exothermic' for row in rows)
+    endothermic = sum(row['energy_kind'] == 'endothermic' for row in rows)
+    catalyzed = sum(bool(row['catalyst']) for row in rows)
+    cards = ''.join(_reaction_card(row) for row in rows)
+
+    return (
+        HTML_TEMPLATE
+        .replace('%%CARDS%%', cards)
+        .replace('%%COUNT%%', str(len(rows)))
+        .replace('%%EXO%%', str(exothermic))
+        .replace('%%ENDO%%', str(endothermic))
+        .replace('%%CATALYZED%%', str(catalyzed))
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--file', type=Path, default=reactions.DEFAULT_FILE)
+    parser.add_argument('--out', type=Path, default=DEFAULT_OUT)
+    args = parser.parse_args()
+
+    entries = reactions.load(args.file)
+    try:
+        page = render(entries)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(page, encoding='utf-8')
+    print(args.out)
+
+
+HTML_TEMPLATE = """<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef2f4" />
+    <meta
+      name="description"
+      content="chem/lab · каталог простых реакций: входы, выходы, энергия в джоулях и катализаторы."
+    />
+    <link rel="canonical" href="https://chemlab.korgoo.kg/reactions/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1c2e'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%231f4fff'/%3E%3C/svg%3E"
+    />
+    <title>Реакции — chem/lab</title>
+    <style>
+      :root {
+        --paper: #eef2f4;
+        --paper-2: #f7f9fa;
+        --ink: #0f1c2e;
+        --muted: #5c6b7a;
+        --line: #c6d0d8;
+        --cobalt: #1f4fff;
+        --sulfur: #ffd23f;
+        --coral: #ff5a5f;
+        --sage: #7fae9b;
+        --display: 'Avenir Next Condensed', 'Arial Narrow', 'Helvetica Neue',
+          sans-serif;
+        --body: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', sans-serif;
+        --mono: 'SFMono-Regular', 'Roboto Mono', Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          linear-gradient(90deg, #dbe4e9 1px, transparent 1px) 0 0 / 72px 72px,
+          linear-gradient(#dbe4e9 1px, transparent 1px) 0 0 / 72px 72px,
+          var(--paper);
+        font-family: var(--body);
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; }
+      button, input { font: inherit; }
+      button { color: inherit; }
+      a:focus-visible, button:focus-visible, input:focus-visible {
+        outline: 2px dashed var(--cobalt);
+        outline-offset: 3px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 18px 28px;
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--paper) 92%, transparent);
+        backdrop-filter: blur(8px);
+      }
+      .brand {
+        font-family: var(--display);
+        font-weight: 800;
+        font-size: 30px;
+        letter-spacing: -0.055em;
+        line-height: 1;
+        text-decoration: none;
+      }
+      .brand span { color: var(--cobalt); font-weight: 500; }
+      .top nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .top nav a {
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        padding-bottom: 3px;
+      }
+      .top nav a:hover { border-color: var(--ink); }
+      .top nav .nav-cta {
+        color: var(--cobalt);
+        border-color: color-mix(in srgb, var(--cobalt) 35%, transparent);
+      }
+      .github-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .github-mark {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 auto;
+        fill: currentColor;
+      }
+      .wrap {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 42px 28px 64px;
+      }
+      .eyebrow {
+        margin: 0 0 10px;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--cobalt);
+      }
+      h1 {
+        margin: 0;
+        font-family: var(--display);
+        font-size: clamp(44px, 5.6vw, 80px);
+        line-height: 0.92;
+        letter-spacing: -0.055em;
+        font-weight: 800;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--cobalt);
+        background: linear-gradient(transparent 66%, var(--sulfur) 0);
+        padding: 0 0.03em;
+      }
+      .lede {
+        max-width: 68ch;
+        margin: 18px 0 0;
+        font-size: 17px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px;
+        margin: 30px 0 0;
+        padding: 16px 0 0;
+        border-top: 1px solid var(--line);
+      }
+      .stats div { min-width: 96px; }
+      .stats dt {
+        font-family: var(--display);
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+      .stats dd {
+        margin: 5px 0 0;
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: 30px 0 14px;
+      }
+      .controls input {
+        flex: 1 1 260px;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: var(--paper-2);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .filters button {
+        min-height: 40px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: var(--paper-2);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .filters button:hover { border-color: var(--ink); }
+      .filters button[aria-pressed='true'] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--paper-2);
+      }
+      .result-count {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .reaction-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+        gap: 14px;
+      }
+      .reaction {
+        display: flex;
+        flex-direction: column;
+        padding: 18px 20px 16px;
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--energy);
+        border-radius: 4px;
+        background: var(--paper-2);
+        box-shadow: 4px 4px 0 color-mix(in srgb, var(--energy) 10%, transparent);
+      }
+      .reaction[hidden] { display: none; }
+      .reaction-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+      }
+      .reaction-head .eyebrow {
+        margin-bottom: 5px;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+      }
+      .reaction-head h2 {
+        margin: 0;
+        font-family: var(--display);
+        font-size: 30px;
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+      }
+      .reaction-id {
+        margin: 6px 0 0;
+        font-family: var(--mono);
+        font-size: 8px;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .energy {
+        flex: 0 0 auto;
+        text-align: right;
+        font-family: var(--mono);
+      }
+      .energy strong {
+        display: block;
+        font-family: var(--display);
+        font-size: 34px;
+        line-height: 0.9;
+        letter-spacing: -0.03em;
+        color: var(--energy);
+      }
+      .energy span {
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .energy em {
+        display: block;
+        margin-top: 4px;
+        font-size: 8px;
+        font-style: normal;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--energy);
+      }
+      .equation {
+        margin: 16px 0 14px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: var(--paper);
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      .sides {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding-top: 2px;
+      }
+      .sides h3 {
+        margin: 0 0 6px;
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .sides ul {
+        display: grid;
+        gap: 5px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .sides li {
+        display: grid;
+        grid-template-columns: 26px auto minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: 5px;
+        padding-bottom: 4px;
+        border-bottom: 1px dotted var(--line);
+        font-size: 11px;
+      }
+      .coef {
+        font-family: var(--mono);
+        font-size: 9px;
+        color: var(--muted);
+      }
+      .sides strong {
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      .molecule {
+        overflow: hidden;
+        color: var(--muted);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .amount {
+        font-family: var(--mono);
+        font-size: 9px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .reaction-foot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 14px;
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .reaction-foot span {
+        padding: 3px 5px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+      }
+      .reaction-foot .catalyst {
+        border-color: color-mix(in srgb, var(--energy) 40%, var(--line));
+        color: var(--ink);
+      }
+      .note {
+        margin: 10px 0 0;
+        font-size: 11px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .empty {
+        padding: 24px;
+        border: 1px dashed var(--line);
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+      }
+      footer.page-foot {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 22px 28px 40px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      footer.page-foot nav { display: flex; gap: 18px; }
+      footer.page-foot a { text-decoration: none; border-bottom: 1px solid var(--line); }
+      @media (max-width: 760px) {
+        .top { padding: 15px 18px; align-items: flex-start; flex-direction: column; gap: 10px; }
+        .wrap { padding: 30px 18px 48px; }
+        .result-count { margin-left: 0; }
+        .reaction-grid { grid-template-columns: 1fr; }
+        .reaction { padding: 15px; }
+        .sides { grid-template-columns: 1fr; }
+        footer.page-foot { padding: 18px; flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="../">chem<span>/lab</span></a>
+      <nav aria-label="Разделы">
+        <a href="../">← На главную</a>
+        <a href="../table/">Таблица</a>
+        <a href="../catalog/">3D-каталог</a>
+        <a class="nav-cta github-link" href="https://github.com/maliqq/chemlab">
+          <svg class="github-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </header>
+
+    <main class="wrap">
+      <section>
+        <p class="eyebrow">REACTIONS / %%COUNT%%</p>
+        <h1>Простые <em>реакции</em>.</h1>
+        <p class="lede">
+          Входы и выходы из molecular DSL, энергия в джоулях и катализаторы.
+          Каждая запись сбалансирована по атомам и массе.
+        </p>
+        <dl class="stats">
+          <div><dt>%%COUNT%%</dt><dd>реакций</dd></div>
+          <div><dt>%%EXO%%</dt><dd>экзотермических</dd></div>
+          <div><dt>%%ENDO%%</dt><dd>эндотермических</dd></div>
+          <div><dt>%%CATALYZED%%</dt><dd>с катализатором</dd></div>
+        </dl>
+      </section>
+
+      <div class="controls">
+        <input
+          id="reaction-search"
+          type="search"
+          placeholder="Горение, H2O, Pt, photosynthesis…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Поиск реакций"
+        />
+        <div class="filters" role="group" aria-label="Фильтр по энергии">
+          <button type="button" data-filter="all" aria-pressed="true">Все</button>
+          <button type="button" data-filter="exothermic" aria-pressed="false">Экзо</button>
+          <button type="button" data-filter="endothermic" aria-pressed="false">Эндо</button>
+          <button type="button" data-filter="catalyst" aria-pressed="false">С катализатором</button>
+        </div>
+        <span id="result-count" class="result-count">%%COUNT%% / %%COUNT%%</span>
+      </div>
+
+      <div id="reaction-grid" class="reaction-grid">%%CARDS%%</div>
+      <p id="reaction-empty" class="empty" hidden>Ничего не найдено.</p>
+    </main>
+
+    <footer class="page-foot">
+      <div><strong>chem/lab</strong> · реакции · джоули · катализ</div>
+      <nav aria-label="Ссылки">
+        <a href="../">chem/lab</a>
+        <a href="../table/">таблица</a>
+        <a href="../catalog/">3D-каталог</a>
+        <a class="github-link" href="https://github.com/maliqq/chemlab">
+          <svg class="github-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </footer>
+
+    <script>
+      const search = document.querySelector('#reaction-search');
+      const buttons = [...document.querySelectorAll('[data-filter]')];
+      const cards = [...document.querySelectorAll('.reaction')];
+      const count = document.querySelector('#result-count');
+      const empty = document.querySelector('#reaction-empty');
+      let filter = 'all';
+
+      const applyFilters = () => {
+        const query = search.value.trim().toLowerCase();
+        let visible = 0;
+        cards.forEach((card) => {
+          const matchesFilter =
+            filter === 'all' ||
+            (filter === 'catalyst'
+              ? card.dataset.catalyst === '1'
+              : card.dataset.kind === filter);
+          const matchesQuery = !query || card.dataset.search.includes(query);
+          const show = matchesFilter && matchesQuery;
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+        count.textContent = visible + ' / ' + cards.length;
+        empty.hidden = visible !== 0;
+      };
+
+      search.addEventListener('input', applyFilters);
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          filter = button.dataset.filter;
+          buttons.forEach((item) => {
+            item.setAttribute('aria-pressed', String(item === button));
+          });
+          applyFilters();
+        });
+      });
+    </script>
+  </body>
+</html>
+"""
+
+
+if __name__ == '__main__':
+    main()

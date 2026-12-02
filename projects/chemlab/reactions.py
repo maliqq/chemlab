@@ -1,0 +1,318 @@
+"""Load, balance and report simple reactions.
+
+A reaction is a molecule-level equation plus an enthalpy change and an optional
+catalyst. The equation uses molecule ids from the library:
+
+    2 hydrogen + oxygen -> 2 water
+
+This module validates that every id exists, that the equation balances by atom
+count, and that the enthalpy is a number in joules. It is the data basement for
+a later reaction UI or simulation; it does not run kinetics.
+
+    python3 projects/chemlab/reactions.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
+
+try:
+    from . import composition, farm
+    from . import molecules as molecule_library
+    from .molecule import MoleculeError, parse
+except ImportError:
+    import composition
+    import farm
+    import molecules as molecule_library
+    from molecule import MoleculeError, parse
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT_FILE = ROOT / 'reactions.yml'
+REQUIRED = ('id', 'name', 'name_ru', 'equation', 'energy_j')
+OPTIONAL = ('catalyst', 'note')
+ITEM_RE = re.compile(r'^\s*-\s+([a-z_]+):\s*(.*)$')
+FIELD_RE = re.compile(r'^\s+([a-z_]+):\s*(.*)$')
+TERM_RE = re.compile(r'^(?:(\d+)\s+)?([a-z][a-z0-9_]*)$')
+ARROW_RE = re.compile(r'\s*(?:->|→)\s*')
+
+
+class ReactionError(ValueError):
+    """A reaction record or its equation is invalid."""
+
+
+def _value(text: str):
+    text = text.strip()
+    if not text:
+        return None
+    if text.startswith('"') and text.endswith('"'):
+        return json.loads(text)
+    if text.startswith("'") and text.endswith("'"):
+        return text[1:-1]
+    if text in {'true', 'false'}:
+        return text == 'true'
+    if text in {'null', '~'}:
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        pass
+    try:
+        return float(text)
+    except ValueError:
+        return text
+
+
+def load(path: Path | None = None) -> list[dict]:
+    """Parse the flat `reactions:` list."""
+    path = Path(path) if path is not None else DEFAULT_FILE
+    entries: list[dict] = []
+    current: dict | None = None
+    in_reactions = False
+    for raw in path.read_text(encoding='utf-8').splitlines():
+        line = raw.rstrip()
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        if line.strip() == 'reactions:':
+            in_reactions = True
+            continue
+        if not in_reactions:
+            continue
+        match = ITEM_RE.match(line)
+        if match:
+            if current is not None:
+                entries.append(current)
+            current = {match.group(1): _value(match.group(2))}
+            continue
+        match = FIELD_RE.match(line)
+        if match and current is not None:
+            current[match.group(1)] = _value(match.group(2))
+    if current is not None:
+        entries.append(current)
+    return entries
+
+
+def parse_equation(text: str) -> dict[str, list[tuple[str, int]]]:
+    """Parse ``2 hydrogen + oxygen -> 2 water`` into input/output terms."""
+    parts = ARROW_RE.split(text.strip())
+    if len(parts) != 2 or not parts[0] or not parts[1]:
+        raise ReactionError(f'expected one "->" in equation {text!r}')
+    return {
+        'inputs': _parse_side(parts[0]),
+        'outputs': _parse_side(parts[1]),
+    }
+
+
+def _parse_side(side: str) -> list[tuple[str, int]]:
+    terms: list[tuple[str, int]] = []
+    seen: set[str] = set()
+    for raw in side.split('+'):
+        term = raw.strip()
+        if not term:
+            raise ReactionError(f'empty term in equation side {side!r}')
+        match = TERM_RE.fullmatch(term)
+        if not match:
+            raise ReactionError(f'invalid term {term!r}; use "2 molecule_id"')
+        coefficient = int(match.group(1) or 1)
+        if coefficient <= 0:
+            raise ReactionError(f'coefficient must be positive in {term!r}')
+        molecule_id = match.group(2)
+        if molecule_id in seen:
+            raise ReactionError(f'molecule {molecule_id!r} repeats within one side')
+        seen.add(molecule_id)
+        terms.append((molecule_id, coefficient))
+    if not terms:
+        raise ReactionError(f'empty equation side {side!r}')
+    return terms
+
+
+@lru_cache(maxsize=1)
+def molecule_index() -> dict[str, dict]:
+    """Return every molecule and medicine record by id."""
+    entries = molecule_library.load_all() + farm.load(farm.DEFAULT_FILE)
+    index: dict[str, dict] = {}
+    for entry in entries:
+        molecule_id = entry['id']
+        if molecule_id in index:
+            raise ReactionError(f'duplicate molecule id {molecule_id!r}')
+        index[molecule_id] = entry
+    return index
+
+
+def atom_counts(molecule) -> Counter:
+    """Count heavy atoms plus implicit hydrogens."""
+    counts: Counter = Counter()
+    for atom in molecule.atoms:
+        counts[atom.element] += 1
+        if atom.hydrogens:
+            counts['H'] += atom.hydrogens
+    return counts
+
+
+def _resolve_side(
+    terms: list[tuple[str, int]], library: dict[str, dict]
+) -> tuple[list[dict], Counter, float]:
+    items: list[dict] = []
+    counts: Counter = Counter()
+    total_mass = 0.0
+    for molecule_id, coefficient in terms:
+        entry = library.get(molecule_id)
+        if entry is None:
+            raise ReactionError(f'unknown molecule id {molecule_id!r}')
+        try:
+            molecule = parse(str(entry['syntax']))
+        except MoleculeError as error:
+            raise ReactionError(f'{molecule_id}: {error}') from error
+        mass = composition.molecular_mass(molecule)
+        items.append({
+            'molecule': molecule_id,
+            'name': entry['name'],
+            'name_ru': entry['name_ru'],
+            'formula': molecule.formula(),
+            'coefficient': coefficient,
+            'mass': mass,
+            'total_mass': round(mass * coefficient, 6),
+        })
+        for element, amount in atom_counts(molecule).items():
+            counts[element] += amount * coefficient
+        total_mass += mass * coefficient
+    return items, counts, total_mass
+
+
+def _format_counts(counts: Counter) -> str:
+    if not counts:
+        return 'none'
+    return ', '.join(f'{element}:{count}' for element, count in sorted(counts.items()))
+
+
+def _display_side(items: list[dict]) -> str:
+    parts = []
+    for item in items:
+        coefficient = item['coefficient']
+        parts.append(
+            f'{coefficient if coefficient > 1 else ""}{item["formula"]}'
+        )
+    return ' + '.join(parts)
+
+
+def energy_kind(energy_j: float) -> str:
+    if energy_j < 0:
+        return 'exothermic'
+    if energy_j > 0:
+        return 'endothermic'
+    return 'thermoneutral'
+
+
+def analyze(entry: dict, library: dict[str, dict] | None = None) -> dict:
+    """Resolve one reaction and return its balanced, display-ready record."""
+    library = library if library is not None else molecule_index()
+    equation = str(entry.get('equation') or '').strip()
+    parsed = parse_equation(equation)
+    inputs, input_counts, mass_in = _resolve_side(parsed['inputs'], library)
+    outputs, output_counts, mass_out = _resolve_side(parsed['outputs'], library)
+
+    if input_counts != output_counts:
+        missing = output_counts - input_counts
+        extra = input_counts - output_counts
+        raise ReactionError(
+            f'unbalanced atoms; missing={_format_counts(missing)} extra={_format_counts(extra)}'
+        )
+    if abs(mass_in - mass_out) > 1e-3:
+        raise ReactionError(f'unbalanced mass: {mass_in:.6f} != {mass_out:.6f}')
+
+    energy = entry.get('energy_j')
+    if not isinstance(energy, (int, float)) or isinstance(energy, bool):
+        raise ReactionError('energy_j must be a number of joules')
+    energy = float(energy)
+    catalyst = entry.get('catalyst')
+    if catalyst is not None and (not isinstance(catalyst, str) or not catalyst.strip()):
+        raise ReactionError('catalyst must be a non-empty string when present')
+    note = entry.get('note')
+    if note is not None and not isinstance(note, str):
+        raise ReactionError('note must be a string when present')
+
+    return {
+        'id': entry['id'],
+        'name': entry['name'],
+        'name_ru': entry['name_ru'],
+        'equation': equation,
+        'display_equation': f'{_display_side(inputs)} -> {_display_side(outputs)}',
+        'inputs': inputs,
+        'outputs': outputs,
+        'atom_counts': dict(sorted(input_counts.items())),
+        'mass_in': round(mass_in, 6),
+        'mass_out': round(mass_out, 6),
+        'energy_j': energy,
+        'energy_kj': round(energy / 1000, 3),
+        'energy_kind': energy_kind(energy),
+        'energy_per_gram_j': round(energy / mass_in, 3) if mass_in else None,
+        'catalyst': catalyst,
+        'note': note,
+    }
+
+
+def validate(entries: list[dict], library: dict[str, dict] | None = None) -> list[str]:
+    """Return every missing field, unknown molecule or unbalanced equation."""
+    errors: list[str] = []
+    library = library if library is not None else molecule_index()
+    seen: set[str] = set()
+    for index, entry in enumerate(entries):
+        label = entry.get('id') or f'reaction #{index + 1}'
+        missing = [
+            field for field in REQUIRED
+            if field not in entry or entry[field] is None
+        ]
+        for field in missing:
+            errors.append(f'{label}: missing {field}')
+        for field in OPTIONAL:
+            if field in entry and entry[field] is None:
+                errors.append(f'{label}: {field} is null')
+        if entry.get('id') in seen:
+            errors.append(f'{label}: duplicate id')
+        seen.add(entry.get('id'))
+        if missing or not entry.get('equation'):
+            continue
+        try:
+            analyze(entry, library)
+        except ReactionError as error:
+            errors.append(f'{label}: {error}')
+    return errors
+
+
+def report(entries: list[dict]) -> list[dict]:
+    return [analyze(entry) for entry in entries]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--file', type=Path, default=DEFAULT_FILE)
+    parser.add_argument('--json', action='store_true')
+    args = parser.parse_args()
+
+    entries = load(args.file)
+    errors = validate(entries)
+    if errors:
+        for error in errors:
+            print(f'ERROR {error}')
+        raise SystemExit(1)
+
+    rows = report(entries)
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+        return
+
+    print(f'{len(rows)} reactions, atom-balanced; energy in joules per equation')
+    for row in rows:
+        catalyst = row['catalyst'] or '—'
+        print(
+            f"{row['id']:<30} {row['energy_kj']:>9.1f} kJ  "
+            f"{row['energy_kind']:<12} {catalyst:<8} {row['display_equation']}"
+        )
+
+
+if __name__ == '__main__':
+    main()

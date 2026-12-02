@@ -1,0 +1,61 @@
+import copy
+import unittest
+
+import reactions
+import reactions_page
+
+
+class ReactionPageTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = reactions.load()
+        cls.page = reactions_page.render(cls.entries)
+
+    def test_page_shell_and_cards(self):
+        self.assertTrue(self.page.startswith('<!doctype html>'))
+        self.assertIn('<title>Реакции — chem/lab</title>', self.page)
+        self.assertIn('https://chemlab.korgoo.kg/reactions/', self.page)
+        self.assertEqual(self.page.count('class="reaction"'), 12)
+        self.assertEqual(self.page.count('data-kind="exothermic"'), 10)
+        self.assertEqual(self.page.count('data-kind="endothermic"'), 2)
+        self.assertEqual(self.page.count('data-catalyst="1"'), 8)
+        for token in ('%%CARDS%%', '%%COUNT%%', '%%EXO%%', '%%ENDO%%', '%%CATALYZED%%'):
+            self.assertNotIn(token, self.page)
+
+    def test_stats_and_filters(self):
+        self.assertIn('<dt>12</dt><dd>реакций</dd>', self.page)
+        self.assertIn('<dt>10</dt><dd>экзотермических</dd>', self.page)
+        self.assertIn('<dt>2</dt><dd>эндотермических</dd>', self.page)
+        self.assertIn('<dt>8</dt><dd>с катализатором</dd>', self.page)
+        self.assertIn('data-filter="exothermic"', self.page)
+        self.assertIn('data-filter="endothermic"', self.page)
+        self.assertIn('data-filter="catalyst"', self.page)
+        self.assertIn("search.addEventListener('input'", self.page)
+
+    def test_reaction_content(self):
+        self.assertIn('Горение водорода', self.page)
+        self.assertIn('2H2 + O2 -&gt; 2H2O', self.page)
+        self.assertIn('Катализатор: Pt', self.page)
+        self.assertIn('-483 600 Дж', self.page)
+        self.assertIn('2802', self.page)
+        self.assertIn('хлорофилл', self.page)
+        self.assertIn('Гидрирование этилена', self.page)
+        self.assertIn('2H2O -&gt; 2H2 + O2', self.page)
+
+    def test_search_payload_and_escaping(self):
+        self.assertIn('data-search="', self.page)
+        broken = copy.deepcopy(self.entries)
+        broken[0]['note'] = '<script>alert(1)</script>'
+        page = reactions_page.render(broken)
+        self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', page)
+        self.assertNotIn('<script>alert(1)</script>', page)
+
+    def test_unbalanced_library_is_rejected(self):
+        broken = copy.deepcopy(self.entries)
+        broken[0]['equation'] = 'hydrogen + oxygen -> water'
+        with self.assertRaises(ValueError):
+            reactions_page.render(broken)
+
+
+if __name__ == '__main__':
+    unittest.main()

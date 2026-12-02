@@ -1,0 +1,51 @@
+# Named templates for rings and residues.
+#
+# Atoms, bonds and ports are JSON arrays so the flat loader can read them
+# without a full YAML dependency. A template is a pragma: the graph is still
+# the canonical object, and ring perception runs after expansion.
+templates:
+  - id: "benzene"
+    kind: "ring"
+    atoms: [{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true}]
+    bonds: [[0,1,1.5,true],[1,2,1.5,true],[2,3,1.5,true],[3,4,1.5,true],[4,5,1.5,true],[5,0,1.5,true]]
+    ports: [{"name":"1","atom":0}]
+  - id: "pyridine"
+    kind: "ring"
+    atoms: [{"element":"N","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true}]
+    bonds: [[0,1,1.5,true],[1,2,1.5,true],[2,3,1.5,true],[3,4,1.5,true],[4,5,1.5,true],[5,0,1.5,true]]
+    ports: [{"name":"2","atom":1}]
+  - id: "cyclohexane"
+    kind: "ring"
+    atoms: [{"element":"C"},{"element":"C"},{"element":"C"},{"element":"C"},{"element":"C"},{"element":"C"}]
+    bonds: [[0,1,1,false],[1,2,1,false],[2,3,1,false],[3,4,1,false],[4,5,1,false],[5,0,1,false]]
+    ports: [{"name":"1","atom":0}]
+  - id: "furanose"
+    kind: "ring"
+    atoms: [{"element":"O"},{"element":"C"},{"element":"C"},{"element":"C"},{"element":"C"}]
+    bonds: [[0,1,1,false],[1,2,1,false],[2,3,1,false],[3,4,1,false],[4,0,1,false]]
+    ports: [{"name":"1'","atom":1},{"name":"2'","atom":2},{"name":"3'","atom":3},{"name":"4'","atom":4},{"name":"5'","atom":4}]
+  - id: "pyranose"
+    kind: "ring"
+    atoms: [{"element":"O"},{"element":"C"},{"element":"C"},{"element":"C"},{"element":"C"},{"element":"C"}]
+    bonds: [[0,1,1,false],[1,2,1,false],[2,3,1,false],[3,4,1,false],[4,5,1,false],[5,0,1,false]]
+    ports: [{"name":"1'","atom":1},{"name":"2'","atom":2},{"name":"3'","atom":3},{"name":"4'","atom":4},{"name":"5'","atom":5},{"name":"6'","atom":5}]
+  - id: "amino_acid"
+    kind: "residue"
+    atoms: [{"element":"N"},{"element":"C"},{"element":"C"},{"element":"O"},{"element":"O"}]
+    bonds: [[0,1,1,false],[1,2,1,false],[2,3,2,false],[2,4,1,false]]
+    ports: [{"name":"N","atom":0},{"name":"Calpha","atom":1},{"name":"C","atom":2},{"name":"O","atom":3},{"name":"OH","atom":4},{"name":"side_chain","atom":1}]
+  - id: "proline"
+    kind: "residue"
+    atoms: [{"element":"N"},{"element":"C"},{"element":"C"},{"element":"O"},{"element":"O"},{"element":"C"},{"element":"C"},{"element":"C"}]
+    bonds: [[0,1,1,false],[1,2,1,false],[2,3,2,false],[2,4,1,false],[1,5,1,false],[5,6,1,false],[6,7,1,false],[7,0,1,false]]
+    ports: [{"name":"N","atom":0},{"name":"Calpha","atom":1},{"name":"C","atom":2},{"name":"O","atom":3},{"name":"OH","atom":4}]
+  - id: "imidazole"
+    kind: "ring"
+    atoms: [{"element":"N","aromatic":true},{"element":"C","aromatic":true},{"element":"N","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"H"}]
+    bonds: [[0,1,1.5,true],[1,2,1.5,true],[2,3,1.5,true],[3,4,1.5,true],[4,0,1.5,true],[0,5,1,false]]
+    ports: [{"name":"4","atom":3}]
+  - id: "indole"
+    kind: "ring"
+    atoms: [{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"N","aromatic":true},{"element":"C","aromatic":true},{"element":"C","aromatic":true},{"element":"H"}]
+    bonds: [[0,1,1.5,true],[1,2,1.5,true],[2,3,1.5,true],[3,4,1.5,true],[4,5,1.5,true],[5,0,1.5,true],[3,6,1.5,true],[6,7,1.5,true],[7,8,1.5,true],[8,4,1.5,true],[6,9,1,false]]
+    ports: [{"name":"3","atom":7}]
