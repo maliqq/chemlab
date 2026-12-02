@@ -4,12 +4,15 @@
 
 An open-source molecular systems lab: 118 elements, a graph-first molecule DSL,
 a small molecule and medicine library, DNA/RNA/protein literals, a periodic
-table, a reaction catalog and a Three.js molecule viewer.
+table, a reaction catalog, a particle catalog with Feynman diagrams, the
+Standard Model table and a Three.js molecule viewer.
 
 - Site: **https://chemlab.korgoo.kg/**
 - Periodic table: **https://chemlab.korgoo.kg/table/**
 - 3D catalog: **https://chemlab.korgoo.kg/catalog/**
 - Reactions: **https://chemlab.korgoo.kg/reactions/**
+- Particles: **https://chemlab.korgoo.kg/particles/**
+- Standard Model: **https://chemlab.korgoo.kg/standard-model/**
 - Source: **https://github.com/maliqq/chemlab**
 
 An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
@@ -36,8 +39,11 @@ core/
   molecule.py                molecular-graph parser and formula
   molecules.py               small-molecule library loader
   reactions.py               balanced reactions, joules, catalysts
+  particles.py                particle and exchange records
   table.py / table_page.py   periodic-table layout and static page
   reactions_page.py          reaction catalog page
+  particles_page.py          particle catalog and Feynman diagrams
+  standard_model_page.py     Standard Model table
   geometry.py                atom-centric angles and bond lengths
   biopolymers.py, codons.py  DNA/RNA/protein MVP
   test_*.py                  Python reference tests

@@ -18,4 +18,6 @@ core/landing-dist/
 core/table-dist/
 core/catalog-dist/
 core/reactions-dist/
+core/particles-dist/
+core/standard-model-dist/
 core/catalog-data.json

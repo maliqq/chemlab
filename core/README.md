@@ -243,6 +243,37 @@ bun run build:reactions
 bun run build         # landing + table + catalog + reactions
 ```
 
+## Particles and Feynman exchanges
+
+[`particles.yml`](particles.yml) lists 20 records: six quarks, six leptons,
+four gauge bosons (W⁺ and W⁻ are separate records), the Higgs scalar and two
+baryons. [`exchanges.yml`](exchanges.yml) defines eight basic diagrams by
+topology: t-channel, s-channel, pair production, decay, emission and Compton
+scattering.
+
+```sh
+python3 core/particles.py
+python3 core/particles_page.py
+bun run build:particles
+```
+
+The page is **https://chemlab.korgoo.kg/particles/**. Diagrams are inline SVG
+drawn by `particles_page.py`; the particle records carry mass, charge, spin,
+generation, antiparticle and interactions.
+
+## Standard Model table
+
+[`standard_model_page.py`](standard_model_page.py) arranges the 17 fundamental
+fields into three generations plus the gauge-boson column, and gives the Higgs
+its own highlighted scalar card.
+
+```sh
+python3 core/standard_model_page.py
+bun run build:standard-model
+```
+
+The page is **https://chemlab.korgoo.kg/standard-model/**.
+
 ## Rings
 
 Rings are a computed layer, not only a syntax feature. `molecule.py` adds a
