@@ -1,0 +1,65 @@
+# chem/lab
+
+> chem/lab is an open-source molecular systems lab: 118 elements, a
+> graph-first molecule DSL, 96 small molecules plus 5 medicines, a periodic
+> table, a Three.js molecule catalog and 13 balanced reactions with energy in
+> joules and catalysts. Static HTML/JS on top of a Python standard-library data
+> layer.
+
+The DSL stores molecules as graphs with implicit hydrogens. Formulas, molar
+masses, isotope/shell/Coulomb data and reaction balance are derived from the
+YAML data, not stored twice.
+
+## Pages
+
+- [Landing](https://chemlab.korgoo.kg/): project overview and links.
+- [Periodic table](https://chemlab.korgoo.kg/table/): 18×10 table, 118 elements,
+  group/period signs, f-block dialogs, property cards and Coulomb wells.
+- [3D catalog](https://chemlab.korgoo.kg/catalog/): 101 molecules, searchable
+  cards, ball-and-stick Three.js viewer, yaw/pitch/roll controls, atom signs and
+  clickable atom cards.
+- [Reactions](https://chemlab.korgoo.kg/reactions/): 13 balanced reactions with
+  inputs, outputs, masses, kJ and joules, and catalysts.
+- [Source](https://github.com/maliqq/chemlab)
+- [CI](https://github.com/maliqq/chemlab/actions/workflows/ci.yml)
+
+## Data and parsers
+
+- [Elements](https://raw.githubusercontent.com/maliqq/chemlab/main/core/elements.yml):
+  all 118 elements with isotopes, shells, ionization energies and Coulomb
+  inputs.
+- [Molecule syntax](https://raw.githubusercontent.com/maliqq/chemlab/main/core/syntax.md):
+  atoms, bonds, groups, branches, rings, stereo and chain repeats.
+- [Molecule parser](https://raw.githubusercontent.com/maliqq/chemlab/main/core/molecule.py):
+  graph parsing and derived formulas.
+- [Small molecules](https://raw.githubusercontent.com/maliqq/chemlab/main/core/inorganic.yml)
+  and [organic molecules](https://raw.githubusercontent.com/maliqq/chemlab/main/core/organic.yml):
+  96 records; the medicine shelf is in
+  [farm.yml](https://raw.githubusercontent.com/maliqq/chemlab/main/core/farm.yml).
+- [Reactions](https://raw.githubusercontent.com/maliqq/chemlab/main/core/reactions.yml):
+  equations by molecule id, `energy_j` in joules per equation, optional
+  catalyst.
+- [Geometry](https://raw.githubusercontent.com/maliqq/chemlab/main/core/geometry.yml):
+  atom-centric angles and bond lengths.
+- [Biopolymers](https://raw.githubusercontent.com/maliqq/chemlab/main/core/biopolymers.yml):
+  DNA/RNA/protein literals and explicit base pairs.
+- [Mathematical contract](https://raw.githubusercontent.com/maliqq/chemlab/main/core/math.md):
+  graph, forces, integration and smoothing.
+- [Full project reference](https://raw.githubusercontent.com/maliqq/chemlab/main/core/README.md).
+
+## Build and test
+
+```sh
+bun install
+bun run test        # 143 Python tests + 7 Bun layout tests
+bun run typecheck
+bun run build       # static tree in public/
+```
+
+Python is 3.12+ and uses only the standard library. Three.js, Vite, TypeScript
+and Prettier are managed by Bun.
+
+## License
+
+MIT for the code. Element facts and isotope data retain the attribution notes
+in the project reference; verify upstream data terms before redistributing.

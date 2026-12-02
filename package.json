@@ -15,7 +15,7 @@
     "build:catalog": "bun run build:catalog-data && vite build --config vite.chemlab3d.config.ts",
     "build:reactions": "python3 core/reactions_page.py",
     "build": "bun run build:landing && bun run build:table && bun run build:catalog && bun run build:reactions && bun run assemble",
-    "assemble": "rm -rf public && mkdir -p public/table public/catalog public/reactions && cp core/landing-dist/index.html public/index.html && cp core/table-dist/index.html public/table/index.html && cp -R core/catalog-dist/. public/catalog/ && cp core/reactions-dist/index.html public/reactions/index.html",
+    "assemble": "rm -rf public && mkdir -p public/table public/catalog public/reactions && cp core/landing-dist/index.html public/index.html && cp core/table-dist/index.html public/table/index.html && cp -R core/catalog-dist/. public/catalog/ && cp core/reactions-dist/index.html public/reactions/index.html && cp llms.txt public/llms.txt",
     "test": "bun run build:catalog-data && cd core && python3 -m unittest -q && bun test catalog.test.ts",
     "typecheck": "bun run build:catalog-data && tsc --noEmit",
     "format": "prettier --write .",

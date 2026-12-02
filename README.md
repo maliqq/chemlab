@@ -12,6 +12,8 @@ table, a reaction catalog and a Three.js molecule viewer.
 - Reactions: **https://chemlab.korgoo.kg/reactions/**
 - Source: **https://github.com/maliqq/chemlab**
 
+An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
+
 ## Quick start
 
 ```sh
