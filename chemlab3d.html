@@ -189,6 +189,96 @@
         padding: 0 12px 16px;
         scrollbar-width: thin;
       }
+      .group-controls {
+        display: flex;
+        gap: 6px;
+        padding: 0 20px 10px;
+      }
+      .group-controls button {
+        min-height: 26px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--paper-2);
+        font-family: var(--mono);
+        font-size: 8px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .group-controls button:hover {
+        border-color: var(--ink);
+        color: var(--ink);
+      }
+      .layer-group {
+        margin: 0 0 6px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--paper-2) 72%, transparent);
+      }
+      .layer-group > summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 10px;
+        list-style: none;
+        font-family: var(--display);
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        cursor: pointer;
+      }
+      .layer-group > summary::-webkit-details-marker,
+      .category-group > summary::-webkit-details-marker {
+        display: none;
+      }
+      .layer-group > summary::after,
+      .category-group > summary::after {
+        content: '+';
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .layer-group[open] > summary::after,
+      .category-group[open] > summary::after {
+        content: '−';
+      }
+      .group-count {
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .layer-body {
+        padding: 0 7px 4px;
+      }
+      .category-group {
+        margin-bottom: 4px;
+        border-top: 1px dashed var(--line);
+      }
+      .category-group > summary {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 3px;
+        list-style: none;
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .category-group > summary:hover {
+        color: var(--ink);
+      }
+      .category-body {
+        padding-bottom: 4px;
+      }
       .card {
         display: grid;
         grid-template-columns: 58px minmax(0, 1fr);
@@ -248,18 +338,6 @@
         letter-spacing: 0.04em;
         color: var(--muted);
         white-space: nowrap;
-      }
-      .card-layer {
-        display: inline-block;
-        margin-top: 4px;
-        padding: 1px 4px;
-        border: 1px solid var(--line);
-        border-radius: 2px;
-        font-family: var(--mono);
-        font-size: 8px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--muted);
       }
       .empty {
         padding: 20px;
@@ -652,6 +730,10 @@
         <div class="catalog-count">
           <span>Каталог</span>
           <span id="count">—</span>
+        </div>
+        <div class="group-controls">
+          <button id="expand-all" type="button">Развернуть все</button>
+          <button id="collapse-all" type="button">Свернуть все</button>
         </div>
         <div id="list" class="catalog-list"></div>
       </aside>

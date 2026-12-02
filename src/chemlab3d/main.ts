@@ -23,6 +23,8 @@ const stageBonds = find<HTMLElement>('#stage-bonds');
 const spinButton = find<HTMLButtonElement>('#spin');
 const resetButton = find<HTMLButtonElement>('#reset');
 const labelsButton = find<HTMLButtonElement>('#labels');
+const expandAllButton = find<HTMLButtonElement>('#expand-all');
+const collapseAllButton = find<HTMLButtonElement>('#collapse-all');
 const atomCard = find<HTMLElement>('#atom-card');
 const atomCardBody = find<HTMLElement>('#atom-card-body');
 const atomCardClose = find<HTMLButtonElement>('#atom-card-close');
@@ -46,6 +48,60 @@ const LAYERS: Record<CatalogItem['layer'], string> = {
   organic: 'органика',
   medicine: 'лекарства',
 };
+
+const LAYER_TITLES: Record<CatalogItem['layer'], string> = {
+  inorganic: 'Неорганика',
+  organic: 'Органика',
+  medicine: 'Лекарства',
+};
+
+const LAYER_ORDER: CatalogItem['layer'][] = [
+  'inorganic',
+  'organic',
+  'medicine',
+];
+
+const CATEGORY_TITLES: Record<string, string> = {
+  acid: 'кислоты',
+  alcohol: 'спирты',
+  aldehyde: 'альдегиды',
+  alicyclic: 'алициклические',
+  alkane: 'алканы',
+  alkene: 'алкены',
+  'aromatic acid': 'ароматические кислоты',
+  'aromatic aldehyde': 'ароматические альдегиды',
+  'aromatic ether': 'ароматические эфиры',
+  aromatic: 'ароматика',
+  base: 'основания',
+  diene: 'диены',
+  element: 'элементы',
+  ether: 'эфиры',
+  'fatty acid': 'жирные кислоты',
+  halogen: 'галогены',
+  'hydrogen halide': 'галогеноводороды',
+  hydride: 'гидриды',
+  heteroaromatic: 'гетероароматика',
+  nitrogen: 'азот',
+  oxide: 'оксиды',
+  oxygen: 'кислород',
+  organic: 'органика',
+  polyol: 'полиолы',
+  salt: 'соли',
+  sugar: 'сахара',
+  triglyceride: 'триглицериды',
+  water: 'вода',
+  'analgesic / antipyretic': 'анальгетики',
+  'biguanide antidiabetic': 'бигуаниды',
+  keratolytic: 'кератолитики',
+  NSAID: 'НПВС',
+};
+
+const collapsedLayers = new Set<string>();
+const collapsedCategories = new Set<string>();
+
+function categoryTitle(category: string): string {
+  return CATEGORY_TITLES[category] ?? category;
+}
 
 function plural(value: number, one: string, few: string, many: string): string {
   const mod10 = value % 10;
@@ -194,10 +250,7 @@ function cardFor(item: CatalogItem): HTMLButtonElement {
   const meta = document.createElement('span');
   meta.className = 'card-meta';
   meta.textContent = `${item.formula} · ${item.mass.toFixed(2)} g/mol`;
-  const layer = document.createElement('span');
-  layer.className = 'card-layer';
-  layer.textContent = LAYERS[item.layer];
-  text.append(name, meta, layer);
+  text.append(name, meta);
 
   card.append(thumb, text);
   card.addEventListener('click', () => select(item));
@@ -226,14 +279,92 @@ function renderList(query = ''): void {
   const normalized = query.trim().toLowerCase();
   const visible = catalog.items.filter((item) => matches(item, normalized));
   list.replaceChildren();
-  for (const item of visible) {
-    list.append(cards.get(item.id) ?? cardFor(item));
-  }
   if (visible.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'empty';
     empty.textContent = 'Ничего не найдено. Попробуйте формулу или класс.';
     list.append(empty);
+  } else {
+    const grouped = new Map<CatalogItem['layer'], Map<string, CatalogItem[]>>();
+    for (const item of visible) {
+      const categories = grouped.get(item.layer) ?? new Map();
+      const items = categories.get(item.category) ?? [];
+      items.push(item);
+      categories.set(item.category, items);
+      grouped.set(item.layer, categories);
+    }
+
+    for (const layer of LAYER_ORDER) {
+      const categories = grouped.get(layer);
+      if (!categories) continue;
+      const layerCount = [...categories.values()].reduce(
+        (sum, items) => sum + items.length,
+        0,
+      );
+      const layerDetails = document.createElement('details');
+      layerDetails.className = 'layer-group';
+      layerDetails.dataset.layer = layer;
+      layerDetails.open = Boolean(normalized) || !collapsedLayers.has(layer);
+      layerDetails.addEventListener('toggle', () => {
+        if (normalized) return;
+        if (layerDetails.open) collapsedLayers.delete(layer);
+        else collapsedLayers.add(layer);
+      });
+
+      const layerSummary = document.createElement('summary');
+      layerSummary.className = 'layer-summary';
+      const layerName = document.createElement('span');
+      layerName.textContent = LAYER_TITLES[layer];
+      const layerBadge = document.createElement('span');
+      layerBadge.className = 'group-count';
+      layerBadge.textContent = String(layerCount);
+      layerSummary.append(layerName, layerBadge);
+
+      const layerBody = document.createElement('div');
+      layerBody.className = 'layer-body';
+      const sortedCategories = [...categories.entries()].sort(
+        ([categoryA, itemsA], [categoryB, itemsB]) =>
+          itemsB.length - itemsA.length ||
+          categoryTitle(categoryA).localeCompare(
+            categoryTitle(categoryB),
+            'ru',
+          ),
+      );
+
+      for (const [category, items] of sortedCategories) {
+        const key = `${layer}/${category}`;
+        const categoryDetails = document.createElement('details');
+        categoryDetails.className = 'category-group';
+        categoryDetails.dataset.category = category;
+        categoryDetails.open =
+          Boolean(normalized) || !collapsedCategories.has(key);
+        categoryDetails.addEventListener('toggle', () => {
+          if (normalized) return;
+          if (categoryDetails.open) collapsedCategories.delete(key);
+          else collapsedCategories.add(key);
+        });
+
+        const categorySummary = document.createElement('summary');
+        const categoryName = document.createElement('span');
+        categoryName.textContent = categoryTitle(category);
+        const categoryBadge = document.createElement('span');
+        categoryBadge.className = 'group-count';
+        categoryBadge.textContent = String(items.length);
+        categorySummary.append(categoryName, categoryBadge);
+        categoryDetails.append(categorySummary);
+
+        const categoryBody = document.createElement('div');
+        categoryBody.className = 'category-body';
+        for (const item of items) {
+          categoryBody.append(cards.get(item.id) ?? cardFor(item));
+        }
+        categoryDetails.append(categoryBody);
+        layerBody.append(categoryDetails);
+      }
+
+      layerDetails.append(layerSummary, layerBody);
+      list.append(layerDetails);
+    }
   }
   count.textContent = `${visible.length} / ${catalog.count}`;
   if (current) markActive(current.id);
@@ -326,6 +457,22 @@ function setLabels(visible: boolean): void {
   labelsButton.textContent = `Подписи: ${visible ? 'вкл' : 'выкл'}`;
 }
 
+function revealItem(item: CatalogItem): void {
+  collapsedLayers.delete(item.layer);
+  collapsedCategories.delete(`${item.layer}/${item.category}`);
+  const layerDetails = [
+    ...list.querySelectorAll<HTMLDetailsElement>('details.layer-group'),
+  ].find((details) => details.dataset.layer === item.layer);
+  if (!layerDetails) return;
+  layerDetails.open = true;
+  const categoryDetails = [
+    ...layerDetails.querySelectorAll<HTMLDetailsElement>(
+      'details.category-group',
+    ),
+  ].find((details) => details.dataset.category === item.category);
+  if (categoryDetails) categoryDetails.open = true;
+}
+
 function select(item: CatalogItem, scroll = false): void {
   current = item;
   atomCard.hidden = true;
@@ -337,6 +484,7 @@ function select(item: CatalogItem, scroll = false): void {
   if (window.location.hash !== hash) {
     window.history.replaceState(null, '', hash);
   }
+  revealItem(item);
   if (scroll) {
     const card = cards.get(item.id);
     if (card) {
@@ -422,6 +570,21 @@ viewerHost.addEventListener('pointerdown', () => {
 });
 
 search.addEventListener('input', () => renderList(search.value));
+
+expandAllButton.addEventListener('click', () => {
+  collapsedLayers.clear();
+  collapsedCategories.clear();
+  renderList(search.value);
+});
+
+collapseAllButton.addEventListener('click', () => {
+  for (const item of catalog.items) {
+    collapsedLayers.add(item.layer);
+    collapsedCategories.add(`${item.layer}/${item.category}`);
+  }
+  search.value = '';
+  renderList();
+});
 
 renderList();
 
