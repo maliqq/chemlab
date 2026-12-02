@@ -13,7 +13,7 @@ class ReactionLibraryTest(unittest.TestCase):
         cls.rows = {row['id']: row for row in reactions.report(cls.entries)}
 
     def test_library_is_valid(self):
-        self.assertGreaterEqual(len(self.entries), 12)
+        self.assertGreaterEqual(len(self.entries), 13)
         self.assertEqual(reactions.validate(self.entries), [])
         self.assertEqual(len({entry['id'] for entry in self.entries}), len(self.entries))
 
@@ -53,6 +53,8 @@ class ReactionLibraryTest(unittest.TestCase):
             self.rows['sulfur_dioxide_oxidation']['catalyst'], 'V2O5'
         )
         self.assertEqual(self.rows['photosynthesis']['catalyst'], 'хлорофилл')
+        self.assertEqual(self.rows['sabatier_methanation']['catalyst'], 'Ni')
+        self.assertEqual(self.rows['sabatier_methanation']['energy_j'], -165000)
         self.assertIsNone(self.rows['neutralization']['catalyst'])
 
     def test_display_equation_is_derived_from_the_graphs(self):

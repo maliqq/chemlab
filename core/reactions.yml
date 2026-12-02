@@ -22,6 +22,14 @@ reactions:
     energy_j: -890300
     note: "Natural-gas combustion and the reference for the alkane series."
 
+  - id: "sabatier_methanation"
+    name: "Sabatier CO2 methanation"
+    name_ru: "Реакция Сабатье: метанирование CO2"
+    equation: "carbon_dioxide + 4 hydrogen -> methane + 2 water"
+    energy_j: -165000
+    catalyst: "Ni"
+    note: "Carbon dioxide hydrogenation to methane over nickel; the Sabatier reaction."
+
   - id: "ammonia_synthesis"
     name: "Haber-Bosch ammonia synthesis"
     name_ru: "Синтез аммиака (Габер-Бош)"

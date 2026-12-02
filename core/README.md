@@ -216,8 +216,9 @@ python3 core/reactions.py --json
 ```
 
 ```text
-12 reactions, atom-balanced; energy in joules per equation
+13 reactions, atom-balanced; energy in joules per equation
 hydrogen_combustion               -483.6 kJ  exothermic   Pt       2H2 + O2 -> 2H2O
+sabatier_methanation              -165.0 kJ  exothermic   Ni       CO2 + 4H2 -> CH4 + 2H2O
 ammonia_synthesis                  -92.4 kJ  exothermic   Fe       N2 + 3H2 -> 2NH3
 water_electrolysis                 571.6 kJ  endothermic  —        2H2O -> 2H2 + O2
 photosynthesis                    2802.0 kJ  endothermic  хлорофилл 6CO2 + 6H2O -> C6H12O6 + 6O2
