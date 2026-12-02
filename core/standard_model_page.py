@@ -74,13 +74,15 @@ def _gauge_w(rows: dict[str, dict]) -> dict:
 
 
 def _tile(row: dict) -> str:
+    href = f'../particles/#particle-{row["id"]}'
     return (
-        f'<article class="tile" style="--type:{TYPE_COLORS[row["type"]]}">'
+        f'<a class="tile" href="{href}" style="--type:{TYPE_COLORS[row["type"]]}" '
+        f'aria-label="{escape(row["name_ru"], quote=True)} в каталоге частиц">'
         f'<span class="tile-symbol">{escape(row["symbol"])}</span>'
         f'<strong>{escape(row["name_ru"])}</strong>'
         f'<span class="tile-facts">{_mass(row["mass_mev"])} · '
         f'{escape(row["charge_label"])} e</span>'
-        '</article>'
+        '</a>'
     )
 
 
@@ -135,8 +137,9 @@ def render(entries: list[dict] | None = None) -> str:
         .replace('%%CELLS%%', ''.join(cells))
         .replace(
             '%%HIGGS%%',
-            '<span class="tile-symbol" style="--type:#d9a441">'
-            f'{escape(higgs["symbol"])}</span>',
+            '<a class="tile-symbol higgs-symbol" style="--type:#d9a441" '
+            'href="../particles/#particle-higgs">'
+            f'{escape(higgs["symbol"])}</a>',
         )
     )
 
@@ -337,6 +340,14 @@ HTML_TEMPLATE = """<!doctype html>
         border-top: 3px solid var(--type);
         border-radius: 3px;
         background: var(--paper-2);
+        color: inherit;
+        text-decoration: none;
+        transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+      }
+      .tile:hover {
+        transform: translateY(-1px);
+        border-color: var(--type);
+        box-shadow: 3px 3px 0 color-mix(in srgb, var(--type) 18%, transparent);
       }
       .tile-symbol {
         font-family: var(--display);
@@ -381,6 +392,7 @@ HTML_TEMPLATE = """<!doctype html>
         box-shadow: 5px 5px 0 color-mix(in srgb, #d9a441 15%, transparent);
       }
       .higgs .tile-symbol { font-size: 54px; }
+      .higgs-symbol { text-decoration: none; }
       .higgs h2 {
         margin: 0;
         font-family: var(--display);

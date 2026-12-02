@@ -245,11 +245,12 @@ bun run build         # landing + table + catalog + reactions
 
 ## Particles and Feynman exchanges
 
-[`particles.yml`](particles.yml) lists 20 records: six quarks, six leptons,
-four gauge bosons (W⁺ and W⁻ are separate records), the Higgs scalar and two
-baryons. [`exchanges.yml`](exchanges.yml) defines eight basic diagrams by
-topology: t-channel, s-channel, pair production, decay, emission and Compton
-scattering.
+[`particles.yml`](particles.yml) lists 29 records: six quarks, six leptons,
+four gauge bosons (W⁺ and W⁻ are separate records), the Higgs scalar, two
+baryons and nine exotic-hadron candidates (tetraquarks, pentaquarks, a
+hexaquark, a glueball and a hybrid meson).
+[`exchanges.yml`](exchanges.yml) defines eight basic diagrams by topology:
+t-channel, s-channel, pair production, decay, emission and Compton scattering.
 
 ```sh
 python3 core/particles.py
@@ -258,8 +259,10 @@ bun run build:particles
 ```
 
 The page is **https://chemlab.korgoo.kg/particles/**. Diagrams are inline SVG
-drawn by `particles_page.py`; the particle records carry mass, charge, spin,
-generation, antiparticle and interactions.
+drawn at build time by `particles_page.py`; the particle records carry mass,
+charge, spin, generation, antiparticle and interactions. The canonical DSL for
+every exchange is written to `core/particles-dist/exchanges.dsl`, copied to
+`/particles/exchanges.dsl`, and shown under each diagram.
 
 ## Standard Model table
 

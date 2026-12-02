@@ -16,10 +16,11 @@ class ParticlePageTest(unittest.TestCase):
         self.assertTrue(self.page.startswith('<!doctype html>'))
         self.assertIn('<title>Частицы и обмены — chem/lab</title>', self.page)
         self.assertIn('https://chemlab.korgoo.kg/particles/', self.page)
-        self.assertEqual(self.page.count('class="particle"'), 20)
+        self.assertEqual(self.page.count('class="particle"'), 29)
         self.assertEqual(self.page.count('class="exchange"'), 8)
         self.assertEqual(self.page.count('class="feynman"'), 8)
-        self.assertIn('<dt>20</dt><dd>частиц</dd>', self.page)
+        self.assertEqual(self.page.count('class="dsl"'), 8)
+        self.assertIn('<dt>29</dt><dd>частиц</dd>', self.page)
         self.assertIn('<dt>8</dt><dd>обменов</dd>', self.page)
         for token in ('%%PARTICLES%%', '%%EXCHANGES%%', '%%PARTICLE_COUNT%%', '%%EXCHANGE_COUNT%%'):
             self.assertNotIn(token, self.page)
@@ -29,6 +30,9 @@ class ParticlePageTest(unittest.TestCase):
         self.assertIn('+2/3 e', self.page)
         self.assertIn('172.57 ГэВ', self.page)
         self.assertIn('Бозон Хиггса', self.page)
+        self.assertIn('X(3872)', self.page)
+        self.assertIn('тетракварк', self.page)
+        self.assertIn('глюбол', self.page)
         self.assertIn('composite uud baryon', self.page.lower())
         self.assertIn('электромагнитное', self.page)
         self.assertIn('сильное', self.page)
@@ -42,6 +46,9 @@ class ParticlePageTest(unittest.TestCase):
         self.assertIn('Комптоновское рассеяние', self.page)
         self.assertIn('Излучение глюона кварком', self.page)
         self.assertIn('Распад бозона Хиггса в b-пару', self.page)
+        self.assertIn('t-channel e⁻ e⁻ -&gt; e⁻ e⁻ | γ', self.page)
+        self.assertIn('href="exchanges.dsl"', self.page)
+        self.assertIn('id="particle-x_3872"', self.page)
         self.assertIn('W⁻', self.page)
 
     def test_notes_are_escaped(self):
