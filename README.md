@@ -1,5 +1,7 @@
 # chem/lab
 
+[![CI](https://github.com/maliqq/chemlab/actions/workflows/ci.yml/badge.svg)](https://github.com/maliqq/chemlab/actions/workflows/ci.yml)
+
 An open-source molecular systems lab: 118 elements, a graph-first molecule DSL,
 a small molecule and medicine library, DNA/RNA/protein literals, a periodic
 table, a reaction catalog and a Three.js molecule viewer.
