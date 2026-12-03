@@ -365,6 +365,21 @@ python3 core/pharma.py
 python3 core/pharma_page.py
 ```
 
+## Orbital mechanics and the Friedmann bridge
+
+[`orbits.py`](orbits.py) implements the two-body specific energy
+\(\varepsilon = v^2/2 - \mu/r\), the vis-viva equation, circular and escape
+speeds, semi-major axis, eccentricity and the Kepler period.
+[`orbits_page.py`](orbits_page.py) renders an interactive \(r, v\) calculator,
+the \(v_c(r)\)/\(v_{esc}(r)\) chart and a Newtonian-cosmology panel
+\(H^2 = 8\pi G\rho/3\) with \(\rho_c = 3H^2/(8\pi G)\). Page:
+**https://chemlab.korgoo.kg/orbits/**.
+
+```sh
+python3 core/orbits.py
+python3 core/orbits_page.py
+```
+
 ## Proteins and prions
 
 [`proteins.py`](proteins.py) curates simple proteins, the hemoglobin Hill

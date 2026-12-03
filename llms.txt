@@ -38,6 +38,8 @@ YAML data, not stored twice.
   backbone φ/ψ/ω dihedrals.
 - [Pharma](https://chemlab.korgoo.kg/pharma/): pKa/pH partitioning, Hill
   dose–effect curves and R/S chirality examples.
+- [Orbits](https://chemlab.korgoo.kg/orbits/): specific orbital energy,
+  vis-viva, circular/escape speeds and the Friedmann critical-density bridge.
 - [Maxwell](https://chemlab.korgoo.kg/maxwell/): four equations, EM wave and
   c = 1/√(μ₀ε₀).
 - [Neutrinos](https://chemlab.korgoo.kg/neutrinos/): PMNS mixing, two-flavour
@@ -69,6 +71,8 @@ YAML data, not stored twice.
   NuFIT mixing angles, PMNS matrix and oscillation probability.
 - [Pharma data](https://raw.githubusercontent.com/maliqq/chemlab/main/core/pharma.py):
   pKa values, acid/base partitioning and chiral-drug examples.
+- [Orbit data](https://raw.githubusercontent.com/maliqq/chemlab/main/core/orbits.py):
+  specific energy, vis-viva, Kepler periods and critical density.
 - [Protein and prion data](https://raw.githubusercontent.com/maliqq/chemlab/main/core/proteins.py):
   curated lengths, hemoglobin/chlorophyll parameters and prion dihedral ranges.
 - [Proton channels](https://raw.githubusercontent.com/maliqq/chemlab/main/core/proton_channels.yml):

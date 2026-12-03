@@ -249,6 +249,7 @@ HTML_TEMPLATE = """<!doctype html>
             <a href="../qcd/">КХД</a>
             <a href="../maxwell/">Максвелл</a>
             <a href="../neutrinos/">Нейтрино</a>
+            <a href="../orbits/">Орбиты</a>
           </div>
         </details>
         <details class="nav-domain">

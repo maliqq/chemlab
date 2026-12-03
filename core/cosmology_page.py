@@ -341,6 +341,7 @@ HTML_TEMPLATE = """<!doctype html>
             <a href="../qcd/">КХД</a>
             <a href="../maxwell/">Максвелл</a>
             <a href="../neutrinos/">Нейтрино</a>
+            <a href="../orbits/">Орбиты</a>
           </div>
         </details>
         <details class="nav-domain">
@@ -464,6 +465,7 @@ HTML_TEMPLATE = """<!doctype html>
 
       <div class="links">
         <a href="../constants/">Все константы →</a>
+        <a href="../orbits/">Орбиты →</a>
         <a href="../qcd/">КХД →</a>
         <a href="../particles/">Каталог частиц →</a>
       </div>
