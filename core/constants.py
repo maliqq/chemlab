@@ -98,6 +98,7 @@ def compute(values: dict[str, dict] | None = None) -> dict:
     e = value(values, 'e')
     epsilon0 = value(values, 'epsilon0')
     alpha = value(values, 'alpha')
+    kB = value(values, 'k_B')
     h0 = value(values, 'h0_km_s_mpc') * 1000 / MPC_M
     omega_m = value(values, 'omega_m')
     omega_lambda = value(values, 'omega_lambda')
@@ -109,6 +110,10 @@ def compute(values: dict[str, dict] | None = None) -> dict:
     rho_c = 3 * h0 * h0 / eight_pi_g
     lambda_si = 3 * omega_lambda * h0 * h0 / c2
     age = _age_gyr(h0, omega_m, omega_lambda, omega_r, omega_k)
+    planck_length = math.sqrt(hbar * G / c ** 3)
+    planck_time = planck_length / c
+    planck_mass = math.sqrt(hbar * c / G)
+    planck_energy = planck_mass * c * c
     return {
         'computed_alpha': computed_alpha,
         'inverse_alpha': 1 / computed_alpha,
@@ -121,6 +126,12 @@ def compute(values: dict[str, dict] | None = None) -> dict:
         'lambda_c2': lambda_si * c2,
         'hubble_time_gyr': 1 / h0 / YEAR_S / 1e9,
         'age_gyr': age,
+        'planck_length_m': planck_length,
+        'planck_time_s': planck_time,
+        'planck_mass_kg': planck_mass,
+        'planck_energy_j': planck_energy,
+        'planck_temperature_k': planck_energy / kB,
+        'planck_density_kg_m3': planck_mass / planck_length ** 3,
         'omega_sum': omega_m + omega_lambda + omega_r + omega_k,
         'stored_alpha': alpha,
         'h0_km_s_mpc': value(values, 'h0_km_s_mpc'),
@@ -157,6 +168,12 @@ DERIVED = (
     ('lambda_c2', 'Космологический член', 'Λc²', 'с⁻²'),
     ('hubble_time_gyr', 'Хаббловское время', '1/H₀', 'млрд лет'),
     ('age_gyr', 'Возраст плоской ΛCDM', 't₀', 'млрд лет'),
+    ('planck_length_m', 'Планковская длина', 'l_P', 'м'),
+    ('planck_time_s', 'Планковское время', 't_P', 'с'),
+    ('planck_mass_kg', 'Планковская масса', 'm_P', 'кг'),
+    ('planck_energy_j', 'Планковская энергия', 'E_P', 'Дж'),
+    ('planck_temperature_k', 'Планковская температура', 'T_P', 'К'),
+    ('planck_density_kg_m3', 'Планковская плотность', 'ρ_P', 'кг/м³'),
 )
 
 

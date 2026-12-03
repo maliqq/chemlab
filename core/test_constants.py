@@ -12,9 +12,9 @@ class ConstantsTest(unittest.TestCase):
         cls.computed = constants.compute(cls.values)
 
     def test_constants_are_valid(self):
-        self.assertEqual(len(self.entries), 15)
+        self.assertEqual(len(self.entries), 17)
         self.assertEqual(constants.validate(self.entries), [])
-        self.assertEqual(len(self.values), 15)
+        self.assertEqual(len(self.values), 17)
 
     def test_fine_structure(self):
         self.assertAlmostEqual(self.values['alpha']['value'], 7.2973525693e-3)
@@ -29,6 +29,10 @@ class ConstantsTest(unittest.TestCase):
         self.assertAlmostEqual(self.computed['lambda_c2'], 9.936657849133687e-36, places=47)
         self.assertAlmostEqual(self.computed['age_gyr'], 13.786, places=2)
         self.assertAlmostEqual(self.computed['omega_sum'], 1.0, places=3)
+        self.assertAlmostEqual(self.computed['planck_length_m'] / 1.616255e-35, 1, places=5)
+        self.assertAlmostEqual(self.computed['planck_time_s'] / 5.391247e-44, 1, places=5)
+        self.assertAlmostEqual(self.computed['planck_mass_kg'] / 2.176434e-8, 1, places=5)
+        self.assertAlmostEqual(self.computed['planck_temperature_k'] / 1.416784e32, 1, places=5)
 
     def test_invalid_constant_data(self):
         broken = copy.deepcopy(self.entries)
@@ -45,8 +49,8 @@ class ConstantsTest(unittest.TestCase):
 
     def test_report_shape(self):
         payload = constants.report(self.entries)
-        self.assertEqual(len(payload['constants']), 15)
-        self.assertEqual(len(payload['meta']), 10)
+        self.assertEqual(len(payload['constants']), 17)
+        self.assertEqual(len(payload['meta']), 16)
         self.assertIn('inverse_alpha', payload['derived'])
 
 

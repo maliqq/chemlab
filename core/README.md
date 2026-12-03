@@ -300,6 +300,17 @@ python3 core/cosmology_page.py
 bun run build
 ```
 
+## Maxwell and neutrinos
+
+[`maxwell_page.py`](maxwell_page.py) renders the four Maxwell equations, the
+electromagnetic wave and \(c = 1/\sqrt{\mu_0\varepsilon_0}\). Page:
+**https://chemlab.korgoo.kg/maxwell/**.
+
+[`neutrinos.py`](neutrinos.py) holds the NuFIT mixing parameters, the PMNS
+matrix and the two-flavour oscillation probability; [`neutrinos_page.py`](neutrinos_page.py)
+renders the mixing matrix, \(\nu_\mu \to \nu_\tau\) curve and an \(L/E\)
+calculator. Page: **https://chemlab.korgoo.kg/neutrinos/**.
+
 ## Proton channels (MVP)
 
 [`proton_channels.yml`](proton_channels.yml) starts the membrane layer with an

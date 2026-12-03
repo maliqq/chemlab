@@ -77,6 +77,24 @@ constants:
     unit: "МэВ"
     note: "Approximate; scheme-dependent."
 
+
+  - id: "mu_0"
+    name: "Vacuum permeability"
+    name_ru: "Магнитная постоянная"
+    symbol: "μ₀"
+    value: 1.25663706212e-6
+    unit: "Н/А²"
+    note: "CODATA 2018; c = 1/√(μ₀ε₀)."
+
+  - id: "k_B"
+    name: "Boltzmann constant"
+    name_ru: "Постоянная Больцмана"
+    symbol: "k_B"
+    value: 1.380649e-23
+    unit: "Дж/К"
+    exact: true
+    note: "Defines the kelvin."
+
   - id: "h0_km_s_mpc"
     name: "Hubble constant"
     name_ru: "Постоянная Хаббла"
