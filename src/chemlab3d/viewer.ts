@@ -6,6 +6,7 @@ import {
 } from 'three/addons/renderers/CSS2DRenderer.js';
 import { elementStyle } from './elements';
 import { layoutMolecule } from './layout';
+import { createTumbler } from './motion';
 import type { CatalogItem, PickedAtom, Point } from './types';
 
 export type AtomPickHandler = (atom: PickedAtom) => void;
@@ -13,6 +14,9 @@ export type AtomPickHandler = (atom: PickedAtom) => void;
 export type MoleculeViewer = {
   show: (item: CatalogItem) => void;
   setOrientation: (yaw: number, pitch: number, roll: number) => void;
+  getOrientation: () => { yaw: number; pitch: number; roll: number };
+  tumble: (deltaSeconds: number) => void;
+  resetTumble: () => void;
   setLabelsVisible: (visible: boolean) => void;
   onPick: (handler: AtomPickHandler) => void;
   resetCamera: () => void;
@@ -69,6 +73,8 @@ export function createMoleculeViewer(host: HTMLElement): MoleculeViewer {
   const group = new THREE.Group();
   group.rotation.order = 'YXZ';
   scene.add(group);
+  const tumbler = createTumbler();
+  const orientationEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 
   const labels: CSS2DObject[] = [];
   const atomMeshes: THREE.Mesh[] = [];
@@ -276,6 +282,23 @@ export function createMoleculeViewer(host: HTMLElement): MoleculeViewer {
     );
   };
 
+  const tumble = (deltaSeconds: number): void => {
+    tumbler.step(deltaSeconds, group.quaternion);
+  };
+
+  const resetTumble = (): void => {
+    tumbler.reset();
+  };
+
+  const getOrientation = (): { yaw: number; pitch: number; roll: number } => {
+    orientationEuler.setFromQuaternion(group.quaternion, 'YXZ');
+    return {
+      yaw: THREE.MathUtils.radToDeg(orientationEuler.y),
+      pitch: THREE.MathUtils.radToDeg(orientationEuler.x),
+      roll: THREE.MathUtils.radToDeg(orientationEuler.z),
+    };
+  };
+
   const setLabelsVisible = (visible: boolean): void => {
     labelRenderer.domElement.style.display = visible ? '' : 'none';
   };
@@ -349,6 +372,9 @@ export function createMoleculeViewer(host: HTMLElement): MoleculeViewer {
   return {
     show,
     setOrientation,
+    getOrientation,
+    tumble,
+    resetTumble,
     setLabelsVisible,
     onPick,
     resetCamera,

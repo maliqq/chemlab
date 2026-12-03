@@ -518,8 +518,9 @@ function wrap(degrees: number): number {
 
 function setSpin(active: boolean): void {
   spinning = active;
+  if (active) viewer.resetTumble();
   spinButton.setAttribute('aria-pressed', String(active));
-  spinButton.textContent = `Авто-yaw: ${active ? 'вкл' : 'выкл'}`;
+  spinButton.textContent = `Кувырок: ${active ? 'вкл' : 'выкл'}`;
 }
 
 function setAxis(axis: keyof typeof orientation, value: number): void {
@@ -560,6 +561,7 @@ resetButton.addEventListener('click', () => {
   orientation.yaw = 0;
   orientation.pitch = 0;
   orientation.roll = 0;
+  viewer.resetTumble();
   syncControls();
   applyOrientation();
   viewer.resetCamera();
@@ -612,9 +614,12 @@ function frame(now: number): void {
   const delta = Math.min((now - previous) / 1000, 0.05);
   previous = now;
   if (spinning) {
-    orientation.yaw = wrap(orientation.yaw + delta * 16);
+    viewer.tumble(delta);
+    const tumbled = viewer.getOrientation();
+    orientation.yaw = tumbled.yaw;
+    orientation.pitch = tumbled.pitch;
+    orientation.roll = tumbled.roll;
     syncControls();
-    applyOrientation();
   }
   viewer.render();
   requestAnimationFrame(frame);

@@ -607,14 +607,15 @@ The page is published at **https://chemlab.korgoo.kg/catalog/** and
 linked from the landing and the table page.
 
 Controls: drag changes **yaw** and **pitch**, the wheel zooms, and the three
-sliders or their buttons set **yaw**, **pitch** and **roll**. `Авто-yaw`
-spins the model around the vertical axis; `Сброс` returns the orientation and
-camera to zero. Every heavy atom carries an element sign; clicking an atom opens
+sliders or their buttons set **yaw**, **pitch** and **roll**. `Кувырок`
+runs a free rigid-body rotation about the intermediate principal axis, so the
+model periodically flips — the Dzhanibekov / tennis-racket effect. `Сброс`
+returns the orientation and camera to zero. Every heavy atom carries an element sign; clicking an atom opens
 a card with its mass, reference isotope, shells, Coulomb charge and attached
 hydrogens. `Подписи` hides the signs. Every molecule card is a projected 2D
 thumbnail of its 3D layout; the URL hash (`#benzene`) selects a molecule, and
 query parameters such as `?yaw=25&pitch=30&roll=15` preset an orientation and
-pause auto-yaw.
+pause the automatic tumble.
 
 `test_export_catalog.py` checks the 101-item export; `catalog.test.ts` checks
 that every layout has finite coordinates, stays near the bond rest length,
