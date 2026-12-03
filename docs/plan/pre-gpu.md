@@ -39,6 +39,17 @@ bun run build
 are green, the page is assembled, the live route returns 200, and the relevant
 TODO checkbox is updated.
 
+## Completion log
+
+| Goal                       | Status  | Evidence                                        |
+| -------------------------- | ------- | ----------------------------------------------- |
+| G1 proton switcher         | done    | PR #83, browser switches Hv1 ↔ generic, 7 tests |
+| G2 three-flavour neutrinos | done    | PR #84, unitarity + hierarchy + MSW, 5 tests    |
+| G3 QCD running             | done    | PR #85, thresholds 1.27/4.18/172.5 GeV, 4 tests |
+| G4 cosmology observables   | done    | PR #86, H/χ/dL/dA/μ/horizon, 226 tests          |
+| G5 pharma basics           | done    | PR #87, pKa + Hill + chirality, 231 tests       |
+| G6 verification/deploy     | pending | build + live smoke test                         |
+
 ## C. GPU-blocked
 
 - Nemotron SFT/LoRA/QLoRA.

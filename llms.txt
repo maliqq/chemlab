@@ -87,7 +87,7 @@ YAML data, not stored twice.
 
 ```sh
 bun install
-bun run test        # 219 Python tests + 9 Bun layout tests
+bun run test        # 231 Python tests + 9 Bun layout tests
 bun run typecheck
 bun run build       # static tree in public/
 ```
