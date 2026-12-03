@@ -21,10 +21,16 @@ class CosmologyPageTest(unittest.TestCase):
         self.assertIn('id="out-age"', self.page)
         self.assertIn('id="out-ok"', self.page)
         self.assertIn('id="history-chart"', self.page)
+        self.assertIn('id="obs-chart"', self.page)
+        self.assertIn('id="obs-z"', self.page)
+        self.assertIn('id="obs-marker"', self.page)
+        self.assertIn('Наблюдаемые от z', self.page)
+        self.assertIn('dL', self.page)
+        self.assertIn('dA', self.page)
         self.assertIn('drawHistory', self.page)
         self.assertIn('ok * a ** -2', self.page)
         self.assertIn('const DATA =', self.page)
-        for token in ('%%DATA%%', '%%H0%%', '%%OM%%', '%%OL%%', '%%OR%%', '%%AGE%%', '%%C2%%', '%%COEFF%%', '%%RHO%%', '%%LAMBDA%%', '%%LAMBDAC2%%'):
+        for token in ('%%DATA%%', '%%H0%%', '%%OM%%', '%%OL%%', '%%OR%%', '%%AGE%%', '%%C2%%', '%%COEFF%%', '%%RHO%%', '%%LAMBDA%%', '%%LAMBDAC2%%', '%%OBS_CHART%%', '%%OBS_TABLE%%', '%%OBS_JS%%'):
             self.assertNotIn(token, self.page)
 
     def test_values_and_budget(self):

@@ -12,9 +12,10 @@ from html import escape
 from pathlib import Path
 
 try:
-    from . import constants
+    from . import constants, cosmology
 except ImportError:
     import constants
+    import cosmology
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / 'cosmology-dist' / 'index.html'
@@ -69,6 +70,63 @@ def _curvature_chart() -> str:
         + '</svg>'
     )
 
+def _observables_chart(rows: list[dict]) -> str:
+    width, height = 760, 320
+    left, right, top, bottom = 58, 20, 18, 42
+    z_max = 5.0
+    mu_min, mu_max = 35.0, 50.0
+    plot_w = width - left - right
+    plot_h = height - top - bottom
+    x = lambda z: left + z / z_max * plot_w
+    y = lambda mu: top + (1 - (mu - mu_min) / (mu_max - mu_min)) * plot_h
+    points = [row for row in rows if row['z'] >= 0.05]
+    path = ' '.join(
+        ('M' if index == 0 else 'L') + f'{x(row["z"]):.1f},{y(row["distance_modulus"]):.1f}'
+        for index, row in enumerate(points)
+    )
+    grid = []
+    for value in (0, 1, 2, 3, 4, 5):
+        gx = x(value)
+        grid.append(f'<line x1="{gx:.1f}" y1="{top}" x2="{gx:.1f}" y2="{height-bottom}" class="grid"/>')
+        grid.append(f'<text x="{gx:.1f}" y="{height-16}" text-anchor="middle">{value}</text>')
+    for value in (35, 40, 45, 50):
+        gy = y(value)
+        grid.append(f'<line x1="{left}" y1="{gy:.1f}" x2="{width-right}" y2="{gy:.1f}" class="grid"/>')
+        grid.append(f'<text x="{left-8}" y="{gy+3:.1f}" text-anchor="end">{value}</text>')
+    marker_x = x(1.0)
+    return (
+        f'<svg id="obs-chart" class="obs-chart" viewBox="0 0 {width} {height}" role="img" '
+        'aria-label="Модуль расстояния μ(z) в плоской ΛCDM">'
+        + ''.join(grid)
+        + f'<path d="{path}" class="obs-curve"/>'
+        + f'<line id="obs-marker" x1="{marker_x:.1f}" y1="{top}" x2="{marker_x:.1f}" y2="{height-bottom}" class="obs-marker"/>'
+        + f'<text x="{marker_x+5:.1f}" y="{top+14}" class="obs-marker-label">z = 1.0</text>'
+        + f'<text x="{width-right}" y="{height-3}" text-anchor="end">z</text>'
+        + f'<text x="16" y="{top+12}">μ(z)</text>'
+        + '</svg>'
+    )
+
+
+def _observables_table(values: dict[str, float], redshifts=(0.05, 0.1, 0.5, 1.0, 2.0, 3.0, 5.0)) -> str:
+    rows = []
+    for z in redshifts:
+        row = cosmology.observables(
+            z,
+            values['h0_km_s_mpc'],
+            values['omega_m'],
+            values['omega_lambda'],
+            values['omega_r'],
+            values['omega_k'],
+        )
+        rows.append(
+            f'<tr><td>{z:.2f}</td><td>{row["h_z"]:.1f}</td>'
+            f'<td>{row["lookback_gyr"]:.2f}</td><td>{row["comoving_mpc"]:.1f}</td>'
+            f'<td>{row["luminosity_mpc"]:.1f}</td><td>{row["angular_mpc"]:.1f}</td>'
+            f'<td>{row["distance_modulus"]:.2f}</td></tr>'
+        )
+    return ''.join(rows)
+
+
 def render(entries: list[dict] | None = None) -> str:
     entries = entries if entries is not None else constants.load()
     errors = constants.validate(entries)
@@ -77,6 +135,15 @@ def render(entries: list[dict] | None = None) -> str:
     payload = constants.report(entries)
     computed = payload['derived']
     values = {entry['id']: float(entry['value']) for entry in payload['constants']}
+    obs_rows = cosmology.grid(
+        z_max=5.0,
+        points=101,
+        h0=values['h0_km_s_mpc'],
+        omega_m=values['omega_m'],
+        omega_lambda=values['omega_lambda'],
+        omega_r=values['omega_r'],
+        omega_k=values['omega_k'],
+    )
     data = {
         'c': values['c'],
         'G': values['G'],
@@ -103,6 +170,9 @@ def render(entries: list[dict] | None = None) -> str:
         .replace('%%LAMBDAC2%%', _sci(computed['lambda_c2']))
         .replace('%%OMK%%', f"{values['omega_k']:.3f}")
         .replace('%%CURVATURE%%', _curvature_chart())
+        .replace('%%OBS_CHART%%', _observables_chart(obs_rows))
+        .replace('%%OBS_TABLE%%', _observables_table(values))
+        .replace('%%OBS_JS%%', json.dumps(obs_rows, ensure_ascii=False, separators=(',', ':')))
     )
 
 
@@ -208,6 +278,25 @@ HTML_TEMPLATE = """<!doctype html>
       .history-chart .today { stroke:var(--coral); stroke-dasharray:4 4; stroke-width:1; }
       .history-chart .today-label { fill:var(--coral); font-size:9px; }
       .history-chart .axis { fill:var(--muted); }
+      .obs-layout { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr); gap:12px; margin-top:12px; align-items:start; }
+      .obs-chart { display:block; width:100%; height:auto; padding:10px; border:1px solid var(--line); background:var(--paper-2); }
+      .obs-chart text { font-family:var(--mono); font-size:10px; fill:var(--muted); }
+      .obs-chart .grid { stroke:var(--line); stroke-width:.8; }
+      .obs-chart .obs-curve { fill:none; stroke:var(--cobalt); stroke-width:2.4; }
+      .obs-chart .obs-marker { stroke:var(--coral); stroke-dasharray:4 4; stroke-width:1; }
+      .obs-chart .obs-marker-label { fill:var(--coral); font-size:9px; }
+      .obs-panel { padding:12px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
+      .obs-controls label { display:block; font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+      .obs-controls input { width:100%; margin-top:6px; accent-color:var(--cobalt); }
+      .obs-controls output { float:right; color:var(--ink); }
+      .obs-readout { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:11px; }
+      .obs-readout div { padding:7px 8px; border:1px solid var(--line); border-radius:2px; }
+      .obs-readout dt { font-family:var(--mono); font-size:8px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+      .obs-readout dd { margin:4px 0 0; font-family:var(--mono); font-size:12px; }
+      .obs-table { width:100%; margin-top:10px; border-collapse:collapse; font-size:10px; background:var(--paper-2); }
+      .obs-table th, .obs-table td { padding:7px 8px; border:1px solid var(--line); text-align:right; }
+      .obs-table th { font-family:var(--mono); font-size:8px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+      .obs-table td:first-child, .obs-table th:first-child { text-align:left; }
       .calculator { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:10px; align-items:end; margin-top:12px; padding:15px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
       .calculator label { display:block; font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
       .calculator input { width:100%; margin-top:5px; padding:8px 9px; border:1px solid var(--line); border-radius:2px; background:var(--paper); color:var(--ink); font-family:var(--mono); font-size:12px; }
@@ -219,7 +308,7 @@ HTML_TEMPLATE = """<!doctype html>
       footer.page-foot { max-width:1360px; margin:0 auto; padding:22px 28px 40px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:18px; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
       footer.page-foot nav { display:flex; gap:18px; }
       footer.page-foot a { text-decoration:none; border-bottom:1px solid var(--line); }
-      @media (max-width:900px) { .curvature{grid-template-columns:1fr} }
+      @media (max-width:900px) { .curvature,.obs-layout{grid-template-columns:1fr} }
       @media (max-width:760px) { .top{padding:15px 18px;align-items:flex-start;flex-direction:column;gap:10px}.wrap{padding:30px 18px 48px}.calculator{grid-template-columns:1fr}footer.page-foot{padding:18px;flex-direction:column} }
     </style>
   </head>
@@ -319,6 +408,31 @@ HTML_TEMPLATE = """<!doctype html>
           </div>
         </div>
         <p class="note">Ω_k = 1 − Ω_m − Ω_Λ − Ω_r. В Planck 2018 плоская модель совместима с Ω_k ≈ 0; кривые выше — качественная схема без радиации.</p>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Наблюдаемые от z</h2><span>H(z), χ, dL, dA, μ</span></div>
+        <div class="obs-layout">
+          <figure class="figure" style="margin:0">%%OBS_CHART%%</figure>
+          <div class="obs-panel">
+            <div class="obs-controls">
+              <label>Красное смещение z <output id="obs-z-out">1.00</output><input id="obs-z" type="range" min="0.05" max="5" step="0.05" value="1" /></label>
+            </div>
+            <div class="obs-readout">
+              <div><dt>H(z), км/с/Мпк</dt><dd id="obs-h">—</dd></div>
+              <div><dt>lookback, млрд лет</dt><dd id="obs-lookback">—</dd></div>
+              <div><dt>χ, Мпк</dt><dd id="obs-chi">—</dd></div>
+              <div><dt>dL, Мпк</dt><dd id="obs-dl">—</dd></div>
+              <div><dt>dA, Мпк</dt><dd id="obs-da">—</dd></div>
+              <div><dt>μ, mag</dt><dd id="obs-mu">—</dd></div>
+            </div>
+          </div>
+        </div>
+        <table class="obs-table">
+          <thead><tr><th>z</th><th>H(z), км/с/Мпк</th><th>lookback, млрд лет</th><th>χ, Мпк</th><th>dL, Мпк</th><th>dA, Мпк</th><th>μ, mag</th></tr></thead>
+          <tbody>%%OBS_TABLE%%</tbody>
+        </table>
+        <p class="note">Плоская ΛCDM: E²(z) = Ω_m(1+z)³ + Ω_r(1+z)⁴ + Ω_Λ + Ω_k(1+z)². χ — comoving distance; dL = (1+z)dM; dA = dM/(1+z); μ = 5 log₁₀(dL/10 pc).</p>
       </section>
 
       <section class="group">
@@ -443,6 +557,31 @@ HTML_TEMPLATE = """<!doctype html>
       };
       $('calc').addEventListener('click', update);
       update();
+
+      const OBS = %%OBS_JS%%;
+      const obsSlider = $('obs-z');
+      const updateObservables = () => {
+        const z = Number(obsSlider.value);
+        let row = OBS[0];
+        for (const candidate of OBS) {
+          if (Math.abs(candidate.z - z) < Math.abs(row.z - z)) row = candidate;
+        }
+        $('obs-z-out').textContent = z.toFixed(2);
+        $('obs-h').textContent = row.h_z.toFixed(1);
+        $('obs-lookback').textContent = row.lookback_gyr.toFixed(2);
+        $('obs-chi').textContent = row.comoving_mpc.toFixed(1);
+        $('obs-dl').textContent = row.luminosity_mpc.toFixed(1);
+        $('obs-da').textContent = row.angular_mpc.toFixed(1);
+        $('obs-mu').textContent = row.distance_modulus.toFixed(2);
+        const marker = $('obs-marker');
+        if (marker) {
+          const x = 58 + row.z / 5 * (760 - 58 - 20);
+          marker.setAttribute('x1', x.toFixed(1));
+          marker.setAttribute('x2', x.toFixed(1));
+        }
+      };
+      obsSlider.addEventListener('input', updateObservables);
+      updateObservables();
     </script>
   </body>
 </html>
