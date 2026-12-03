@@ -70,6 +70,9 @@ core/
 The detailed contract lives in
 [`core/README.md`](core/README.md).
 
+The strict pre-GPU task split is in
+[`docs/plan/pre-gpu.md`](docs/plan/pre-gpu.md).
+
 The Nemotron graph/tree training and local-query playbook lives in
 [`docs/ml/nemotron-graphs.md`](docs/ml/nemotron-graphs.md). The NVIDIA box has not arrived yet; this is docs-only until it does.
 
