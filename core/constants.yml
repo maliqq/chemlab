@@ -1,0 +1,126 @@
+# Physical constants and Planck 2018 cosmological parameters.
+# Values are CODATA 2018 / Planck 2018 except where noted.
+# Derived combinations (c², 8πG/c⁴, Λ, ρc, age) are calculated in constants.py.
+
+constants:
+  - id: "c"
+    name: "Speed of light in vacuum"
+    name_ru: "Скорость света в вакууме"
+    symbol: "c"
+    value: 299792458
+    unit: "м/с"
+    exact: true
+    note: "Defines the metre."
+
+  - id: "G"
+    name: "Newtonian gravitational constant"
+    name_ru: "Гравитационная постоянная"
+    symbol: "G"
+    value: 6.67430e-11
+    unit: "м³·кг⁻¹·с⁻²"
+    note: "CODATA 2018."
+
+  - id: "hbar"
+    name: "Reduced Planck constant"
+    name_ru: "Постоянная Планка (приведённая)"
+    symbol: "ħ"
+    value: 1.054571817e-34
+    unit: "Дж·с"
+    note: "CODATA 2018."
+
+  - id: "e"
+    name: "Elementary charge"
+    name_ru: "Элементарный заряд"
+    symbol: "e"
+    value: 1.602176634e-19
+    unit: "Кл"
+    exact: true
+    note: "Defines the ampere together with the second."
+
+  - id: "epsilon0"
+    name: "Vacuum permittivity"
+    name_ru: "Электрическая постоянная"
+    symbol: "ε₀"
+    value: 8.8541878128e-12
+    unit: "Ф/м"
+    note: "CODATA 2018."
+
+  - id: "alpha"
+    name: "Fine-structure constant"
+    name_ru: "Постоянная тонкой структуры"
+    symbol: "α"
+    value: 7.2973525693e-3
+    unit: "1"
+    note: "Low-energy value; approximately 1/137."
+
+  - id: "alpha_s_mz"
+    name: "Strong coupling at the Z mass"
+    name_ru: "Сильная константа связи при массе Z"
+    symbol: "α_s(M_Z)"
+    value: 0.1179
+    unit: "1"
+    note: "PDG 2022, five-flavour scheme."
+
+  - id: "m_z_gev"
+    name: "Z boson mass"
+    name_ru: "Масса Z-бозона"
+    symbol: "M_Z"
+    value: 91.1876
+    unit: "ГэВ"
+    note: "Reference scale for α_s."
+
+  - id: "lambda_qcd_mev"
+    name: "QCD confinement scale"
+    name_ru: "Масштаб конфайнмента КХД"
+    symbol: "Λ_QCD"
+    value: 200
+    unit: "МэВ"
+    note: "Approximate; scheme-dependent."
+
+  - id: "h0_km_s_mpc"
+    name: "Hubble constant"
+    name_ru: "Постоянная Хаббла"
+    symbol: "H₀"
+    value: 67.66
+    unit: "км/с/Мпк"
+    note: "Planck 2018 TT,TE,EE+lowE+lensing."
+
+  - id: "omega_m"
+    name: "Matter density parameter"
+    name_ru: "Параметр плотности материи"
+    symbol: "Ω_m"
+    value: 0.3111
+    unit: "1"
+    note: "Planck 2018."
+
+  - id: "omega_lambda"
+    name: "Dark-energy density parameter"
+    name_ru: "Параметр плотности тёмной энергии"
+    symbol: "Ω_Λ"
+    value: 0.6889
+    unit: "1"
+    note: "Planck 2018, flat ΛCDM."
+
+  - id: "omega_r"
+    name: "Radiation density parameter"
+    name_ru: "Параметр плотности излучения"
+    symbol: "Ω_r"
+    value: 9.15e-5
+    unit: "1"
+    note: "Photon plus neutrino radiation at z = 0."
+
+  - id: "omega_k"
+    name: "Curvature density parameter"
+    name_ru: "Параметр плотности кривизны"
+    symbol: "Ω_k"
+    value: 0.0
+    unit: "1"
+    note: "Flat ΛCDM reference."
+
+  - id: "t_cmb_k"
+    name: "CMB temperature today"
+    name_ru: "Температура реликтового излучения"
+    symbol: "T_CMB"
+    value: 2.7255
+    unit: "К"
+    note: "COBE/FIRAS value."

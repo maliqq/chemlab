@@ -7,5 +7,7 @@ core/catalog-dist
 core/reactions-dist
 core/particles-dist
 core/standard-model-dist
-core/particles-dist
+core/cosmology-dist
+core/qcd-dist
+core/constants-dist
 core/catalog-data.json
