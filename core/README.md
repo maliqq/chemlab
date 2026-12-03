@@ -323,7 +323,7 @@ constant, ρ_c, Λ, Λc² and the flat-ΛCDM age. The reference page is
 **https://chemlab.korgoo.kg/constants/**.
 
 [`qcd.py`](qcd.py) and [`qcd_page.py`](qcd_page.py) cover the three colour
-charges, the gluon octet, the one-loop running of α_s, the QCD Lagrangian and
+charges, the gluon octet, two-loop α_s running with c/b/t thresholds, the QCD Lagrangian and
 the basic quark/gluon vertices. Page: **https://chemlab.korgoo.kg/qcd/**.
 
 [`cosmology_page.py`](cosmology_page.py) renders the Einstein and Friedmann

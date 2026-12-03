@@ -21,6 +21,24 @@ class QCDTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             qcd.alpha_s_at(0)
 
+    def test_flavour_thresholds_and_two_loop(self):
+        self.assertEqual(qcd.n_f_at(1.0), 3)
+        self.assertEqual(qcd.n_f_at(2.0), 4)
+        self.assertEqual(qcd.n_f_at(10.0), 5)
+        self.assertEqual(qcd.n_f_at(200.0), 6)
+        self.assertEqual(qcd.n_f_at(91.1876), 5)
+        self.assertGreater(qcd.alpha_s_at(10.0), 0.16)
+        self.assertLess(qcd.alpha_s_at(10.0), 0.19)
+        self.assertGreater(qcd.alpha_s_at(1000.0), 0.08)
+        self.assertLess(qcd.alpha_s_at(1000.0), 0.10)
+        self.assertNotAlmostEqual(
+            qcd.alpha_s_at(10.0, loops=2),
+            qcd.alpha_s_at(10.0, loops=1),
+            places=4,
+        )
+        with self.assertRaises(ValueError):
+            qcd.n_f_at(0)
+
     def test_page(self):
         page = qcd_page.render()
         self.assertIn('<title>КХД — chem/lab</title>', page)
@@ -35,6 +53,9 @@ class QCDTest(unittest.TestCase):
         self.assertIn('class="color"', page)
         self.assertNotIn('%%', page)
         self.assertIn('0.1179', page.replace('<', ' <'))
+        self.assertIn('2-loop, n_f(Q)', page)
+        self.assertIn('class="threshold"', page)
+        self.assertIn('n_f(Q)', page)
 
 
 if __name__ == '__main__':
