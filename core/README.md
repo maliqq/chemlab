@@ -345,9 +345,10 @@ electromagnetic wave and \(c = 1/\sqrt{\mu_0\varepsilon_0}\). Page:
 **https://chemlab.korgoo.kg/maxwell/**.
 
 [`neutrinos.py`](neutrinos.py) holds the NuFIT mixing parameters, the PMNS
-matrix and the two-flavour oscillation probability; [`neutrinos_page.py`](neutrinos_page.py)
-renders the mixing matrix, \(\nu_\mu \to \nu_\tau\) curve and an \(L/E\)
-calculator. Page: **https://chemlab.korgoo.kg/neutrinos/**.
+matrix, the full three-flavour vacuum probability and a constant-density MSW
+Hamiltonian; [`neutrinos_page.py`](neutrinos_page.py) renders the mixing matrix,
+normal/inverted/MSW \(\nu_\mu \to \nu_\tau\) curves and an \(L/E\) calculator.
+Page: **https://chemlab.korgoo.kg/neutrinos/**.
 
 ## Proteins and prions
 
