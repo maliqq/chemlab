@@ -17,7 +17,7 @@ YAML data, not stored twice.
 - [Periodic table](https://chemlab.korgoo.kg/table/): 18×10 table, 118 elements,
   group/period signs, f-block dialogs, property cards and Coulomb wells.
 - [3D catalog](https://chemlab.korgoo.kg/catalog/): 101 molecules, searchable
-  cards, ball-and-stick Three.js viewer, yaw/pitch/roll controls, atom signs and
+  cards, ball-and-stick Three.js viewer, yaw/pitch/roll controls, a Dzhanibekov tumble mode, atom signs and
   clickable atom cards.
 - [Reactions](https://chemlab.korgoo.kg/reactions/): 13 balanced reactions with
   inputs, outputs, masses, kJ and joules, and catalysts.
@@ -68,7 +68,7 @@ YAML data, not stored twice.
 
 ```sh
 bun install
-bun run test        # 176 Python tests + 7 Bun layout tests
+bun run test        # 176 Python tests + 9 Bun layout tests
 bun run typecheck
 bun run build       # static tree in public/
 ```
