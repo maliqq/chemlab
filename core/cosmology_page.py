@@ -143,6 +143,7 @@ HTML_TEMPLATE = """<!doctype html>
       <nav aria-label="Разделы">
         <a href="../">← На главную</a>
         <a href="../constants/">Константы</a>
+        <a href="../proton-channels/">Протоны</a>
         <a href="../qcd/">КХД</a>
         <a href="../particles/">Частицы</a>
         <a href="../standard-model/">Стандартная модель</a>

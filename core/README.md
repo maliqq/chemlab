@@ -300,6 +300,25 @@ python3 core/cosmology_page.py
 bun run build
 ```
 
+## Proton channels (MVP)
+
+[`proton_channels.yml`](proton_channels.yml) starts the membrane layer with an
+Hv1 record and a generic pore. [`proton_channels.py`](proton_channels.py)
+calculates the thermal voltage, H⁺ equilibrium potential, driving force and
+qualitative flux. [`proton_channels_page.py`](proton_channels_page.py) renders
+the schematic membrane, gate, water wire and animated proton path with live
+voltage/pH controls.
+
+```sh
+python3 core/proton_channels.py
+python3 core/proton_channels_page.py
+bun run build:proton-channels
+```
+
+Page: **https://chemlab.korgoo.kg/proton-channels/**. This is deliberately a
+schematic MVP: the lipid bilayer is simplified and internal machines (ATP
+synthase, bacteriorhodopsin, cytochrome c oxidase) are a later layer.
+
 ## Rings
 
 Rings are a computed layer, not only a syntax feature. `molecule.py` adds a

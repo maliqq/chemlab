@@ -10,4 +10,5 @@ core/standard-model-dist
 core/cosmology-dist
 core/qcd-dist
 core/constants-dist
+core/proton-channels-dist
 core/catalog-data.json

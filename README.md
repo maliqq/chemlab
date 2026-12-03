@@ -16,6 +16,7 @@ Standard Model table and a Three.js molecule viewer.
 - Constants: **https://chemlab.korgoo.kg/constants/**
 - QCD: **https://chemlab.korgoo.kg/qcd/**
 - Cosmology: **https://chemlab.korgoo.kg/cosmology/**
+- Proton channels: **https://chemlab.korgoo.kg/proton-channels/**
 - Source: **https://github.com/maliqq/chemlab**
 
 An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
@@ -51,6 +52,8 @@ core/
   constants_page.py          constants and equations page
   qcd.py / qcd_page.py       colour, gluon octet, running coupling, QCD
   cosmology_page.py          flat ΛCDM page
+  proton_channels.py         Hv1 record, Nernst potential, driving force
+  proton_channels_page.py    MVP membrane/proton-channel page
   geometry.py                atom-centric angles and bond lengths
   biopolymers.py, codons.py  DNA/RNA/protein MVP
   test_*.py                  Python reference tests
