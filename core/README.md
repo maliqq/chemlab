@@ -88,7 +88,8 @@ c{1} - c - c - c - c - c{1}   cyclohexane, C6H12
 ```
 
 See [`syntax.md`](syntax.md) for atoms, bonds, groups, branches, ring templates,
-explicit ring labels and `^`/`_` stereochemistry.
+explicit ring labels, `^`/`_` stereochemistry, formal charges, radicals and
+compact polyatomic ions such as `[so4-2]`.
 
 ## Element resolution
 

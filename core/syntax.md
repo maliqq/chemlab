@@ -62,6 +62,47 @@ c - ^oh        same, without brackets
 
 The marker is stored on the atom and on the bond that attaches it.
 
+A double bond can carry E/Z stereo. Put `^`/`_` on the alkene carbons or on
+their substituents; equal markers on the two sides mean Z, opposite markers
+mean E:
+
+```text
+c - ^c = c - _c      E-but-2-ene
+c - ^c = c - ^c      Z-but-2-ene
+```
+
+## Formal charges and radicals
+
+A charge suffix on an atom inside brackets changes its valence:
+
+```text
+[na+1]      Na+
+[cl-1]      Cl-
+[mg+2]      Mg2+
+[n+1]       NH4+
+[o-]        OH- (one implicit hydrogen)
+[c.]        CH3 radical
+[c.1]       same, one unpaired electron
+```
+
+The suffix is `+`/`-` with an optional integer, and `.` with an optional
+unpaired-electron count. Charges are stored as `charge_formal` and radicals as
+`unpaired_e` in the JSON payload; `net_charge` sums the formal charges.
+
+Compact polyatomic ions expand to the same charged atom graph:
+
+```text
+[nh4+1]
+[so4-2]
+[no3-1]
+[po4-3]
+[co3-2]
+[hco3-1]
+```
+
+For an ion outside this table, write the atom-level charges directly, e.g.
+`s(=o)(=o)(- [o-1])(- [o-1])`.
+
 ## Repeats
 
 An upper-case element symbol followed by `{n}` is a linear chain of `n` atoms:
@@ -180,11 +221,13 @@ kernel can consume it directly; the browser can draw it without knowing the synt
 
 ## Current limits
 
-- no formal charges, radicals or isotopes in the DSL yet;
+- no automatic polyatomic-ion templates or isotopes yet; isotope labels are
+  planned, while formal charges and radicals are supported atom by atom;
 - no aromatic lower-case rule: aromaticity comes from `:` or a template;
 - no ring-template substituent ports; `(0)` attaches through one atom;
 - no coordinates, conformers or 3D geometry;
-- stereochemistry is only `^`/`_`, not full R/S or E/Z;
+- tetrahedral stereochemistry is only `^`/`_`; double-bond E/Z is derived from
+  those markers, but full CIP R/S labels are not assigned;
 - hydrogens are implicit and not materialised as graph nodes.
 
 Those are deliberate: the syntax should stay small enough to type by hand and
