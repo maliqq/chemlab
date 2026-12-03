@@ -1,6 +1,6 @@
 # RFC-0001: DSL → Canonical IR → Sci/Chem Bridges + Lean 4 Validator
 
-- **Status:** Ready for Handoff
+- **Status:** In Progress
 - **Handoff Protocol:** `docs/rfc/README.md`
 - **Epic:** `TODO.md` → **Epic 0**
 - **Scope:** `core/`, `src/chemlab3d/`, будущие `core/adapters/` и `lean/`
@@ -275,7 +275,7 @@ chemlab-verify --ir core/ir-dist/all.json
 
 ### Срезы реализации (1 Slice = 1 PR)
 
-#### `[ ]` Slice 1A — Canonical IR (`chemlab.ir/v1`)
+#### `[x]` Slice 1A — Canonical IR (`chemlab.ir/v1`) (#62)
 - **Ветка:** `feat/rfc-0001-canonical-ir`
 - **Файлы:** `core/ir.py`, `core/export_ir.py`, `core/test_ir.py`
 - **Что сделать:** обернуть текущие `--json` выходы (`molecule`, `reaction`, `biopolymer`, `constants`, `particles`) в конверт `chemlab.ir/v1` с `primary` и пустым `enriched`.

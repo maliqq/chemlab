@@ -33,6 +33,23 @@ bun run build:landing   # core/landing-dist/index.html
 bun run build           # all pages, assembled into public/
 ```
 
+## Canonical IR (RFC-0001)
+
+[`ir.py`](ir.py) defines the `chemlab.ir/v1` envelope and structural checks;
+[`export_ir.py`](export_ir.py) wraps every stdlib-backed record in it. The
+`primary` block is deterministic and built only from the DSL/YAML sources;
+`enriched` stays empty until an optional scientific adapter fills it.
+
+```sh
+python3 core/export_ir.py      # core/ir-dist/all.json
+python3 core/ir.py             # validate the generated bundle
+```
+
+The current bundle has 189 documents: 101 molecules, 13 reactions, 5
+biopolymers, 33 constants (17 base + 16 derived), 29 particles and 8 exchange
+topologies. Constants carry units and a seven-integer SI dimension vector
+`[L, M, T, I, Theta, N, J]`.
+
 ## Molecule graph
 
 ```sh
