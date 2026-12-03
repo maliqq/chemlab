@@ -2,7 +2,7 @@
 
 Структурированный список незакрытых областей по всему спектру **химия / биология / физика / космология** и сквозной инфраструктуре. Каждая секция оформлена как готовый **GitHub Epic** с подзадачами (child issues), опирающийся на текущую структуру `core/` и `src/chemlab3d/`.
 
-> **Handoff-процесс:** архитектурные изменения оформляются через RFC (`docs/rfc/README.md`). Активный архитектурный контракт для старта — [`docs/rfc/0001-dsl-ir-bridges-lean4.md`](docs/rfc/0001-dsl-ir-bridges-lean4.md) (**Status: Ready for Handoff**).
+> **Handoff-процесс:** архитектурные изменения оформляются через RFC (`docs/rfc/README.md`). Активный архитектурный контракт для старта — [`docs/rfc/0001-dsl-ir-bridges-lean4.md`](docs/rfc/0001-dsl-ir-bridges-lean4.md) (**Status: In Progress**).
 
 ---
 
@@ -12,7 +12,7 @@
 
 **Цель:** Сохранить `chemlab` DSL как единственный источник истины, ввести версионированный JSON-контракт `chemlab.ir/v1`, подключить научные/химические библиотеки через изолированные адаптеры и формально проверять инварианты в Lean 4.
 
-- [ ] **Slice 1A — Canonical IR (`chemlab.ir/v1`)**: создать `core/ir.py` и `core/export_ir.py` поверх существующих `--json` выходов (`molecule`, `reaction`, `biopolymer`, `constants`, `particles`).
+- [x] **Slice 1A — Canonical IR (`chemlab.ir/v1`)** (#62): создать `core/ir.py` и `core/export_ir.py` поверх существующих `--json` выходов (`molecule`, `reaction`, `biopolymer`, `constants`, `particles`).
 - [ ] **Slice 1B — Инфраструктура Sci-адаптеров + `rdkit_bridge`**: добавить `pyproject.toml` (`[sci]`), `core/adapters/rdkit_bridge.py` (`primary IR → RWMol → ETKDGv3/MMFF94 3D + Gasteiger + SSSR`) и опциональное обогащение `export_catalog.py` → `src/chemlab3d/`.
 - [ ] **Slice 2A — Каркас Lean 4 и статические теоремы**: инициализировать `lean/` (чистый Lean 4 + `Lean.Data.Json` без Mathlib), доказать `Dimensions.lean` (`Fin 7 → Int`), `Reactions.lean` и `Math.lean` (телескопическая сумма из `core/math.md`).
 - [ ] **Slice 2B — Исполняемый чекер `chemlab-verify` и CI**: собрать CLI `chemlab-verify` для проверки `chemlab.ir/v1` (и сверки `primary` vs `enriched`), добавить `lean-verify` и `sci-adapters` в `.github/workflows/ci.yml`.
