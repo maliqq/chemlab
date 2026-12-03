@@ -70,7 +70,6 @@ heavy-bond count and net charge. The two compact-DSL resonance/ionic sketches
 the DSL and stdlib parser are unchanged. The standard `bun run build` never
 needs RDKit.
 
-
 ## Molecule graph
 
 ```sh
@@ -236,12 +235,12 @@ are derived from an equation of molecule ids, `energy_j` is the enthalpy change
 in joules for the equation as written, and `catalyst` is an optional label:
 
 ```yaml
-- id: "hydrogen_combustion"
-  name: "Hydrogen combustion"
-  name_ru: "Горение водорода"
-  equation: "2 hydrogen + oxygen -> 2 water"
+- id: 'hydrogen_combustion'
+  name: 'Hydrogen combustion'
+  name_ru: 'Горение водорода'
+  equation: '2 hydrogen + oxygen -> 2 water'
   energy_j: -483600
-  catalyst: "Pt"
+  catalyst: 'Pt'
 ```
 
 A coefficient is written before the id (`2 hydrogen`); the arrow is `->` or
@@ -350,6 +349,20 @@ matrix and the two-flavour oscillation probability; [`neutrinos_page.py`](neutri
 renders the mixing matrix, \(\nu_\mu \to \nu_\tau\) curve and an \(L/E\)
 calculator. Page: **https://chemlab.korgoo.kg/neutrinos/**.
 
+## Proteins and prions
+
+[`proteins.py`](proteins.py) curates simple proteins, the hemoglobin Hill
+parameters, the Fe/chlorophyll comparison and the PrP^C/PrP^Sc states.
+[`proteins_page.py`](proteins_page.py) renders the protein table, the
+hemoglobin tetramer and heme schematics, an oxygen-saturation calculator, the
+prion conversion diagram and a Ramachandran/dihedral panel. Page:
+**https://chemlab.korgoo.kg/proteins/**.
+
+```sh
+python3 core/proteins.py --json
+python3 core/proteins_page.py
+```
+
 ## Proton channels (MVP)
 
 [`proton_channels.yml`](proton_channels.yml) starts the membrane layer with an
@@ -397,29 +410,44 @@ peers, and read the angles. Implicit hydrogens are slots (`H1`, `H2`), not atoms
 in the graph.
 
 ```yaml
-- id: "water"
-  molecule: "water"
-  centers: [{"atom":"O","index":0,
-             "context":{"shape":"bent","hybridization":"sp3","lone_pairs":2,"implicit_h":2},
-             "peers":[{"name":"H1","slot":"H1","element":"H","length_a":0.958},
-                      {"name":"H2","slot":"H2","element":"H","length_a":0.958}],
-             "angles":[{"between":["H1","H2"],"degrees":104.5}]}]
+- id: 'water'
+  molecule: 'water'
+  centers:
+    [
+      {
+        'atom': 'O',
+        'index': 0,
+        'context':
+          {
+            'shape': 'bent',
+            'hybridization': 'sp3',
+            'lone_pairs': 2,
+            'implicit_h': 2,
+          },
+        'peers':
+          [
+            { 'name': 'H1', 'slot': 'H1', 'element': 'H', 'length_a': 0.958 },
+            { 'name': 'H2', 'slot': 'H2', 'element': 'H', 'length_a': 0.958 },
+          ],
+        'angles': [{ 'between': ['H1', 'H2'], 'degrees': 104.5 }],
+      },
+    ]
 ```
 
 `shape` provides the default angle set, and explicit `angles` override it:
 
 The classic VSEPR trio is the first test set:
 
-| molecule | shape | angle |
-| --- | --- | --- |
-| water, H2O | bent | H–O–H 104.5° |
-| ammonia, NH3 | trigonal pyramidal | H–N–H 107.0° |
-| methane, CH4 | tetrahedral | H–C–H 109.47° |
-| CO2 | linear | O=C=O 180° |
-| ethane | tetrahedral | 109.47° |
-| ethylene | trigonal planar | 120° |
-| acetylene | linear | 180° |
-| benzene | trigonal planar | 120° |
+| molecule     | shape              | angle         |
+| ------------ | ------------------ | ------------- |
+| water, H2O   | bent               | H–O–H 104.5°  |
+| ammonia, NH3 | trigonal pyramidal | H–N–H 107.0°  |
+| methane, CH4 | tetrahedral        | H–C–H 109.47° |
+| CO2          | linear             | O=C=O 180°    |
+| ethane       | tetrahedral        | 109.47°       |
+| ethylene     | trigonal planar    | 120°          |
+| acetylene    | linear             | 180°          |
+| benzene      | trigonal planar    | 120°          |
 
 ```sh
 python3 core/geometry.py
@@ -444,8 +472,8 @@ expands `@name` or `@name:port` into atoms and bonds, then ring perception runs
 as usual. YAML records can refer to the same names:
 
 ```yaml
-- id: "toluene"
-  syntax: "@benzene - c"
+- id: 'toluene'
+  syntax: '@benzene - c'
 ```
 
 The registry currently contains benzene, pyridine, cyclohexane, furanose,
@@ -455,10 +483,10 @@ pyranose, amino acid backbone, proline, imidazole and indole.
 template reference plus a side-chain DSL fragment:
 
 ```yaml
-- code: "K"
-  name: "Lysine"
-  template: "amino_acid"
-  side_chain: "c - c - c - c - n"
+- code: 'K'
+  name: 'Lysine'
+  template: 'amino_acid'
+  side_chain: 'c - c - c - c - n'
   charge_ph7: 1
 ```
 
@@ -497,9 +525,9 @@ remain repeat-unit data until that template is finished.
 `pairs` is an explicit zero-based list. There is no dot-bracket string.
 
 ```yaml
-- id: "dna_hairpin"
-  type: "dna"
-  sequence: "GGGAAACCC"
+- id: 'dna_hairpin'
+  type: 'dna'
+  sequence: 'GGGAAACCC'
   pairs: [[0, 8], [1, 7], [2, 6]]
 ```
 
@@ -536,30 +564,30 @@ phosphates yet; that waits for the furanose/purine templates and a charge model.
 
 ## Fields
 
-| Key | Meaning |
-| --- | --- |
-| `number` | atomic number, 1–118 |
-| `symbol` | IUPAC symbol |
-| `name` | English name |
-| `name_ru` | Russian name |
-| `atomic_mass` | standard atomic weight; synthetic elements use the tabulated mass number |
-| `category` | one of `alkali metal`, `alkaline earth metal`, `transition metal`, `post-transition metal`, `metalloid`, `nonmetal`, `halogen`, `noble gas`, `lanthanide`, `actinide` |
-| `group` | 1–18; lanthanides and actinides use 3 |
-| `period` | 1–7 |
-| `block` | `s`, `p`, `d`, `f` |
-| `phase` | `solid`, `liquid`, `gas` at standard conditions |
-| `protons`, `neutrons`, `electrons` | counts for the reference isotope; a neutral atom has as many electrons as protons |
-| `shells` | electrons per shell, innermost first |
-| `reference_isotope` | mass number that supplies `neutrons` |
-| `nuclear_charge` | Z, the charge in the Coulomb term |
-| `first_ionization_ev` | measured first ionization energy in eV, may be `null` |
-| `electron_affinity_ev` | electron affinity in eV, may be `null` |
-| `electron_configuration` | noble-gas shorthand; a leading `*` marks a predicted configuration |
-| `electronegativity` | Pauling scale, may be `null` |
-| `density_g_cm3` | density at standard conditions, may be `null` |
-| `melt_k`, `boil_k` | melting/boiling point in kelvin, may be `null` |
-| `xpos`, `ypos` | grid position for the standard 18-column table; lanthanides and actinides sit on rows 9–10 |
-| `isotopes` | natural isotopes, or the reference isotope for elements with none |
+| Key                                | Meaning                                                                                                                                                               |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `number`                           | atomic number, 1–118                                                                                                                                                  |
+| `symbol`                           | IUPAC symbol                                                                                                                                                          |
+| `name`                             | English name                                                                                                                                                          |
+| `name_ru`                          | Russian name                                                                                                                                                          |
+| `atomic_mass`                      | standard atomic weight; synthetic elements use the tabulated mass number                                                                                              |
+| `category`                         | one of `alkali metal`, `alkaline earth metal`, `transition metal`, `post-transition metal`, `metalloid`, `nonmetal`, `halogen`, `noble gas`, `lanthanide`, `actinide` |
+| `group`                            | 1–18; lanthanides and actinides use 3                                                                                                                                 |
+| `period`                           | 1–7                                                                                                                                                                   |
+| `block`                            | `s`, `p`, `d`, `f`                                                                                                                                                    |
+| `phase`                            | `solid`, `liquid`, `gas` at standard conditions                                                                                                                       |
+| `protons`, `neutrons`, `electrons` | counts for the reference isotope; a neutral atom has as many electrons as protons                                                                                     |
+| `shells`                           | electrons per shell, innermost first                                                                                                                                  |
+| `reference_isotope`                | mass number that supplies `neutrons`                                                                                                                                  |
+| `nuclear_charge`                   | Z, the charge in the Coulomb term                                                                                                                                     |
+| `first_ionization_ev`              | measured first ionization energy in eV, may be `null`                                                                                                                 |
+| `electron_affinity_ev`             | electron affinity in eV, may be `null`                                                                                                                                |
+| `electron_configuration`           | noble-gas shorthand; a leading `*` marks a predicted configuration                                                                                                    |
+| `electronegativity`                | Pauling scale, may be `null`                                                                                                                                          |
+| `density_g_cm3`                    | density at standard conditions, may be `null`                                                                                                                         |
+| `melt_k`, `boil_k`                 | melting/boiling point in kelvin, may be `null`                                                                                                                        |
+| `xpos`, `ypos`                     | grid position for the standard 18-column table; lanthanides and actinides sit on rows 9–10                                                                            |
+| `isotopes`                         | natural isotopes, or the reference isotope for elements with none                                                                                                     |
 
 ### Isotopes
 
@@ -622,18 +650,18 @@ python3 core/table.py --json
  7      Fr     Ra 89-103     Rf     Db ...
 ```
 
-| category | color |
-| --- | --- |
-| alkali metal | `#d34d40` |
-| alkaline earth metal | `#d9812f` |
-| transition metal | `#b8860b` |
+| category              | color     |
+| --------------------- | --------- |
+| alkali metal          | `#d34d40` |
+| alkaline earth metal  | `#d9812f` |
+| transition metal      | `#b8860b` |
 | post-transition metal | `#7fae9b` |
-| metalloid | `#159575` |
-| nonmetal | `#1f4fff` |
-| halogen | `#8259b5` |
-| noble gas | `#b6478c` |
-| lanthanide | `#8c6d46` |
-| actinide | `#607d8b` |
+| metalloid             | `#159575` |
+| nonmetal              | `#1f4fff` |
+| halogen               | `#8259b5` |
+| noble gas             | `#b6478c` |
+| lanthanide            | `#8c6d46` |
+| actinide              | `#607d8b` |
 
 ## Static table page
 
