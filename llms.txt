@@ -36,6 +36,8 @@ YAML data, not stored twice.
 - [Proteins and prions](https://chemlab.korgoo.kg/proteins/): simple proteins,
   hemoglobin Hill curve, Fe/chlorophyll comparison, PrP^C → PrP^Sc and
   backbone φ/ψ/ω dihedrals.
+- [Pharma](https://chemlab.korgoo.kg/pharma/): pKa/pH partitioning, Hill
+  dose–effect curves and R/S chirality examples.
 - [Maxwell](https://chemlab.korgoo.kg/maxwell/): four equations, EM wave and
   c = 1/√(μ₀ε₀).
 - [Neutrinos](https://chemlab.korgoo.kg/neutrinos/): PMNS mixing, two-flavour
@@ -65,6 +67,8 @@ YAML data, not stored twice.
   eight Feynman diagrams by topology; the page also serves `exchanges.dsl`.
 - [Neutrino parameters](https://raw.githubusercontent.com/maliqq/chemlab/main/core/neutrinos.py):
   NuFIT mixing angles, PMNS matrix and oscillation probability.
+- [Pharma data](https://raw.githubusercontent.com/maliqq/chemlab/main/core/pharma.py):
+  pKa values, acid/base partitioning and chiral-drug examples.
 - [Protein and prion data](https://raw.githubusercontent.com/maliqq/chemlab/main/core/proteins.py):
   curated lengths, hemoglobin/chlorophyll parameters and prion dihedral ranges.
 - [Proton channels](https://raw.githubusercontent.com/maliqq/chemlab/main/core/proton_channels.yml):

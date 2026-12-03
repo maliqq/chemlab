@@ -752,6 +752,7 @@ HTML_TEMPLATE = """<!doctype html>
             <a href="../table/">Таблица</a>
             <a href="../catalog/">3D-каталог</a>
             <a href="../reactions/">Реакции</a>
+            <a href="../pharma/">Фарма</a>
           </div>
         </details>
         <details class="nav-domain">

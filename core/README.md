@@ -352,6 +352,19 @@ Hamiltonian; [`neutrinos_page.py`](neutrinos_page.py) renders the mixing matrix,
 normal/inverted/MSW \(\nu_\mu \to \nu_\tau\) curves and an \(L/E\) calculator.
 Page: **https://chemlab.korgoo.kg/neutrinos/**.
 
+## Pharmacology basics
+
+[`pharma.py`](pharma.py) holds approximate pKa values, acid/base
+partitioning, the Hill dose-response and chiral-drug examples.
+[`pharma_page.py`](pharma_page.py) renders the pKa table and calculator, the
+dose-effect chart and the R/S chirality panel. Page:
+**https://chemlab.korgoo.kg/pharma/**.
+
+```sh
+python3 core/pharma.py
+python3 core/pharma_page.py
+```
+
 ## Proteins and prions
 
 [`proteins.py`](proteins.py) curates simple proteins, the hemoglobin Hill
