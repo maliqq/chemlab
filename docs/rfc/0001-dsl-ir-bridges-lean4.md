@@ -299,7 +299,7 @@ chemlab-verify --ir core/ir-dist/all.json
 - **Что сделать:** CLI `chemlab-verify --ir core/ir-dist/all.json` на `Lean.Data.Json`, проверяющий молекулы, реакции, биополимеры и консистентность `primary` vs `enriched`; добавить джобы `sci-adapters` и `lean-verify` в CI.
 - **Acceptance:** `chemlab-verify` проходит на полном экспорте `core/ir-dist/all.json` и падает на негативных фикстурах (дисбаланс атомов/зарядов, битые индексы связей).
 
-#### `[ ]` Slice 3A — Расширение DSL (заряды, радикалы, $E/Z$)
+#### `[x]` Slice 3A — Расширение DSL (заряды, радикалы, $E/Z$) (#66)
 - **Ветка:** `feat/rfc-0001-dsl-charges-ez`
 - **Файлы:** `core/syntax.md`, `core/molecule.py`, `core/test_molecule.py`
 - **Что сделать:** поддержать формальные заряды (`[na+1]`, `[cl-1]`, `[so4-2]`), радикалы и $E/Z$-маркеры без поломки существующих 101 записей.

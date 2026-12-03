@@ -129,6 +129,23 @@ class ExportIRTest(unittest.TestCase):
         self.assertTrue(all(atom['charge_formal'] == 0 for atom in aspirin['primary']['atoms']))
         self.assertTrue(any(bond['rotatable'] for bond in aspirin['primary']['bonds']))
 
+    def test_ion_primary_keeps_charge(self):
+        from molecule import parse
+
+        primary = export_ir._molecule_primary(
+            parse('[so4-2]'), {'name': 'Sulfate', 'name_ru': 'Сульфат'}, 'ion'
+        )
+        self.assertEqual(primary['net_charge'], -2)
+        self.assertEqual(sum(atom['charge_formal'] for atom in primary['atoms']), -2)
+        document = ir.document(
+            'molecule',
+            'sulfate',
+            source={'dsl': '[so4-2]', 'file': 'core/test'},
+            primary=primary,
+            parser='core/molecule.py',
+        )
+        self.assertEqual(ir.validate_document(document), [])
+
     def test_reaction_and_biopolymer(self):
         combustion = self.documents[('reaction', 'hydrogen_combustion')]
         self.assertEqual(combustion['primary']['energy_j'], -483600.0)

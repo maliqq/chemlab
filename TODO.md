@@ -16,7 +16,7 @@
 - [x] **Slice 1B — Инфраструктура Sci-адаптеров + `rdkit_bridge`**: добавить `pyproject.toml` (`[sci]`), `core/adapters/rdkit_bridge.py` (`primary IR → RWMol → ETKDGv3/MMFF94 3D + Gasteiger + SSSR`) и опциональное обогащение `export_catalog.py` → `src/chemlab3d/` (#63).
 - [ ] **Slice 2A — Каркас Lean 4 и статические теоремы**: инициализировать `lean/` (чистый Lean 4 + `Lean.Data.Json` без Mathlib), доказать `Dimensions.lean` (`Fin 7 → Int`), `Reactions.lean` и `Math.lean` (телескопическая сумма из `core/math.md`).
 - [ ] **Slice 2B — Исполняемый чекер `chemlab-verify` и CI**: собрать CLI `chemlab-verify` для проверки `chemlab.ir/v1` (и сверки `primary` vs `enriched`), добавить `lean-verify` и `sci-adapters` в `.github/workflows/ci.yml`.
-- [ ] **Slice 3A — Расширение DSL (заряды, радикалы, E/Z)**: обновить `core/syntax.md` и `core/molecule.py` с обратной совместимостью на всех 101 молекулах.
+- [x] **Slice 3A — Расширение DSL (заряды, радикалы, E/Z)** (#66): обновить `core/syntax.md` и `core/molecule.py` с обратной совместимостью на всех 101 молекулах.
 - [ ] **Slice 3B — Доменные Sci-мосты**: реализовать `astropy_bridge.py`, `viennarna_bridge.py`, `biopython_bridge.py`, `thermo_bridge.py`, `scipy_bridge.py`, `particle_bridge.py` (включая ADME/Lipinski).
 - [ ] **Slice 4A — Вращение по узлам белков и подсказки биохимикам**: торсионное вращение поддеревьев (`φ, ψ, ω, χ₁`) в `src/chemlab3d/`, карта Рамачандрана, clash-детектор и ротамеры.
 

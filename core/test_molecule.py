@@ -57,6 +57,52 @@ class MoleculeSyntaxTest(unittest.TestCase):
         self.assertEqual(molecule.atoms[1].stereo, 'down')
         self.assertEqual(molecule.bonds[0].stereo, 'down')
 
+    def test_formal_charges(self):
+        sodium = parse('[na+1]')
+        self.assertEqual(sodium.formula(), 'Na')
+        self.assertEqual(sodium.atoms[0].charge, 1)
+        self.assertEqual(sodium.atoms[0].hydrogens, 0)
+        chloride = parse('[cl-1]')
+        self.assertEqual(chloride.formula(), 'Cl')
+        self.assertEqual(chloride.atoms[0].charge, -1)
+        self.assertEqual(chloride.atoms[0].hydrogens, 0)
+        ammonium = parse('[n+1]')
+        self.assertEqual(ammonium.formula(), 'NH4')
+        self.assertEqual(ammonium.atoms[0].hydrogens, 4)
+        hydroxide = parse('[oh-]')
+        self.assertEqual(hydroxide.formula(), 'HO')
+        self.assertEqual(hydroxide.atoms[0].hydrogens, 1)
+        self.assertEqual(hydroxide.to_dict()['net_charge'], -1)
+
+    def test_radicals(self):
+        methyl = parse('[c.]')
+        self.assertEqual(methyl.formula(), 'CH3')
+        self.assertEqual(methyl.atoms[0].unpaired_e, 1)
+        self.assertEqual(methyl.atoms[0].hydrogens, 3)
+        self.assertEqual(parse('[c.1]').atoms[0].unpaired_e, 1)
+
+    def test_double_bond_e_z(self):
+        trans = parse('c - ^c = c - _c')
+        self.assertEqual(trans.bonds[1].stereo, 'E')
+        cis = parse('c - ^c = c - ^c')
+        self.assertEqual(cis.bonds[1].stereo, 'Z')
+        plain = parse('c = c')
+        self.assertIsNone(plain.bonds[0].stereo)
+
+    def test_polyatomic_ions(self):
+        sulfate = parse('[so4-2]')
+        self.assertEqual(sulfate.formula(), 'SO4')
+        self.assertEqual(sulfate.to_dict()['net_charge'], -2)
+        self.assertEqual(len(sulfate.atoms), 5)
+        nitrate = parse('[no3-1]')
+        self.assertEqual(nitrate.formula(), 'NO3')
+        self.assertEqual(nitrate.to_dict()['net_charge'], -1)
+        phosphate = parse('[po4-3]')
+        self.assertEqual(phosphate.to_dict()['net_charge'], -3)
+        ammonium = parse('[nh4+1]')
+        self.assertEqual(ammonium.formula(), 'NH4')
+        self.assertEqual(ammonium.to_dict()['net_charge'], 1)
+
     def test_unclosed_ring_is_an_error(self):
         with self.assertRaises(MoleculeError):
             parse('c{1} - c')

@@ -51,6 +51,24 @@ class RDKitBridgeTest(unittest.TestCase):
         self.assertEqual(salt['atom_counts'], {'Cl': 1, 'H': 4, 'N': 1})
         self.assertEqual(salt['net_charge'], 0)
 
+    def test_charged_atoms_round_trip(self):
+        from molecule import parse
+
+        for text, charge, counts in (
+            ('[so4-2]', -2, {'O': 4, 'S': 1}),
+            ('[no3-1]', -1, {'N': 1, 'O': 3}),
+            ('[nh4+1]', 1, {'H': 4, 'N': 1}),
+        ):
+            primary = export_ir._molecule_primary(
+                parse(text), {'name': text, 'name_ru': text}, 'ion'
+            )
+            enriched = rdkit_bridge.enrich(
+                {'domain': 'molecule', 'primary': primary}, with_3d=False
+            )
+            self.assertEqual(enriched['atom_counts'], counts)
+            self.assertEqual(enriched['net_charge'], charge)
+            self.assertEqual(rdkit_bridge.verify(primary, enriched), [])
+
     def test_check_ir_rejects_unknown_bond(self):
         document = copy.deepcopy(self.by_id['water'])
         document['primary']['bonds'].append(

@@ -67,6 +67,17 @@ VALENCE = {
 
 BOND_ORDER = {'-': 1.0, '=': 2.0, '#': 3.0, ':': 1.5, '~': 1.0, '.': 1.0}
 
+# Compact polyatomic ions. The fragment is expanded by the same parser, so the
+# graph stays inspectable and every charge is explicit at atom level.
+ION_FRAGMENTS = {
+    'nh4': ('[n+1]', 1),
+    'so4': ('s(=o)(=o)(- [o-1])(- [o-1])', -2),
+    'no3': ('[n+1](=o)(- [o-1])(- [o-1])', -1),
+    'po4': ('p(=o)(- [o-1])(- [o-1])(- [o-1])', -3),
+    'co3': ('c(=o)(- [o-1])(- [o-1])', -2),
+    'hco3': ('c(=o)(- [oh])(- [o-1])', -1),
+}
+
 TEMPLATES = {
     0: {
         'name': 'benzene',
@@ -167,6 +178,8 @@ class Atom:
     stereo: str | None = None
     ring: int | None = None
     hydrogens: int = 0
+    charge: int = 0
+    unpaired_e: int = 0
 
 
 @dataclass
@@ -192,6 +205,7 @@ class Molecule:
             'source': self.source,
             'formula': self.formula(),
             'mass': composition.molecular_mass(self),
+            'net_charge': sum(atom.charge for atom in self.atoms),
             'implicit_hydrogens': composition.implicit_hydrogens(self),
             'atoms': [
                 {
@@ -201,6 +215,8 @@ class Molecule:
                     'stereo': atom.stereo,
                     'ring': atom.ring,
                     'hydrogens': atom.hydrogens,
+                    'charge_formal': atom.charge,
+                    'unpaired_e': atom.unpaired_e,
                     **composition.resolve_atom(atom),
                 }
                 for atom in self.atoms
@@ -242,9 +258,34 @@ class Molecule:
         )
 
 
+def _atom_suffix_end(text: str, start: int, group_depth: int) -> int:
+    """Consume ``+1``, ``-1`` or ``.`` only where it cannot be a bond."""
+    if not group_depth or start >= len(text):
+        return start
+    character = text[start]
+    if character in '+-':
+        end = start + 1
+        while end < len(text) and text[end].isdigit():
+            end += 1
+        if character == '-' and end < len(text) and (
+            text[end].isalpha() or text[end] in '[('
+        ):
+            return start
+        return end
+    if character == '.':
+        end = start + 1
+        while end < len(text) and text[end].isdigit():
+            end += 1
+        if end < len(text) and (text[end].isalpha() or text[end] in '[('):
+            return start
+        return end
+    return start
+
+
 def tokenize(text: str) -> list[Token]:
     tokens = []
     position = 0
+    group_depth = 0
     while position < len(text):
         character = text[position]
         if character.isspace():
@@ -265,10 +306,12 @@ def tokenize(text: str) -> list[Token]:
             continue
         if character == '[':
             tokens.append(Token('group_open', '[', position))
+            group_depth += 1
             position += 1
             continue
         if character == ']':
             tokens.append(Token('group_close', ']', position))
+            group_depth = max(0, group_depth - 1)
             position += 1
             continue
         if character == '{':
@@ -300,13 +343,22 @@ def tokenize(text: str) -> list[Token]:
             tokens.append(Token('repeat', f'{repeat.group(1)}:{count}', position))
             position += repeat.end()
             continue
+        if group_depth:
+            ion = re.match(r'([a-z][a-z0-9]{1,4})([+-]\d*)\]', text[position:])
+            if ion and ion.group(1) in ION_FRAGMENTS:
+                tokens.append(Token('ion', ion.group(1) + ion.group(2), position))
+                position += ion.end() - 1
+                continue
+
         matched = False
         for length in (3, 2, 1):
             candidate = text[position:position + length]
             key = candidate.lower()
             if key in ALIASES or key in ELEMENTS:
+                end = _atom_suffix_end(text, position + length, group_depth)
+                candidate = text[position:end]
                 tokens.append(Token('atom', candidate, position))
-                position += length
+                position = end
                 matched = True
                 break
         if not matched:
@@ -314,13 +366,34 @@ def tokenize(text: str) -> list[Token]:
     return tokens
 
 
+ATOM_SUFFIX_RE = re.compile(r'^(?:([+-])(\d*))?(?:\.(\d*))?$')
+
+
+def _parse_atom_token(token: str) -> tuple[str, int, int]:
+    """Split ``na+1`` / ``cl-1`` / ``c.`` into element, charge and radicals."""
+    for length in (3, 2, 1):
+        prefix = token[:length]
+        key = prefix.lower()
+        if key not in ALIASES and key not in ELEMENTS:
+            continue
+        suffix = token[length:]
+        match = ATOM_SUFFIX_RE.match(suffix)
+        if not match:
+            continue
+        if key in ALIASES:
+            key = ALIASES[key]
+        symbol = key[0].upper() + key[1:]
+        sign, charge_digits, radical_digits = match.groups()
+        charge = 0
+        if sign:
+            charge = int(charge_digits or '1') * (1 if sign == '+' else -1)
+        radicals = int(radical_digits or '1') if match.group(0).find('.') >= 0 else 0
+        return symbol, charge, radicals
+    raise MoleculeError(f'unknown element or group {token!r}')
+
+
 def _element_symbol(token: str) -> str:
-    key = token.lower()
-    if key in ALIASES:
-        key = ALIASES[key]
-    if key not in ELEMENTS:
-        raise MoleculeError(f'unknown element or group {token!r}')
-    return key[0].upper() + key[1:]
+    return _parse_atom_token(token)[0]
 
 
 class Parser:
@@ -350,8 +423,30 @@ class Parser:
         if self.ring_open:
             labels = ', '.join(str(label) for label in sorted(self.ring_open))
             raise MoleculeError(f'unclosed ring label(s): {labels}')
+        self._assign_double_bond_stereo()
         self._compute_hydrogens()
         return self.molecule
+
+    def _assign_double_bond_stereo(self) -> None:
+        """Derive E/Z from ^/_ markers on the two alkene sides."""
+        for bond in self.molecule.bonds:
+            if bond.order != 2:
+                continue
+            first = self._side_stereo(bond.a, bond.b)
+            second = self._side_stereo(bond.b, bond.a)
+            if first and second:
+                bond.stereo = 'E' if first != second else 'Z'
+
+    def _side_stereo(self, atom_id: int, other_id: int) -> str | None:
+        atom = self.molecule.atoms[atom_id]
+        if atom.stereo:
+            return atom.stereo
+        for bond in self.molecule.bonds:
+            if bond.a == atom_id and bond.b != other_id:
+                return self.molecule.atoms[bond.b].stereo
+            if bond.b == atom_id and bond.a != other_id:
+                return self.molecule.atoms[bond.a].stereo
+        return None
 
     def parse_sequence(self, stop: str | None, attach_to: int | None) -> int | None:
         current = attach_to
@@ -399,10 +494,23 @@ class Parser:
                     previous = atom_id
                 current = previous
                 continue
+            if token.kind == 'ion':
+                self.take()
+                stereo = self.pending_stereo
+                attachment, last = self._add_ion(token.value)
+                self._connect(current, attachment, stereo)
+                current = last
+                continue
             if token.kind in {'atom'}:
                 self.take()
                 stereo = self.pending_stereo
-                atom_id = self._add_atom(_element_symbol(token.value), stereo=stereo)
+                symbol, charge, unpaired_e = _parse_atom_token(token.value)
+                atom_id = self._add_atom(
+                    symbol,
+                    stereo=stereo,
+                    charge=charge,
+                    unpaired_e=unpaired_e,
+                )
                 self._connect(current, atom_id, stereo)
                 current = atom_id
                 continue
@@ -430,8 +538,42 @@ class Parser:
                 continue
             raise MoleculeError(f'unexpected token {token.kind} {token.value!r} at {token.position}')
 
+    def _add_ion(self, token: str) -> tuple[int, int]:
+        match = re.match(r'^([a-z][a-z0-9]{1,4})([+-])(\d*)$', token)
+        if not match:
+            raise MoleculeError(f'invalid ion token {token!r}')
+        name = match.group(1)
+        spec = ION_FRAGMENTS.get(name)
+        if spec is None:
+            raise MoleculeError(f'unknown ion {name!r}')
+        expected = int(match.group(3) or '1') * (1 if match.group(2) == '+' else -1)
+        fragment = parse(spec[0])
+        actual = sum(atom.charge for atom in fragment.atoms)
+        if actual != expected or actual != spec[1]:
+            raise MoleculeError(
+                f'ion {name!r} has charge {actual}, expected {expected}'
+            )
+        offset = len(self.molecule.atoms)
+        for atom in fragment.atoms:
+            atom.id += offset
+            self.molecule.atoms.append(atom)
+        for bond in fragment.bonds:
+            bond.id = len(self.molecule.bonds)
+            bond.a += offset
+            bond.b += offset
+            self.molecule.bonds.append(bond)
+        for ring in fragment.rings:
+            ring = dict(ring)
+            ring['atoms'] = [atom_id + offset for atom_id in ring['atoms']]
+            self.molecule.rings.append(ring)
+        self.molecule.warnings.extend(fragment.warnings)
+        if not fragment.atoms:
+            raise MoleculeError(f'ion {name!r} expanded to no atoms')
+        return offset, offset + len(fragment.atoms) - 1
+
     def _add_atom(self, element: str, aromatic: bool = False, ring: int | None = None,
-                  stereo: str | None = None) -> int:
+                  stereo: str | None = None, charge: int = 0,
+                  unpaired_e: int = 0) -> int:
         atom_id = len(self.molecule.atoms)
         self.molecule.atoms.append(Atom(
             id=atom_id,
@@ -439,6 +581,8 @@ class Parser:
             aromatic=aromatic,
             stereo=stereo or self.pending_stereo,
             ring=ring,
+            charge=charge,
+            unpaired_e=unpaired_e,
         ))
         self.pending_stereo = None
         return atom_id
@@ -587,6 +731,12 @@ class Parser:
             if valence <= 0:
                 atom.hydrogens = 0
                 continue
+            if atom.charge:
+                if atom.element in METALS:
+                    valence = 0 if atom.charge > 0 else valence
+                else:
+                    valence = max(0, valence + atom.charge)
+            valence = max(0, valence - atom.unpaired_e)
             remainder = valence - orders[atom.id]
             atom.hydrogens = max(0, int(round(remainder)))
 
