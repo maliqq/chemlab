@@ -17,6 +17,8 @@ Standard Model table and a Three.js molecule viewer.
 - QCD: **https://chemlab.korgoo.kg/qcd/**
 - Cosmology: **https://chemlab.korgoo.kg/cosmology/**
 - Proton channels: **https://chemlab.korgoo.kg/proton-channels/**
+- Maxwell: **https://chemlab.korgoo.kg/maxwell/**
+- Neutrino oscillations: **https://chemlab.korgoo.kg/neutrinos/**
 - Source: **https://github.com/maliqq/chemlab**
 
 An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
@@ -54,6 +56,9 @@ core/
   cosmology_page.py          flat ΛCDM page
   proton_channels.py         Hv1 record, Nernst potential, driving force
   proton_channels_page.py    MVP membrane/proton-channel page
+  maxwell_page.py            Maxwell equations and EM wave
+  neutrinos.py               PMNS mixing and oscillation probability
+  neutrinos_page.py          neutrino-oscillation schematic
   geometry.py                atom-centric angles and bond lengths
   biopolymers.py, codons.py  DNA/RNA/protein MVP
   test_*.py                  Python reference tests

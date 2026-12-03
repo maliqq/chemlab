@@ -86,6 +86,8 @@ def render(entries: list[dict] | None = None) -> str:
         .replace('%%RHO_C%%', f'{computed["rho_c"]:.6e}')
         .replace('%%LAMBDA%%', f'{computed["lambda_si"]:.6e}')
         .replace('%%AGE%%', f'{computed["age_gyr"]:.3f}')
+        .replace('%%PLANCK_L%%', f'{computed["planck_length_m"]:.6e}')
+        .replace('%%PLANCK_T%%', f'{computed["planck_time_s"]:.6e}')
     )
 
 
@@ -149,12 +151,20 @@ HTML_TEMPLATE = """<!doctype html>
       .alpha-callout { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px; margin-top:30px; padding:18px 22px; border:1px solid color-mix(in srgb,var(--cobalt) 35%,var(--line)); border-radius:4px; background:color-mix(in srgb,var(--cobalt) 6%,var(--paper-2)); }
       .alpha-callout strong { font-family:var(--display); font-size:44px; line-height:1; letter-spacing:-.04em; color:var(--cobalt); }
       .alpha-callout span { font-family:var(--mono); font-size:10px; color:var(--muted); }
+      .planck { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,.9fr); gap:18px; margin-top:26px; padding:18px 20px; border:1px solid color-mix(in srgb,#d9a441 45%,var(--line)); border-radius:4px; background:color-mix(in srgb,#d9a441 7%,var(--paper-2)); }
+      .planck h2 { margin:0; font-family:var(--display); font-size:29px; letter-spacing:-.03em; }
+      .planck p:not(.eyebrow) { margin:9px 0 0; font-size:12px; line-height:1.5; color:var(--muted); }
+      .planck dl { display:grid; gap:8px; margin:0; }
+      .planck dl div { padding:8px 10px; border:1px solid var(--line); background:var(--paper-2); }
+      .planck dt { font-family:var(--mono); font-size:8px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
+      .planck dd { margin:4px 0 0; font-family:var(--mono); font-size:11px; overflow-wrap:anywhere; }
       .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
       .links a { padding:9px 12px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; }
       .links a:hover { border-color:var(--ink); }
       footer.page-foot { max-width:1360px; margin:0 auto; padding:22px 28px 40px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:18px; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
       footer.page-foot nav { display:flex; gap:18px; }
       footer.page-foot a { text-decoration:none; border-bottom:1px solid var(--line); }
+      @media (max-width:900px) { .planck{grid-template-columns:1fr} }
       @media (max-width:760px) { .top{padding:15px 18px;align-items:flex-start;flex-direction:column;gap:10px}.wrap{padding:30px 18px 48px}footer.page-foot{padding:18px;flex-direction:column} }
     </style>
   </head>
@@ -168,6 +178,8 @@ HTML_TEMPLATE = """<!doctype html>
         <a href="../qcd/">КХД</a>
         <a href="../cosmology/">Космология</a>
         <a href="../proton-channels/">Протоны</a>
+        <a href="../maxwell/">Максвелл</a>
+        <a href="../neutrinos/">Нейтрино</a>
         <a class="nav-cta github-link" href="https://github.com/maliqq/chemlab"><svg class="github-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
       </nav>
     </header>
@@ -185,6 +197,18 @@ HTML_TEMPLATE = """<!doctype html>
         <span>бегущая константа: α(M_Z) ≈ 1/127.95</span>
       </div>
 
+      <section class="planck">
+        <div>
+          <p class="eyebrow">PLANCK SCALE / SPACE + TIME</p>
+          <h2>Планковские длина и время</h2>
+          <p>Масштаб, на котором гравитация и квантовая теория должны встретиться. Это не «пиксель пространства-времени», а порядок величины, где классическое описание перестаёт быть достаточным.</p>
+        </div>
+        <dl>
+          <div><dt>Планковская длина</dt><dd>l<sub>P</sub> = √(ħG/c³) = %%PLANCK_L%% м</dd></div>
+          <div><dt>Планковское время</dt><dd>t<sub>P</sub> = l<sub>P</sub>/c = %%PLANCK_T%% с</dd></div>
+        </dl>
+      </section>
+
       <section class="equations">
         <article class="equation"><h2>Эйнштейн</h2><p>G<sub>μν</sub> + <em>Λ</em>g<sub>μν</sub> = (<em>8πG/c⁴</em>) T<sub>μν</sub></p></article>
         <article class="equation"><h2>Фридман</h2><p>H² = 8πGρ/3 + <em>Λc²/3</em> − kc²/a²</p></article>
@@ -197,7 +221,7 @@ HTML_TEMPLATE = """<!doctype html>
       %%CARDS%%
 
       <section class="group">
-        <div class="group-head"><h2>Производные комбинации</h2><span>10</span></div>
+        <div class="group-head"><h2>Производные комбинации</h2><span>16</span></div>
         <div class="grid">%%DERIVED%%</div>
       </section>
 
