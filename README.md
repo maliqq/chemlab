@@ -70,6 +70,10 @@ core/
 The detailed contract lives in
 [`core/README.md`](core/README.md).
 
+The Nemotron graph/tree training and local-query playbook lives in
+[`docs/ml/nemotron-graphs.md`](docs/ml/nemotron-graphs.md). It is docs-only until
+the Linux/NVIDIA machine is connected.
+
 ## Data and attribution
 
 Element facts come from the Periodic-Table-JSON dataset; isotope masses,
