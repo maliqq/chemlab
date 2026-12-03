@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from html import escape
 from pathlib import Path
 
@@ -24,6 +25,49 @@ YEAR_S = 3.15576e7
 def _sci(value: float) -> str:
     return f'{value:.4e}'
 
+
+
+def _curvature_chart() -> str:
+    width, height = 720, 300
+    left, right, top, bottom = 52, 18, 18, 36
+    plot_w = width - left - right
+    plot_h = height - top - bottom
+    x = lambda t: left + t / 1.3 * plot_w
+    y = lambda a: top + (1 - a / 1.5) * plot_h
+    closed = []
+    flat = []
+    opened = []
+    for index in range(101):
+        t = 1.3 * index / 100
+        closed.append(f'{x(t):.1f},{y(1.2 * math.sin(math.pi * t)):.1f}' if t <= 1 else '')
+        flat.append(f'{x(t):.1f},{y(1.45 * (t / 1.3) ** (2 / 3)):.1f}')
+        opened.append(f'{x(t):.1f},{y(0.7 * (math.cosh(1.8 * t) - 1) / (math.cosh(1.8 * 1.3) - 1)):.1f}')
+    grid = []
+    for value in (0, 0.5, 1.0, 1.5):
+        gy = y(value)
+        grid.append(f'<line x1="{left}" y1="{gy:.1f}" x2="{width-right}" y2="{gy:.1f}" class="grid"/>')
+        grid.append(f'<text x="{left-8}" y="{gy+3:.1f}" text-anchor="end">{value:.1f}</text>')
+    for value in (0, 0.5, 1.0):
+        gx = x(value)
+        grid.append(f'<line x1="{gx:.1f}" y1="{top}" x2="{gx:.1f}" y2="{height-bottom}" class="grid"/>')
+        grid.append(f'<text x="{gx:.1f}" y="{height-12}" text-anchor="middle">{value:.1f}</text>')
+    big_crunch = x(1.0)
+    return (
+        f'<svg class="curvature-chart" viewBox="0 0 {width} {height}" role="img" '
+        'aria-label="Три судьбы вселенной: закрытая, плоская, открытая">'
+        + ''.join(grid)
+        + f'<polyline points="{" ".join(p for p in closed if p)}" class="closed"/>'
+        + f'<polyline points="{" ".join(flat)}" class="flat"/>'
+        + f'<polyline points="{" ".join(opened)}" class="open"/>'
+        + f'<line x1="{big_crunch:.1f}" y1="{top}" x2="{big_crunch:.1f}" y2="{height-bottom}" class="crunch"/>'
+        + f'<text x="{big_crunch-6:.1f}" y="{top+16}" text-anchor="end" class="crunch-label">Big Crunch</text>'
+        + '<text x="20" y="14" class="legend closed-label">закрытая</text>'
+        + '<text x="120" y="14" class="legend flat-label">плоская</text>'
+        + '<text x="210" y="14" class="legend open-label">открытая</text>'
+        + f'<text x="{width-right}" y="{height-4}" text-anchor="end">время t</text>'
+        + f'<text x="16" y="30">a(t)</text>'
+        + '</svg>'
+    )
 
 def render(entries: list[dict] | None = None) -> str:
     entries = entries if entries is not None else constants.load()
@@ -57,6 +101,8 @@ def render(entries: list[dict] | None = None) -> str:
         .replace('%%RHO%%', _sci(computed['rho_c']))
         .replace('%%LAMBDA%%', _sci(computed['lambda_si']))
         .replace('%%LAMBDAC2%%', _sci(computed['lambda_c2']))
+        .replace('%%OMK%%', f"{values['omega_k']:.3f}")
+        .replace('%%CURVATURE%%', _curvature_chart())
     )
 
 
@@ -123,6 +169,27 @@ HTML_TEMPLATE = """<!doctype html>
       .bar .matter { background:var(--coral); }
       .bar .rad { background:var(--sage); min-width:3px; }
       .budget p { margin:8px 0 0; font-family:var(--mono); font-size:9px; color:var(--muted); }
+      .curvature { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr); gap:12px; margin-top:12px; align-items:stretch; }
+      .curvature-chart { display:block; width:100%; height:auto; padding:10px; border:1px solid var(--line); background:var(--paper-2); }
+      .curvature-chart text { font-family:var(--mono); font-size:10px; fill:var(--muted); }
+      .curvature-chart .grid { stroke:var(--line); stroke-width:.8; }
+      .curvature-chart polyline { fill:none; stroke-width:2.4; }
+      .curvature-chart .closed { stroke:var(--coral); }
+      .curvature-chart .flat { stroke:var(--cobalt); }
+      .curvature-chart .open { stroke:var(--sage); }
+      .curvature-chart .crunch { stroke:var(--coral); stroke-dasharray:4 4; stroke-width:1; }
+      .curvature-chart .crunch-label { fill:var(--coral); font-size:9px; }
+      .curvature-chart .legend { font-size:10px; }
+      .curvature-chart .closed-label { fill:var(--coral); }
+      .curvature-chart .flat-label { fill:var(--cobalt); }
+      .curvature-chart .open-label { fill:var(--sage); }
+      .fates { display:grid; gap:7px; }
+      .fate { padding:10px 11px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
+      .fate h3 { margin:0; font-family:var(--display); font-size:19px; letter-spacing:-.02em; }
+      .fate p { margin:5px 0 0; font-size:11px; line-height:1.45; color:var(--muted); }
+      .fate.closed { border-left:3px solid var(--coral); }
+      .fate.flat { border-left:3px solid var(--cobalt); }
+      .fate.open { border-left:3px solid var(--sage); }
       .calculator { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:10px; align-items:end; margin-top:12px; padding:15px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
       .calculator label { display:block; font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
       .calculator input { width:100%; margin-top:5px; padding:8px 9px; border:1px solid var(--line); border-radius:2px; background:var(--paper); color:var(--ink); font-family:var(--mono); font-size:12px; }
@@ -134,6 +201,7 @@ HTML_TEMPLATE = """<!doctype html>
       footer.page-foot { max-width:1360px; margin:0 auto; padding:22px 28px 40px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:18px; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
       footer.page-foot nav { display:flex; gap:18px; }
       footer.page-foot a { text-decoration:none; border-bottom:1px solid var(--line); }
+      @media (max-width:900px) { .curvature{grid-template-columns:1fr} }
       @media (max-width:760px) { .top{padding:15px 18px;align-items:flex-start;flex-direction:column;gap:10px}.wrap{padding:30px 18px 48px}.calculator{grid-template-columns:1fr}footer.page-foot{padding:18px;flex-direction:column} }
     </style>
   </head>
@@ -194,6 +262,19 @@ HTML_TEMPLATE = """<!doctype html>
           </div>
           <p>Ω_Λ = %%OL%% · Ω_m = %%OM%% · Ω_r = %%OR%% · Ω_k = 0</p>
         </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Кривизна и судьба</h2><span>Ω_k = %%OMK%%</span></div>
+        <div class="curvature">
+          %%CURVATURE%%
+          <div class="fates">
+            <article class="fate closed"><h3>Закрытая</h3><p>Ω_k &lt; 0, положительная кривизна. В простой модели без Λ расширение сменяется сжатием — Big Crunch, «схлопнутая» вселенная. Λ может остановить сжатие.</p></article>
+            <article class="fate flat"><h3>Плоская</h3><p>Ω_k = 0, параболический случай. Расширение замедляется, но стремится к остановке асимптотически; с Λ — ускоряется.</p></article>
+            <article class="fate open"><h3>Открытая</h3><p>Ω_k &gt; 0, отрицательная кривизна, гиперболический случай. Расширение продолжается вечно.</p></article>
+          </div>
+        </div>
+        <p class="note">Ω_k = 1 − Ω_m − Ω_Λ − Ω_r. В Planck 2018 плоская модель совместима с Ω_k ≈ 0; кривые выше — качественная схема без радиации.</p>
       </section>
 
       <section class="group">
