@@ -33,6 +33,9 @@ YAML data, not stored twice.
   equations, Planck density budget and a flat-ΛCDM calculator.
 - [Proton channels](https://chemlab.korgoo.kg/proton-channels/): MVP Hv1
   membrane schematic, Grotthuss water wire and live voltage/pH driving force.
+- [Proteins and prions](https://chemlab.korgoo.kg/proteins/): simple proteins,
+  hemoglobin Hill curve, Fe/chlorophyll comparison, PrP^C → PrP^Sc and
+  backbone φ/ψ/ω dihedrals.
 - [Maxwell](https://chemlab.korgoo.kg/maxwell/): four equations, EM wave and
   c = 1/√(μ₀ε₀).
 - [Neutrinos](https://chemlab.korgoo.kg/neutrinos/): PMNS mixing, two-flavour
@@ -62,6 +65,8 @@ YAML data, not stored twice.
   eight Feynman diagrams by topology; the page also serves `exchanges.dsl`.
 - [Neutrino parameters](https://raw.githubusercontent.com/maliqq/chemlab/main/core/neutrinos.py):
   NuFIT mixing angles, PMNS matrix and oscillation probability.
+- [Protein and prion data](https://raw.githubusercontent.com/maliqq/chemlab/main/core/proteins.py):
+  curated lengths, hemoglobin/chlorophyll parameters and prion dihedral ranges.
 - [Proton channels](https://raw.githubusercontent.com/maliqq/chemlab/main/core/proton_channels.yml):
   Hv1 and generic pore records, membrane defaults and gating notes.
 - [Constants](https://raw.githubusercontent.com/maliqq/chemlab/main/core/constants.yml):
@@ -78,7 +83,7 @@ YAML data, not stored twice.
 
 ```sh
 bun install
-bun run test        # 188 Python tests + 9 Bun layout tests
+bun run test        # 219 Python tests + 9 Bun layout tests
 bun run typecheck
 bun run build       # static tree in public/
 ```

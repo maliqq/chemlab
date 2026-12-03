@@ -238,6 +238,7 @@ HTML_TEMPLATE = """<!doctype html>
         <details class="nav-domain">
           <summary>Биология</summary>
           <div class="nav-menu">
+            <a href="../proteins/">Белки</a>
             <a href="../proton-channels/">Протоны</a>
           </div>
         </details>
