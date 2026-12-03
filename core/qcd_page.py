@@ -26,7 +26,7 @@ def _chart() -> str:
     left, right, top, bottom = 58, 20, 20, 38
     curve = qcd.running_curve()
     x_min, x_max = math.log10(1), math.log10(1000)
-    y_max = 0.5
+    y_max = 0.8
     plot_w = width - left - right
     plot_h = height - top - bottom
     x = lambda q: left + (math.log10(q) - x_min) / (x_max - x_min) * plot_w
@@ -40,15 +40,21 @@ def _chart() -> str:
         gx = x(value)
         grid.append(f'<line x1="{gx:.1f}" y1="{top}" x2="{gx:.1f}" y2="{height-bottom}" class="grid"/>')
         grid.append(f'<text x="{gx:.1f}" y="{height-14}" text-anchor="middle">{value}</text>')
-    for value in (0, 0.1, 0.2, 0.3, 0.4, 0.5):
+    for value in (0, 0.2, 0.4, 0.6, 0.8):
         gy = y(value)
         grid.append(f'<line x1="{left}" y1="{gy:.1f}" x2="{width-right}" y2="{gy:.1f}" class="grid"/>')
         grid.append(f'<text x="{left-8}" y="{gy+3:.1f}" text-anchor="end">{value:.1f}</text>')
     mz = x(constants.value(constants.index(), 'm_z_gev'))
+    thresholds = []
+    for q, label in ((1.27, 'c'), (4.18, 'b'), (172.5, 't')):
+        gx = x(q)
+        thresholds.append(f'<line x1="{gx:.1f}" y1="{top}" x2="{gx:.1f}" y2="{height-bottom}" class="threshold"/>')
+        thresholds.append(f'<text x="{gx+4:.1f}" y="{top+12}" class="threshold-label">{label}</text>')
     return (
         f'<svg class="chart" viewBox="0 0 {width} {height}" role="img" '
         'aria-label="Бег сильной константы связи">'
         + ''.join(grid)
+        + ''.join(thresholds)
         + f'<path d="{path}" class="curve"/>'
         + f'<line x1="{mz:.1f}" y1="{top}" x2="{mz:.1f}" y2="{height-bottom}" class="mz"/>'
         + f'<text x="{mz+5:.1f}" y="{top+12}">M_Z</text>'
@@ -234,6 +240,8 @@ HTML_TEMPLATE = """<!doctype html>
       .chart text { font-family:var(--mono); font-size:10px; fill:var(--muted); }
       .chart .grid { stroke:var(--line); stroke-width:.8; }
       .chart .curve { fill:none; stroke:var(--cobalt); stroke-width:2.5; }
+      .chart .threshold { stroke:var(--coral); stroke-dasharray:3 3; stroke-width:1; opacity:.7; }
+      .chart .threshold-label { fill:var(--coral); font-size:9px; }
       .chart .mz { stroke:var(--coral,#ff5a5f); stroke-dasharray:4 4; stroke-width:1; }
       .equation { margin-top:12px; padding:16px 18px; border:1px solid var(--line); border-left:4px solid var(--sage); border-radius:3px; background:var(--paper-2); font-size:16px; line-height:1.8; }
       .equation code { font-family:var(--mono); font-size:14px; }
@@ -331,8 +339,9 @@ HTML_TEMPLATE = """<!doctype html>
       </section>
 
       <section class="group">
-        <div class="group-head"><h2>Бег α_s</h2><span>1-loop, n_f = 5</span></div>
+        <div class="group-head"><h2>Бег α_s</h2><span>2-loop, n_f(Q)</span></div>
         %%CHART%%
+        <p class="note">n_f(Q): 3 ниже массы c, 4 между c и b, 5 между b и t, 6 выше t. На порогах меняются β₀ и β₁; α_s остаётся непрерывной. M_Z отмечена пунктиром.</p>
       </section>
 
       <section class="group">
