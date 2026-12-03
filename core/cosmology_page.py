@@ -1,0 +1,261 @@
+"""Render the flat-LCDM cosmology page.
+
+    python3 core/cosmology_page.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from html import escape
+from pathlib import Path
+
+try:
+    from . import constants
+except ImportError:
+    import constants
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT_OUT = ROOT / 'cosmology-dist' / 'index.html'
+MPC_M = 3.0856775814913673e22
+YEAR_S = 3.15576e7
+
+
+def _sci(value: float) -> str:
+    return f'{value:.4e}'
+
+
+def render(entries: list[dict] | None = None) -> str:
+    entries = entries if entries is not None else constants.load()
+    errors = constants.validate(entries)
+    if errors:
+        raise ValueError('invalid constants:\n' + '\n'.join(errors))
+    payload = constants.report(entries)
+    computed = payload['derived']
+    values = {entry['id']: float(entry['value']) for entry in payload['constants']}
+    data = {
+        'c': values['c'],
+        'G': values['G'],
+        'h0': values['h0_km_s_mpc'],
+        'om': values['omega_m'],
+        'ol': values['omega_lambda'],
+        'orr': values['omega_r'],
+        'ok': values['omega_k'],
+        'mpc': MPC_M,
+        'year': YEAR_S,
+    }
+    return (
+        HTML_TEMPLATE
+        .replace('%%DATA%%', json.dumps(data, separators=(',', ':')))
+        .replace('%%H0%%', f"{values['h0_km_s_mpc']:.2f}")
+        .replace('%%OM%%', f"{values['omega_m']:.4f}")
+        .replace('%%OL%%', f"{values['omega_lambda']:.4f}")
+        .replace('%%OR%%', f"{values['omega_r']:.2e}")
+        .replace('%%AGE%%', f"{computed['age_gyr']:.3f}")
+        .replace('%%C2%%', _sci(computed['c2']))
+        .replace('%%COEFF%%', _sci(computed['eight_pi_g_over_c4']))
+        .replace('%%RHO%%', _sci(computed['rho_c']))
+        .replace('%%LAMBDA%%', _sci(computed['lambda_si']))
+        .replace('%%LAMBDAC2%%', _sci(computed['lambda_c2']))
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out', type=Path, default=DEFAULT_OUT)
+    args = parser.parse_args()
+    page = render()
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(page, encoding='utf-8')
+    print(args.out)
+
+
+HTML_TEMPLATE = """<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef2f4" />
+    <meta name="description" content="chem/lab · космология ΛCDM: 8πG/c⁴, Λc², критическая плотность, H₀ и возраст." />
+    <link rel="canonical" href="https://chemlab.korgoo.kg/cosmology/" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1c2e'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%231f4fff'/%3E%3C/svg%3E" />
+    <title>Космология — chem/lab</title>
+    <style>
+      :root { --paper:#eef2f4; --paper-2:#f7f9fa; --ink:#0f1c2e; --muted:#5c6b7a; --line:#c6d0d8; --cobalt:#1f4fff; --sulfur:#ffd23f; --sage:#7fae9b; --coral:#ff5a5f; --display:'Avenir Next Condensed','Arial Narrow','Helvetica Neue',sans-serif; --body:'Avenir Next','Segoe UI','Helvetica Neue',sans-serif; --mono:'SFMono-Regular','Roboto Mono',Consolas,monospace; }
+      * { box-sizing:border-box; }
+      body { margin:0; color:var(--ink); background:linear-gradient(90deg,#dbe4e9 1px,transparent 1px) 0 0/72px 72px,linear-gradient(#dbe4e9 1px,transparent 1px) 0 0/72px 72px,var(--paper); font-family:var(--body); -webkit-font-smoothing:antialiased; }
+      a { color:inherit; }
+      a:focus-visible, button:focus-visible, input:focus-visible { outline:2px dashed var(--cobalt); outline-offset:3px; }
+      .top { display:flex; align-items:center; justify-content:space-between; gap:24px; max-width:1360px; margin:0 auto; padding:18px 28px; border-bottom:1px solid var(--line); background:color-mix(in srgb,var(--paper) 92%,transparent); backdrop-filter:blur(8px); }
+      .brand { font-family:var(--display); font-weight:800; font-size:30px; letter-spacing:-.055em; line-height:1; text-decoration:none; }
+      .brand span { color:var(--cobalt); font-weight:500; }
+      .top nav { display:flex; flex-wrap:wrap; gap:18px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+      .top nav a { text-decoration:none; border-bottom:1px solid transparent; padding-bottom:3px; }
+      .top nav a:hover { border-color:var(--ink); }
+      .top nav .nav-cta { color:var(--cobalt); border-color:color-mix(in srgb,var(--cobalt) 35%,transparent); }
+      .github-link { display:inline-flex; align-items:center; gap:7px; }
+      .github-mark { width:14px; height:14px; flex:0 0 auto; fill:currentColor; }
+      .wrap { max-width:1360px; margin:0 auto; padding:42px 28px 64px; }
+      .eyebrow { margin:0 0 10px; font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--cobalt); }
+      h1 { margin:0; font-family:var(--display); font-size:clamp(44px,5.6vw,80px); line-height:.92; letter-spacing:-.055em; font-weight:800; }
+      h1 em { font-style:normal; color:var(--cobalt); background:linear-gradient(transparent 66%,var(--sulfur) 0); padding:0 .03em; }
+      .lede { max-width:72ch; margin:18px 0 0; font-size:17px; line-height:1.6; color:var(--muted); }
+      .stats { display:flex; flex-wrap:wrap; gap:28px; margin:30px 0 0; padding:16px 0 0; border-top:1px solid var(--line); }
+      .stats div { min-width:96px; }
+      .stats dt { font-family:var(--display); font-size:34px; font-weight:800; line-height:1; letter-spacing:-.04em; }
+      .stats dd { margin:5px 0 0; font-family:var(--mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+      .group { margin-top:34px; }
+      .group-head { display:flex; align-items:baseline; gap:10px; padding-bottom:9px; border-bottom:1px solid var(--line); }
+      .group-head h2 { margin:0; font-family:var(--display); font-size:28px; letter-spacing:-.03em; }
+      .group-head span { font-family:var(--mono); font-size:9px; color:var(--muted); }
+      .equations { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:10px; margin-top:12px; }
+      .equation { padding:15px 17px; border:1px solid var(--line); border-top:3px solid var(--cobalt); border-radius:3px; background:var(--paper-2); font-size:16px; line-height:1.8; }
+      .equation h2 { margin:0 0 8px; font-family:var(--mono); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+      .equation code { font-family:var(--mono); font-size:14px; }
+      .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:9px; margin-top:12px; }
+      .card { padding:13px 14px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
+      .card dt { font-family:var(--mono); font-size:8px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+      .card dd { margin:5px 0 0; font-family:var(--mono); font-size:12px; overflow-wrap:anywhere; }
+      .budget { margin-top:12px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); padding:12px 14px; }
+      .bar { display:flex; height:28px; overflow:hidden; border-radius:2px; background:var(--paper); }
+      .bar span { display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:9px; color:var(--paper-2); white-space:nowrap; overflow:hidden; }
+      .bar .dark { background:var(--cobalt); }
+      .bar .matter { background:var(--coral); }
+      .bar .rad { background:var(--sage); min-width:3px; }
+      .budget p { margin:8px 0 0; font-family:var(--mono); font-size:9px; color:var(--muted); }
+      .calculator { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:10px; align-items:end; margin-top:12px; padding:15px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
+      .calculator label { display:block; font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+      .calculator input { width:100%; margin-top:5px; padding:8px 9px; border:1px solid var(--line); border-radius:2px; background:var(--paper); color:var(--ink); font-family:var(--mono); font-size:12px; }
+      .calculator button { height:35px; padding:0 12px; border:1px solid var(--ink); border-radius:2px; background:var(--ink); color:var(--paper-2); font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
+      .outputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:9px; margin-top:9px; }
+      .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+      .links a { padding:9px 12px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; }
+      .links a:hover { border-color:var(--ink); }
+      footer.page-foot { max-width:1360px; margin:0 auto; padding:22px 28px 40px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:18px; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+      footer.page-foot nav { display:flex; gap:18px; }
+      footer.page-foot a { text-decoration:none; border-bottom:1px solid var(--line); }
+      @media (max-width:760px) { .top{padding:15px 18px;align-items:flex-start;flex-direction:column;gap:10px}.wrap{padding:30px 18px 48px}.calculator{grid-template-columns:1fr}footer.page-foot{padding:18px;flex-direction:column} }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="../">chem<span>/lab</span></a>
+      <nav aria-label="Разделы">
+        <a href="../">← На главную</a>
+        <a href="../constants/">Константы</a>
+        <a href="../qcd/">КХД</a>
+        <a href="../particles/">Частицы</a>
+        <a href="../standard-model/">Стандартная модель</a>
+        <a class="nav-cta github-link" href="https://github.com/maliqq/chemlab"><svg class="github-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section>
+        <p class="eyebrow">COSMOLOGY / FLAT ΛCDM</p>
+        <h1>Космология <em>ΛCDM</em>.</h1>
+        <p class="lede">Эйнштейн, Фридман и энергетический бюджет Вселенной. 8πG/c⁴ связывает энергию с кривизной; Λc²/3 задаёт ускоренное расширение.</p>
+        <dl class="stats">
+          <div><dt>%%H0%%</dt><dd>H₀, км/с/Мпк</dd></div>
+          <div><dt>%%OM%%</dt><dd>Ω_m</dd></div>
+          <div><dt>%%OL%%</dt><dd>Ω_Λ</dd></div>
+          <div><dt>%%AGE%%</dt><dd>млрд лет</dd></div>
+        </dl>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Уравнения</h2><span>SI</span></div>
+        <div class="equations">
+          <article class="equation"><h2>Эйнштейн</h2><code>G<sub>μν</sub> + Λg<sub>μν</sub> = (8πG/c⁴) T<sub>μν</sub></code></article>
+          <article class="equation"><h2>Фридман</h2><code>H² = 8πGρ/3 + Λc²/3 − kc²/a²</code></article>
+          <article class="equation"><h2>Критическая плотность</h2><code>ρ_c = 3H₀²/(8πG)</code></article>
+          <article class="equation"><h2>Λ из Ω</h2><code>Λ = 3Ω_ΛH₀²/c²</code></article>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Производные значения</h2><span>Planck 2018</span></div>
+        <div class="cards">
+          <dl class="card"><dt>c²</dt><dd>%%C2%% м²/с²</dd></dl>
+          <dl class="card"><dt>8πG/c⁴</dt><dd>%%COEFF%% м·кг⁻¹·с²</dd></dl>
+          <dl class="card"><dt>ρ_c</dt><dd>%%RHO%% кг/м³</dd></dl>
+          <dl class="card"><dt>Λ</dt><dd>%%LAMBDA%% м⁻²</dd></dl>
+          <dl class="card"><dt>Λc²</dt><dd>%%LAMBDAC2%% с⁻²</dd></dl>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Бюджет плотности</h2><span>Ω</span></div>
+        <div class="budget">
+          <div class="bar" aria-label="Доли Ω_Λ, Ω_m, Ω_r">
+            <span class="dark" style="width:68.89%">Ω_Λ 68.89%</span>
+            <span class="matter" style="width:31.11%">Ω_m 31.11%</span>
+            <span class="rad" style="width:0.5%">Ω_r</span>
+          </div>
+          <p>Ω_Λ = %%OL%% · Ω_m = %%OM%% · Ω_r = %%OR%% · Ω_k = 0</p>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Калькулятор</h2><span>плоская ΛCDM</span></div>
+        <div class="calculator">
+          <label>H₀, км/с/Мпк<input id="in-h0" type="number" step="0.01" value="%%H0%%" /></label>
+          <label>Ω_m<input id="in-om" type="number" step="0.001" value="%%OM%%" /></label>
+          <label>Ω_Λ<input id="in-ol" type="number" step="0.001" value="%%OL%%" /></label>
+          <button id="calc" type="button">Пересчитать</button>
+        </div>
+        <div class="outputs">
+          <dl class="card"><dt>H₀, с⁻¹</dt><dd id="out-h0">—</dd></dl>
+          <dl class="card"><dt>ρ_c, кг/м³</dt><dd id="out-rho">—</dd></dl>
+          <dl class="card"><dt>Λ, м⁻²</dt><dd id="out-lambda">—</dd></dl>
+          <dl class="card"><dt>Λc², с⁻²</dt><dd id="out-lambdac2">—</dd></dl>
+          <dl class="card"><dt>Возраст, млрд лет</dt><dd id="out-age">—</dd></dl>
+        </div>
+      </section>
+
+      <div class="links">
+        <a href="../constants/">Все константы →</a>
+        <a href="../qcd/">КХД →</a>
+        <a href="../particles/">Каталог частиц →</a>
+      </div>
+    </main>
+    <footer class="page-foot">
+      <div><strong>chem/lab</strong> · космология</div>
+      <nav><a href="../">chem/lab</a><a href="../constants/">константы</a><a href="../qcd/">КХД</a><a href="https://github.com/maliqq/chemlab">GitHub</a></nav>
+    </footer>
+    <script>
+      const DATA = %%DATA%%;
+      const $ = (id) => document.getElementById(id);
+      const fmt = (value, digits = 4) => value.toExponential(digits);
+      const update = () => {
+        const h0 = Number($('in-h0').value) * 1000 / DATA.mpc;
+        const om = Number($('in-om').value);
+        const ol = Number($('in-ol').value);
+        const orr = DATA.orr;
+        const rho = 3 * h0 * h0 / (8 * Math.PI * DATA.G);
+        const lambda = 3 * ol * h0 * h0 / (DATA.c * DATA.c);
+        const age = (() => {
+          const steps = 600;
+          const low = 1e-5;
+          const high = 1;
+          const step = (high - low) / steps;
+          const f = (a) => 1 / (a * Math.sqrt(Math.max(om * a ** -3 + orr * a ** -4 + ol, 1e-30)));
+          let sum = f(low) + f(high);
+          for (let i = 1; i < steps; i += 1) sum += (i % 2 ? 4 : 2) * f(low + i * step);
+          return (step / 3) * sum / h0 / DATA.year / 1e9;
+        })();
+        $('out-h0').textContent = fmt(h0);
+        $('out-rho').textContent = fmt(rho);
+        $('out-lambda').textContent = fmt(lambda);
+        $('out-lambdac2').textContent = fmt(lambda * DATA.c * DATA.c);
+        $('out-age').textContent = age.toFixed(3);
+      };
+      $('calc').addEventListener('click', update);
+      update();
+    </script>
+  </body>
+</html>
+"""
+
+
+if __name__ == '__main__':
+    main()

@@ -277,6 +277,29 @@ bun run build:standard-model
 
 The page is **https://chemlab.korgoo.kg/standard-model/**.
 
+## Constants, QCD and cosmology
+
+[`constants.yml`](constants.yml) holds CODATA 2018 and Planck 2018 inputs.
+[`constants.py`](constants.py) derives c², 8πG/c⁴, the inverse fine-structure
+constant, ρ_c, Λ, Λc² and the flat-ΛCDM age. The reference page is
+**https://chemlab.korgoo.kg/constants/**.
+
+[`qcd.py`](qcd.py) and [`qcd_page.py`](qcd_page.py) cover the three colour
+charges, the gluon octet, the one-loop running of α_s, the QCD Lagrangian and
+the basic quark/gluon vertices. Page: **https://chemlab.korgoo.kg/qcd/**.
+
+[`cosmology_page.py`](cosmology_page.py) renders the Einstein and Friedmann
+equations, the Planck density budget, derived Λ values and a small flat-ΛCDM
+calculator. Page: **https://chemlab.korgoo.kg/cosmology/**.
+
+```sh
+python3 core/constants.py
+python3 core/constants_page.py
+python3 core/qcd_page.py
+python3 core/cosmology_page.py
+bun run build
+```
+
 ## Rings
 
 Rings are a computed layer, not only a syntax feature. `molecule.py` adds a

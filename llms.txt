@@ -25,6 +25,12 @@ YAML data, not stored twice.
   quark/lepton/gauge/scalar/baryon cards and eight basic Feynman exchanges.
 - [Standard Model](https://chemlab.korgoo.kg/standard-model/): 17 fundamental
   fields in three generations, gauge bosons and the Higgs scalar.
+- [Constants](https://chemlab.korgoo.kg/constants/): α = 1/137, c², G,
+  8πG/c⁴, Λ, H₀ and the critical density.
+- [QCD](https://chemlab.korgoo.kg/qcd/): colour charge, gluon octet, running
+  α_s, QCD Lagrangian and vertices.
+- [Cosmology](https://chemlab.korgoo.kg/cosmology/): Einstein/Friedmann
+  equations, Planck density budget and a flat-ΛCDM calculator.
 - [Source](https://github.com/maliqq/chemlab)
 - [CI](https://github.com/maliqq/chemlab/actions/workflows/ci.yml)
 
@@ -48,6 +54,8 @@ YAML data, not stored twice.
   29 particle records with charge, mass, spin, generation, exotic kind and interactions.
 - [Exchanges](https://raw.githubusercontent.com/maliqq/chemlab/main/core/exchanges.yml):
   eight Feynman diagrams by topology; the page also serves `exchanges.dsl`.
+- [Constants](https://raw.githubusercontent.com/maliqq/chemlab/main/core/constants.yml):
+  CODATA and Planck inputs; derived combinations are calculated in `constants.py`.
 - [Geometry](https://raw.githubusercontent.com/maliqq/chemlab/main/core/geometry.yml):
   atom-centric angles and bond lengths.
 - [Biopolymers](https://raw.githubusercontent.com/maliqq/chemlab/main/core/biopolymers.yml):
@@ -60,7 +68,7 @@ YAML data, not stored twice.
 
 ```sh
 bun install
-bun run test        # 161 Python tests + 7 Bun layout tests
+bun run test        # 176 Python tests + 7 Bun layout tests
 bun run typecheck
 bun run build       # static tree in public/
 ```

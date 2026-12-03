@@ -13,6 +13,9 @@ Standard Model table and a Three.js molecule viewer.
 - Reactions: **https://chemlab.korgoo.kg/reactions/**
 - Particles: **https://chemlab.korgoo.kg/particles/**
 - Standard Model: **https://chemlab.korgoo.kg/standard-model/**
+- Constants: **https://chemlab.korgoo.kg/constants/**
+- QCD: **https://chemlab.korgoo.kg/qcd/**
+- Cosmology: **https://chemlab.korgoo.kg/cosmology/**
 - Source: **https://github.com/maliqq/chemlab**
 
 An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
@@ -44,6 +47,10 @@ core/
   reactions_page.py          reaction catalog page
   particles_page.py          particle catalog and Feynman diagrams
   standard_model_page.py     Standard Model table
+  constants.py               physical constants and derived combinations
+  constants_page.py          constants and equations page
+  qcd.py / qcd_page.py       colour, gluon octet, running coupling, QCD
+  cosmology_page.py          flat ΛCDM page
   geometry.py                atom-centric angles and bond lengths
   biopolymers.py, codons.py  DNA/RNA/protein MVP
   test_*.py                  Python reference tests
