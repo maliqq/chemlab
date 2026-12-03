@@ -86,7 +86,7 @@ HTML_TEMPLATE = """<!doctype html>
       .top nav .nav-menu { position:absolute; top:calc(100% + 9px); left:0; z-index:30; display:grid; min-width:190px; padding:7px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); box-shadow:0 12px 28px rgba(15,28,46,.14); }
       .top nav .nav-menu a { padding:7px 9px; border-bottom:0; white-space:nowrap; }
       .top nav .nav-menu a:hover { background:var(--paper); }
-      @media (max-width:760px) { .top nav .nav-domain{position:static}.top nav .nav-menu{position:static;margin-top:4px;min-width:0;width:100%;box-shadow:none} }
+      @media (max-width:760px) { .top{flex-direction:column;align-items:flex-start}.top nav{width:100%;flex-direction:column;align-items:flex-start;gap:8px}.top nav .nav-domain{position:static;display:block;width:100%}.top nav .nav-menu{position:static;margin-top:4px;min-width:0;width:100%;box-shadow:none} }
 
       .wrap { max-width:1360px; margin:0 auto; padding:42px 28px 64px; }
       .eyebrow { margin:0 0 10px; font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--cobalt); }
