@@ -156,7 +156,7 @@
 ## Epic 10: Nemotron yes/no on protein angle choices (deferred)
 
 **Labels:** `epic`, `ml`, `nemotron`, `NVIDIA`, `protein`, `dihedrals`, `deferred`
-**Status:** заблокировано доставкой Linux-машины с NVIDIA GPU.
+**Status:** NVIDIA box ещё не приехал (2026-12-03); обучение начнём после доставки Linux-машины с GPU.
 
 **Цель:** позже обучить небольшую Nemotron на узкой задаче: по residue/context и предложенному повороту белка отвечать **только yes/no**, допустим ли этот выбор угла, и давать одно короткое объяснение. Это не общий chemistry/physics чат и не свободная генерация, а yes/no-помощник для torsion-редактора («поверни белок»).
 
@@ -177,7 +177,7 @@
 ## Epic 11: Nemotron graph/tree expert (deferred)
 
 **Labels:** `epic`, `ml`, `nemotron`, `NVIDIA`, `graphs`, `trees`, `deferred`
-**Status:** playbook ready, blocked on the Linux/NVIDIA box.
+**Status:** NVIDIA box ещё не приехал (2026-12-03); playbook готов, обучение начнём после доставки.
 **Spec:** [`docs/ml/nemotron-graphs.md`](docs/ml/nemotron-graphs.md)
 
 **Цель:** после подключения Linux-машины обучить Nemotron на graph/tree-куррикулуме и поднять локальный OpenAI-совместимый endpoint, чтобы можно было задавать вопросы про графы, деревья, молекулярные графы, rings/SSSR, parse trees и reaction graphs.

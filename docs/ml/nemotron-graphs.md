@@ -1,10 +1,14 @@
 # Nemotron as a local graph/tree expert
 
-**Status:** playbook ready, blocked on the Linux/NVIDIA machine.
+**Status:** NVIDIA box has **not arrived yet** (2026-12-03). Playbook ready; training starts when the Linux/NVIDIA machine arrives.
 **Scope:** making a local NVIDIA Nemotron checkpoint useful for graph and tree
 questions, especially the graph/tree layer used by chem/lab.
 **Not in scope:** general chemistry chat, a replacement for NetworkX, or an
 authoritative oracle.
+
+> **Hardware status (2026-12-03):** the Linux/NVIDIA box has not arrived yet.
+> No local Nemotron training has been run. When it arrives, start with the
+> connection checklist in §8 and then train.
 
 When the machine is connected, the operator should be able to do two things
 without rediscovering the setup:
@@ -447,7 +451,8 @@ A good answer starts with yes/no, gives one reason, and does not invent edges.
 
 ## 11. Handoff state
 
-Current state: **docs only; no training has been run.**
+Current state: **docs only; no training has been run. The NVIDIA box has not
+arrived yet (2026-12-03); training starts after it arrives.**
 
 When the machine is connected, the operator should:
 
