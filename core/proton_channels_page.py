@@ -25,9 +25,15 @@ def render(entries: list[dict] | None = None) -> str:
     if errors:
         raise ValueError('invalid proton channels:\n' + '\n'.join(errors))
     channel = entries[0]
-    payload = proton_channels.report(channel)
+    rows = [proton_channels.report(entry) for entry in entries]
+    options = ''.join(
+        f'<option value="{index}">{escape(entry["name_ru"])}</option>'
+        for index, entry in enumerate(entries)
+    )
     return (
         HTML_TEMPLATE
+        .replace('%%CHANNELS%%', json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
+        .replace('%%OPTIONS%%', options)
         .replace('%%NAME%%', escape(channel['name_ru']))
         .replace('%%FAMILY%%', escape(channel['family']))
         .replace('%%SELECTIVITY%%', escape(channel['selectivity']))
@@ -39,7 +45,6 @@ def render(entries: list[dict] | None = None) -> str:
         .replace('%%VOLTAGE%%', f"{channel['voltage_mv']:.0f}")
         .replace('%%PH_IN%%', f"{channel['ph_in']:.1f}")
         .replace('%%PH_OUT%%', f"{channel['ph_out']:.1f}")
-        .replace('%%DATA%%', json.dumps(payload, ensure_ascii=False, separators=(',', ':')))
     )
 
 
@@ -111,7 +116,9 @@ HTML_TEMPLATE = """<!doctype html>
       .control { margin-bottom:14px; }
       .control label { display:block; font-family:var(--mono); font-size:9px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
       .control output { float:right; color:var(--ink); }
-      .control input { width:100%; margin-top:6px; accent-color:var(--cobalt); }
+      .control input, .control select { width:100%; margin-top:6px; accent-color:var(--cobalt); }
+      .control select { padding:7px 8px; border:1px solid var(--line); border-radius:2px; background:var(--paper); color:var(--ink); font-family:var(--mono); font-size:11px; }
+      .channel-label { margin:-6px 0 12px; font-family:var(--mono); font-size:10px; line-height:1.5; color:var(--muted); }
       .gate-button { width:100%; min-height:38px; margin-bottom:14px; border:1px solid var(--ink); border-radius:3px; background:var(--ink); color:var(--paper-2); font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
       .gate-button.closed { background:var(--paper-2); color:var(--ink); }
       .readout { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
@@ -238,6 +245,11 @@ HTML_TEMPLATE = """<!doctype html>
 
         <aside class="panel">
           <h2>Управление</h2>
+          <p class="channel-label" id="channel-name">%%NAME%%</p>
+          <div class="control">
+            <label for="channel-select">Запись канала</label>
+            <select id="channel-select">%%OPTIONS%%</select>
+          </div>
           <button id="gate-toggle" class="gate-button" type="button">Канал: открыт</button>
           <div class="control">
             <label for="voltage">Мембранный потенциал <output id="voltage-out">%%VOLTAGE%% мВ</output></label>
@@ -262,11 +274,13 @@ HTML_TEMPLATE = """<!doctype html>
       </div>
 
       <section class="cards">
-        <dl class="card"><dt>Семейство</dt><dd>%%FAMILY%%</dd></dl>
-        <dl class="card"><dt>Селективность</dt><dd>%%SELECTIVITY%%</dd></dl>
-        <dl class="card"><dt>Гейтинг</dt><dd>%%GATING%%</dd></dl>
-        <dl class="card"><dt>Пора / барьер</dt><dd>%%PORE%% Å · %%BARRIER%% мэВ</dd></dl>
+        <dl class="card"><dt>Семейство</dt><dd id="family">%%FAMILY%%</dd></dl>
+        <dl class="card"><dt>Селективность</dt><dd id="selectivity">%%SELECTIVITY%%</dd></dl>
+        <dl class="card"><dt>Гейтинг</dt><dd id="gating">%%GATING%%</dd></dl>
+        <dl class="card"><dt>Пора / барьер</dt><dd><span id="pore">%%PORE%%</span> Å · <span id="barrier">%%BARRIER%%</span> мэВ</dd></dl>
+        <dl class="card"><dt>Проводимость</dt><dd id="conductance">%%CONDUCTANCE%% пС</dd></dl>
       </section>
+      <p class="note" id="channel-note">%%NOTE%%</p>
 
       <section class="explain">
         <article><h3>Hv1</h3><p>Потенциал-зависимый протонный канал плазматической мембраны. Деполяризация и закисление цитоплазмы открывают ворота; ток направлен наружу.</p></article>
@@ -286,12 +300,14 @@ HTML_TEMPLATE = """<!doctype html>
       <nav><a href="../">chem/lab</a><a href="../constants/">константы</a><a href="../particles/">частицы</a><a href="https://github.com/maliqq/chemlab">GitHub</a></nav>
     </footer>
     <script>
-      const DATA = %%DATA%%;
+      const CHANNELS = %%CHANNELS%%;
+      let DATA = CHANNELS[0];
       const PATH = document.getElementById('proton-path');
       const PROTONS = [...document.querySelectorAll('#protons .proton')];
       const LIPIDS = document.getElementById('lipids');
       const gate = document.getElementById('gate');
       const gateButton = document.getElementById('gate-toggle');
+      const channelSelect = document.getElementById('channel-select');
       const voltage = document.getElementById('voltage');
       const phIn = document.getElementById('ph-in');
       const phOut = document.getElementById('ph-out');
@@ -323,6 +339,25 @@ HTML_TEMPLATE = """<!doctype html>
         const pmf = state.voltage - eq;
         return { eq, pmf, energy: pmf * 96.485 / 1000 };
       };
+      const applyChannel = () => {
+        DATA = CHANNELS[Number(channelSelect.value)];
+        state.open = true;
+        state.voltage = DATA.voltage_mv;
+        state.phIn = DATA.ph_in;
+        state.phOut = DATA.ph_out;
+        voltage.value = state.voltage;
+        phIn.value = state.phIn;
+        phOut.value = state.phOut;
+        document.getElementById('channel-name').textContent = DATA.name_ru;
+        document.getElementById('family').textContent = DATA.family;
+        document.getElementById('selectivity').textContent = DATA.selectivity;
+        document.getElementById('gating').textContent = DATA.gating;
+        document.getElementById('pore').textContent = DATA.pore_radius_a.toFixed(1);
+        document.getElementById('barrier').textContent = DATA.barrier_mev.toFixed(0);
+        document.getElementById('conductance').textContent = DATA.conductance_ps.toFixed(2);
+        document.getElementById('channel-note').textContent = DATA.note || '';
+        update();
+      };
       const update = () => {
         const { eq, pmf, energy } = calc();
         const open = state.open;
@@ -344,6 +379,7 @@ HTML_TEMPLATE = """<!doctype html>
       phIn.addEventListener('input', () => { state.phIn = Number(phIn.value); update(); });
       phOut.addEventListener('input', () => { state.phOut = Number(phOut.value); update(); });
       gateButton.addEventListener('click', () => { state.open = !state.open; update(); });
+      channelSelect.addEventListener('change', applyChannel);
 
       const frame = (now) => {
         const dt = Math.min((now - previous) / 1000, 0.05);
