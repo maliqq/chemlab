@@ -190,6 +190,14 @@ HTML_TEMPLATE = """<!doctype html>
       .fate.closed { border-left:3px solid var(--coral); }
       .fate.flat { border-left:3px solid var(--cobalt); }
       .fate.open { border-left:3px solid var(--sage); }
+      .history { margin-top:12px; padding:10px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
+      .history-chart { display:block; width:100%; height:auto; }
+      .history-chart text { font-family:var(--mono); font-size:10px; fill:var(--muted); }
+      .history-chart .grid { stroke:var(--line); stroke-width:.8; }
+      .history-chart .curve { fill:none; stroke:var(--cobalt); stroke-width:2.4; }
+      .history-chart .today { stroke:var(--coral); stroke-dasharray:4 4; stroke-width:1; }
+      .history-chart .today-label { fill:var(--coral); font-size:9px; }
+      .history-chart .axis { fill:var(--muted); }
       .calculator { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:10px; align-items:end; margin-top:12px; padding:15px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
       .calculator label { display:block; font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
       .calculator input { width:100%; margin-top:5px; padding:8px 9px; border:1px solid var(--line); border-radius:2px; background:var(--paper); color:var(--ink); font-family:var(--mono); font-size:12px; }
@@ -260,7 +268,7 @@ HTML_TEMPLATE = """<!doctype html>
             <span class="matter" style="width:31.11%">Ω_m 31.11%</span>
             <span class="rad" style="width:0.5%">Ω_r</span>
           </div>
-          <p>Ω_Λ = %%OL%% · Ω_m = %%OM%% · Ω_r = %%OR%% · Ω_k = 0</p>
+          <p>Ω_Λ = %%OL%% · Ω_m = %%OM%% · Ω_r = %%OR%% · Ω_k = %%OMK%%</p>
         </div>
       </section>
 
@@ -290,7 +298,16 @@ HTML_TEMPLATE = """<!doctype html>
           <dl class="card"><dt>ρ_c, кг/м³</dt><dd id="out-rho">—</dd></dl>
           <dl class="card"><dt>Λ, м⁻²</dt><dd id="out-lambda">—</dd></dl>
           <dl class="card"><dt>Λc², с⁻²</dt><dd id="out-lambdac2">—</dd></dl>
+          <dl class="card"><dt>Ω_k = 1 − Ω_m − Ω_Λ − Ω_r</dt><dd id="out-ok">—</dd></dl>
           <dl class="card"><dt>Возраст, млрд лет</dt><dd id="out-age">—</dd></dl>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>История расширения</h2><span>a(t) из уравнения Фридмана</span></div>
+        <div class="history">
+          <svg id="history-chart" class="history-chart" viewBox="0 0 760 300" role="img" aria-label="Масштабный фактор a(t)"></svg>
+          <p class="note">Численное интегрирование da/dt = H₀ a E(a), где E² = Ω_m a⁻³ + Ω_r a⁻⁴ + Ω_Λ + Ω_k a⁻². Радиация включена; кривые строятся для введённых H₀, Ω_m и Ω_Λ.</p>
         </div>
       </section>
 
@@ -313,6 +330,11 @@ HTML_TEMPLATE = """<!doctype html>
         const om = Number($('in-om').value);
         const ol = Number($('in-ol').value);
         const orr = DATA.orr;
+        const ok = 1 - om - ol - orr;
+        const E = (a) => Math.sqrt(Math.max(
+          om * a ** -3 + orr * a ** -4 + ol + ok * a ** -2,
+          0,
+        ));
         const rho = 3 * h0 * h0 / (8 * Math.PI * DATA.G);
         const lambda = 3 * ol * h0 * h0 / (DATA.c * DATA.c);
         const age = (() => {
@@ -320,7 +342,7 @@ HTML_TEMPLATE = """<!doctype html>
           const low = 1e-5;
           const high = 1;
           const step = (high - low) / steps;
-          const f = (a) => 1 / (a * Math.sqrt(Math.max(om * a ** -3 + orr * a ** -4 + ol, 1e-30)));
+          const f = (a) => 1 / (a * Math.max(E(a), 1e-30));
           let sum = f(low) + f(high);
           for (let i = 1; i < steps; i += 1) sum += (i % 2 ? 4 : 2) * f(low + i * step);
           return (step / 3) * sum / h0 / DATA.year / 1e9;
@@ -329,7 +351,59 @@ HTML_TEMPLATE = """<!doctype html>
         $('out-rho').textContent = fmt(rho);
         $('out-lambda').textContent = fmt(lambda);
         $('out-lambdac2').textContent = fmt(lambda * DATA.c * DATA.c);
+        $('out-ok').textContent = ok.toFixed(4);
         $('out-age').textContent = age.toFixed(3);
+        drawHistory(h0, E, age);
+      };
+
+      const drawHistory = (h0, E, age) => {
+        const svg = $('history-chart');
+        const W = 760, H = 300, L = 58, R = 18, T = 18, B = 36;
+        const steps = 420, a0 = 1e-4, aMax = 1.3;
+        const points = [];
+        let t = 0;
+        let previous = a0;
+        let previousRate = 1 / (previous * Math.max(E(previous), 1e-30));
+        for (let i = 1; i <= steps; i += 1) {
+          const a = a0 + (aMax - a0) * i / steps;
+          const rate = 1 / (a * Math.max(E(a), 1e-30));
+          if (!Number.isFinite(rate) || rate <= 0) break;
+          t += 0.5 * (previousRate + rate) * (a - previous) / h0 / DATA.year / 1e9;
+          if (!Number.isFinite(t)) break;
+          points.push([t, a]);
+          previous = a;
+          previousRate = rate;
+        }
+        if (!points.length) {
+          svg.innerHTML = '<text x="20" y="24">нет решения для этих параметров</text>';
+          return;
+        }
+        const timeMax = Math.max(points[points.length - 1][0], 1e-6);
+        const x = (value) => L + value / timeMax * (W - L - R);
+        const y = (value) => T + (1 - value / aMax) * (H - T - B);
+        const path = points.map((point, index) =>
+          `${index ? 'L' : 'M'}${x(point[0]).toFixed(1)},${y(point[1]).toFixed(1)}`
+        ).join(' ');
+        const grid = [];
+        for (let tick = 0; tick <= 4; tick += 1) {
+          const gx = L + tick / 4 * (W - L - R);
+          const value = timeMax * tick / 4;
+          grid.push(`<line x1="${gx.toFixed(1)}" y1="${T}" x2="${gx.toFixed(1)}" y2="${H - B}" class="grid"/>`);
+          grid.push(`<text x="${gx.toFixed(1)}" y="${H - 16}" text-anchor="middle">${value.toFixed(1)}</text>`);
+        }
+        for (let tick = 0; tick <= 4; tick += 1) {
+          const gy = T + tick / 4 * (H - T - B);
+          const value = aMax * (1 - tick / 4);
+          grid.push(`<line x1="${L}" y1="${gy.toFixed(1)}" x2="${W - R}" y2="${gy.toFixed(1)}" class="grid"/>`);
+          grid.push(`<text x="${L - 7}" y="${(gy + 3).toFixed(1)}" text-anchor="end">${value.toFixed(2)}</text>`);
+        }
+        const todayX = x(age);
+        svg.innerHTML = grid.join('') +
+          `<path d="${path}" class="curve"/>` +
+          `<line x1="${todayX.toFixed(1)}" y1="${T}" x2="${todayX.toFixed(1)}" y2="${H - B}" class="today"/>` +
+          `<text x="${(todayX + 4).toFixed(1)}" y="${T + 12}" class="today-label">сегодня</text>` +
+          `<text x="${W - R}" y="${H - 3}" text-anchor="end">t, млрд лет</text>` +
+          `<text x="14" y="28">a(t)</text>`;
       };
       $('calc').addEventListener('click', update);
       update();

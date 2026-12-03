@@ -19,6 +19,10 @@ class CosmologyPageTest(unittest.TestCase):
         self.assertIn('Λc²/3', self.page)
         self.assertIn('id="calc"', self.page)
         self.assertIn('id="out-age"', self.page)
+        self.assertIn('id="out-ok"', self.page)
+        self.assertIn('id="history-chart"', self.page)
+        self.assertIn('drawHistory', self.page)
+        self.assertIn('ok * a ** -2', self.page)
         self.assertIn('const DATA =', self.page)
         for token in ('%%DATA%%', '%%H0%%', '%%OM%%', '%%OL%%', '%%OR%%', '%%AGE%%', '%%C2%%', '%%COEFF%%', '%%RHO%%', '%%LAMBDA%%', '%%LAMBDAC2%%'):
             self.assertNotIn(token, self.page)
@@ -33,7 +37,8 @@ class CosmologyPageTest(unittest.TestCase):
         self.assertIn('Кривизна и судьба', self.page)
         self.assertIn('Big Crunch', self.page)
         self.assertIn('схлопнутая', self.page)
-        self.assertIn('Ω_k = 0', self.page)
+        self.assertIn('Ω_k = 0.000', self.page)
+        self.assertIn('a(t) из уравнения Фридмана', self.page)
 
     def test_invalid_constants_rejected(self):
         broken = copy.deepcopy(self.entries)
