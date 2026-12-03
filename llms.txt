@@ -3,9 +3,9 @@
 > chem/lab is an open-source molecular systems lab: 118 elements, a
 > graph-first molecule DSL, 96 small molecules plus 5 medicines, a periodic
 > table, a Three.js molecule catalog, 13 balanced reactions with energy in
-> joules and catalysts, a particle catalog with Feynman diagrams and the
-> Standard Model table. Static HTML/JS on top of a Python standard-library data
-> layer.
+> joules and catalysts, a particle catalog with Feynman diagrams, the Standard
+> Model table and a proton-channel MVP. Static HTML/JS on top of a Python
+> standard-library data layer.
 
 The DSL stores molecules as graphs with implicit hydrogens. Formulas, molar
 masses, isotope/shell/Coulomb data and reaction balance are derived from the
@@ -31,6 +31,8 @@ YAML data, not stored twice.
   α_s, QCD Lagrangian and vertices.
 - [Cosmology](https://chemlab.korgoo.kg/cosmology/): Einstein/Friedmann
   equations, Planck density budget and a flat-ΛCDM calculator.
+- [Proton channels](https://chemlab.korgoo.kg/proton-channels/): MVP Hv1
+  membrane schematic, Grotthuss water wire and live voltage/pH driving force.
 - [Source](https://github.com/maliqq/chemlab)
 - [CI](https://github.com/maliqq/chemlab/actions/workflows/ci.yml)
 
@@ -54,6 +56,8 @@ YAML data, not stored twice.
   29 particle records with charge, mass, spin, generation, exotic kind and interactions.
 - [Exchanges](https://raw.githubusercontent.com/maliqq/chemlab/main/core/exchanges.yml):
   eight Feynman diagrams by topology; the page also serves `exchanges.dsl`.
+- [Proton channels](https://raw.githubusercontent.com/maliqq/chemlab/main/core/proton_channels.yml):
+  Hv1 and generic pore records, membrane defaults and gating notes.
 - [Constants](https://raw.githubusercontent.com/maliqq/chemlab/main/core/constants.yml):
   CODATA and Planck inputs; derived combinations are calculated in `constants.py`.
 - [Geometry](https://raw.githubusercontent.com/maliqq/chemlab/main/core/geometry.yml):
@@ -68,7 +72,7 @@ YAML data, not stored twice.
 
 ```sh
 bun install
-bun run test        # 176 Python tests + 9 Bun layout tests
+bun run test        # 183 Python tests + 9 Bun layout tests
 bun run typecheck
 bun run build       # static tree in public/
 ```

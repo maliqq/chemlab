@@ -1,0 +1,30 @@
+# MVP proton-channel record. The membrane is a schematic cross-section;
+# atomistic lipids and internal machines are a later layer.
+channels:
+  - id: "hv1"
+    name: "Hv1 voltage-gated proton channel"
+    name_ru: "Hv1 — потенциал-зависимый протонный канал"
+    family: "voltage-gated proton channel"
+    selectivity: "H⁺"
+    gating: "мембранный потенциал + pH"
+    pore_radius_a: 1.5
+    barrier_mev: 150
+    conductance_ps: 0.1
+    ph_out: 7.4
+    ph_in: 7.2
+    voltage_mv: 40
+    note: "Hv1 extrudes protons; depolarization and intracellular acidification open the gate."
+
+  - id: "generic"
+    name: "Generic proton-conducting pore"
+    name_ru: "Обобщённая протон-проводящая пора"
+    family: "schematic"
+    selectivity: "H⁺ / D⁺"
+    gating: "упрощённая модель"
+    pore_radius_a: 2.0
+    barrier_mev: 100
+    conductance_ps: 1.0
+    ph_out: 7.4
+    ph_in: 7.0
+    voltage_mv: 0
+    note: "A reference pore for comparing driving force and gate state."
