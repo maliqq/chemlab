@@ -20,6 +20,12 @@ class ProtonChannelPageTest(unittest.TestCase):
         self.assertIn('id="gate-toggle"', self.page)
         self.assertIn('id="voltage"', self.page)
         self.assertIn('id="pmf"', self.page)
+        self.assertIn('id="channel-select"', self.page)
+        self.assertIn('id="channel-name"', self.page)
+        self.assertIn('id="channel-note"', self.page)
+        self.assertIn('const CHANNELS', self.page)
+        self.assertIn('Обобщённая протон-проводящая пора', self.page)
+        self.assertEqual(self.page.count('<option'), len(self.entries))
         self.assertIn('Grotthuss', self.page)
         for token in ('%%DATA%%', '%%NAME%%', '%%VOLTAGE%%', '%%PH_IN%%', '%%PH_OUT%%'):
             self.assertNotIn(token, self.page)
