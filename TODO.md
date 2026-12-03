@@ -7,6 +7,7 @@
 ---
 
 ## Epic 0: DSL → Canonical IR → Sci Bridges + Lean 4 Validator (`RFC-0001`)
+
 **Labels:** `epic`, `architecture`, `rfc-0001`, `lean4`, `sci-adapters`
 **Spec:** [`docs/rfc/0001-dsl-ir-bridges-lean4.md`](docs/rfc/0001-dsl-ir-bridges-lean4.md)
 
@@ -23,6 +24,7 @@
 ---
 
 ## Epic 1: Ядро симуляции и математический контракт (`core/math.md`)
+
 **Labels:** `epic`, `core`, `simulation`, `rust-wasm`
 
 **Цель:** Реализовать контракт из `core/math.md` (потенциалы, интегратор и численная устойчивость) и связать его с 3D-каталогом.
@@ -37,6 +39,7 @@
 ---
 
 ## Epic 2: Химия — электроника, стереохимия и сложные графы
+
 **Labels:** `epic`, `chemistry`, `dsl`
 
 **Цель:** Преодолеть текущие ограничения DSL (`core/syntax.md`) и расширить данные элементов (`core/elements.yml`).
@@ -50,6 +53,7 @@
 ---
 
 ## Epic 3: Химия — термодинамика, кинетика, равновесие и электрохимия
+
 **Labels:** `epic`, `chemistry`, `reactions`
 
 **Цель:** Расширить `core/reactions.py` и `core/reactions_page.py` от стехиометрии с одной $\Delta H$ до полноценной химической термодинамики и кинетики.
@@ -63,6 +67,7 @@
 ---
 
 ## Epic 4: Биология — веб-страницы существующих модулей и структурная биохимия
+
 **Labels:** `epic`, `biology`, `biochemistry`
 
 **Цель:** Вывести готовые Python-слои биополимеров в веб-интерфейс и спуститься на атомный уровень для нуклеиновых кислот, белков и липидов.
@@ -77,6 +82,7 @@
 ---
 
 ## Epic 5: Биология — генетика, ферментативная кинетика, метаболизм и физиология
+
 **Labels:** `epic`, `biology`, `metabolism`, `neuro`
 
 **Цель:** Покрыть динамические биологические процессы — от фолдинга РНК и энзимологии до метаболических циклов и клеточной электрофизиологии.
@@ -90,6 +96,7 @@
 ---
 
 ## Epic 6: Физика — классическая механика, термодинамика, электродинамика и СТО/ОТО
+
 **Labels:** `epic`, `physics`, `simulation`
 
 **Цель:** Закрыть фундаментальные разделы классической, статистической и релятивистской физики (сейчас из них есть только эффект Джанибекова и статические уравнения Максвелла).
@@ -103,6 +110,7 @@
 ---
 
 ## Epic 7: Физика — квантовая механика, ядерная физика, ФЭЧ и конденсированное состояние
+
 **Labels:** `epic`, `physics`, `quantum`, `particles`
 
 **Цель:** Углубить квантовый, ядерный и субатомный слои и связать их с таблицей элементов и КХД.
@@ -117,6 +125,7 @@
 ---
 
 ## Epic 8: Космология и астрофизика (`core/cosmology_page.py`)
+
 **Labels:** `epic`, `cosmology`, `astrophysics`
 
 **Цель:** Расширить страницу $\Lambda$CDM до полной наблюдательной космологии, тепловой истории Вселенной и астрофизического синтеза элементов.
@@ -131,6 +140,7 @@
 ---
 
 ## Epic 9: Фармакология и медицинская химия (`core/farm.yml`, ADME, PK/PD)
+
 **Labels:** `epic`, `pharma`, `chemistry`, `biology`, `education`
 
 **Цель:** Развить фармакологический трек от 5 базовых лекарств в `core/farm.yml` до полноценной учебной лаборатории по медицинской химии и фармакокинетике.
@@ -144,6 +154,7 @@
 ---
 
 ## Epic 10: Nemotron yes/no on protein angle choices (deferred)
+
 **Labels:** `epic`, `ml`, `nemotron`, `NVIDIA`, `protein`, `dihedrals`, `deferred`
 **Status:** заблокировано доставкой Linux-машины с NVIDIA GPU.
 
@@ -160,3 +171,23 @@
 - [ ] **Задокументировать в `docs/ml/nemotron-angles.md`**: железо, команды, конфиг, результаты, ограничения.
 - [ ] **Не коммитить веса**: в git только код, данные, конфиги и отчёт; адаптеры и чекпойнты остаются на Linux-машине.
 - [ ] **Не деплоить модель**: подключение к 3D torsion UI (Slice 4A, #68) — только после отдельного eval и review.
+
+---
+
+## Epic 11: Nemotron graph/tree expert (deferred)
+
+**Labels:** `epic`, `ml`, `nemotron`, `NVIDIA`, `graphs`, `trees`, `deferred`
+**Status:** playbook ready, blocked on the Linux/NVIDIA box.
+**Spec:** [`docs/ml/nemotron-graphs.md`](docs/ml/nemotron-graphs.md)
+
+**Цель:** после подключения Linux-машины обучить Nemotron на graph/tree-куррикулуме и поднять локальный OpenAI-совместимый endpoint, чтобы можно было задавать вопросы про графы, деревья, молекулярные графы, rings/SSSR, parse trees и reaction graphs.
+
+- [ ] **Дождаться Linux/NVIDIA**: зафиксировать GPU, VRAM, драйвер, CUDA, PyTorch.
+- [ ] **Проверить checkpoint**: точный Nemotron checkpoint/tokenizer, smoke-test forward + optimizer step.
+- [ ] **Собрать graph/tree dataset**: yes/no, traces, counterexamples, chem/lab molecular graphs; split by family, не random rows.
+- [ ] **Добавить executable validators**: проверять деревья/пути/циклы/rings, а не только текстовые ответы.
+- [ ] **SFT/LoRA/QLoRA**: выбрать режим под VRAM, сохранить adapter, config, seed и logs.
+- [ ] **Evaluated**: exact yes/no accuracy, false-yes rate, trace validity, abstention, unseen graph families.
+- [ ] **Поднять vLLM endpoint**: base + LoRA, localhost only; проверить `curl` и Python client.
+- [ ] **Записать результаты** в `docs/ml/nemotron-graphs-results.md`.
+- [ ] **Не коммитить веса** и не подключать модель к сайту до отдельного eval/review.
