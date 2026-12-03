@@ -143,17 +143,20 @@
 
 ---
 
-## Epic 10: Локальное обучение Nemotron (deferred)
-**Labels:** `epic`, `ml`, `nemotron`, `NVIDIA`, `deferred`
+## Epic 10: Nemotron yes/no on protein angle choices (deferred)
+**Labels:** `epic`, `ml`, `nemotron`, `NVIDIA`, `protein`, `dihedrals`, `deferred`
 **Status:** заблокировано доставкой Linux-машины с NVIDIA GPU.
 
-**Цель:** позже обучить локальную «небольшую» модель Nemotron на учебных chemistry/physics yes/no вопросах с короткими объяснениями и сравнить её с dependency-free baseline. Модель не деплоится на сайт; это локальный эксперимент на отдельной машине.
+**Цель:** позже обучить небольшую Nemotron на узкой задаче: по residue/context и предложенному повороту белка отвечать **только yes/no**, допустим ли этот выбор угла, и давать одно короткое объяснение. Это не общий chemistry/physics чат и не свободная генерация, а yes/no-помощник для torsion-редактора («поверни белок»).
 
-- [ ] **Дождаться Linux-машины с NVIDIA GPU**: зафиксировать модель GPU, VRAM, драйвер, CUDA и версию PyTorch.
-- [ ] **Собрать окружение**: Python 3.12, CUDA PyTorch, `transformers`, `peft`/`trl`; `bitsandbytes` только если нужен QLoRA.
-- [ ] **Курировать датасет chemistry/physics yes/no + clear answers**: train/eval split, баланс по домену и ответу, provenance и запрет утечки eval в train.
-- [ ] **Добавить stdlib baseline**: naive Bayes / keyword-модель как «тупой» ориентир, чтобы измерять реальный прирост от SFT/LoRA.
-- [ ] **Выбрать режим обучения под VRAM**: полный SFT, LoRA или QLoRA; зафиксировать базовую модель Nemotron, seed, конфиг и логи loss.
-- [ ] **Оценить качество**: exact yes/no accuracy, per-domain breakdown, calibration/abstention, adversarial и held-out наборы.
-- [ ] **Задокументировать в `docs/ml/nemotron.md`**: железо, команды, конфиг, результаты, ограничения и почему yes/no-модель нельзя считать оракулом.
-- [ ] **Не коммитить веса модели**: в git только код, данные, конфиги и отчёты; адаптеры и чекпойнты остаются на Linux-машине.
+- [ ] **Дождаться Linux-машины с NVIDIA GPU**: зафиксировать GPU, VRAM, драйвер, CUDA и версию PyTorch.
+- [ ] **Зафиксировать схему примера**: `protein`, `residue`, `dihedral` (`phi`/`psi`/`omega`/`chi1`), `current_deg`, `proposed_deg`, `context`, `allowed_ranges`, `label` (`yes`/`no`), `reason`.
+- [ ] **Покрыть только выбор углов**: α/β/PPII/left-α области для φ/ψ; ω = 180° (trans) vs X-Pro cis; χ₁-ротамеры −60°/+60°/180°; steric clash; ось вращения должна быть нециклической связью; длины связей и валентные углы при повороте сохраняются.
+- [ ] **Сбалансировать yes/no**: добавить трудные отрицательные примеры у границ разрешённых областей, а не только очевидные.
+- [ ] **Разделить train/eval по белкам/остаткам**, а не случайными строками, чтобы не было утечки.
+- [ ] **Добавить stdlib baseline**: lookup по allowed ranges / keyword как «тупой» ориентир.
+- [ ] **SFT/LoRA на Nemotron**: промпт вида «Residue … current φ … proposed … Is this a valid rotation? Answer yes/no and one sentence»; выбрать режим под VRAM.
+- [ ] **Оценить**: exact yes/no accuracy, per-dihedral/per-region breakdown, false-yes rate на steric clash, calibration/abstention и held-out proteins.
+- [ ] **Задокументировать в `docs/ml/nemotron-angles.md`**: железо, команды, конфиг, результаты, ограничения.
+- [ ] **Не коммитить веса**: в git только код, данные, конфиги и отчёт; адаптеры и чекпойнты остаются на Linux-машине.
+- [ ] **Не деплоить модель**: подключение к 3D torsion UI (Slice 4A, #68) — только после отдельного eval и review.
