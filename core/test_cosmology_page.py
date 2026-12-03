@@ -30,6 +30,10 @@ class CosmologyPageTest(unittest.TestCase):
         self.assertIn('13.786', self.page)
         self.assertIn('Ω_Λ 68.89%', self.page)
         self.assertIn('Ω_m 31.11%', self.page)
+        self.assertIn('Кривизна и судьба', self.page)
+        self.assertIn('Big Crunch', self.page)
+        self.assertIn('схлопнутая', self.page)
+        self.assertIn('Ω_k = 0', self.page)
 
     def test_invalid_constants_rejected(self):
         broken = copy.deepcopy(self.entries)

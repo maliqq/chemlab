@@ -158,13 +158,19 @@ HTML_TEMPLATE = """<!doctype html>
       .planck dl div { padding:8px 10px; border:1px solid var(--line); background:var(--paper-2); }
       .planck dt { font-family:var(--mono); font-size:8px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
       .planck dd { margin:4px 0 0; font-family:var(--mono); font-size:11px; overflow-wrap:anywhere; }
+      .dimensions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:12px; }
+      .dimension-card { padding:14px; border:1px solid var(--line); border-top:3px solid var(--cobalt); border-radius:3px; background:var(--paper-2); }
+      .dimension-card h3 { margin:0 0 9px; font-family:var(--display); font-size:21px; letter-spacing:-.02em; }
+      .dimension-card ul { margin:0; padding:0; list-style:none; }
+      .dimension-card li { padding:3px 0; border-bottom:1px dotted var(--line); font-size:11px; color:var(--muted); }
+      .dimension-card code { font-family:var(--mono); font-size:10px; color:var(--ink); }
       .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
       .links a { padding:9px 12px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; }
       .links a:hover { border-color:var(--ink); }
       footer.page-foot { max-width:1360px; margin:0 auto; padding:22px 28px 40px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:18px; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
       footer.page-foot nav { display:flex; gap:18px; }
       footer.page-foot a { text-decoration:none; border-bottom:1px solid var(--line); }
-      @media (max-width:900px) { .planck{grid-template-columns:1fr} }
+      @media (max-width:900px) { .planck{grid-template-columns:1fr}.dimensions{grid-template-columns:1fr} }
       @media (max-width:760px) { .top{padding:15px 18px;align-items:flex-start;flex-direction:column;gap:10px}.wrap{padding:30px 18px 48px}footer.page-foot{padding:18px;flex-direction:column} }
     </style>
   </head>
@@ -207,6 +213,48 @@ HTML_TEMPLATE = """<!doctype html>
           <div><dt>Планковская длина</dt><dd>l<sub>P</sub> = √(ħG/c³) = %%PLANCK_L%% м</dd></div>
           <div><dt>Планковское время</dt><dd>t<sub>P</sub> = l<sub>P</sub>/c = %%PLANCK_T%% с</dd></div>
         </dl>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Размерности</h2><span>[L M T I Θ N J]</span></div>
+        <div class="dimensions">
+          <article class="dimension-card">
+            <h3>Базовые</h3>
+            <ul>
+              <li><code>[L]</code> длина</li>
+              <li><code>[M]</code> масса</li>
+              <li><code>[T]</code> время</li>
+              <li><code>[I]</code> сила тока</li>
+              <li><code>[Θ]</code> температура</li>
+              <li><code>[N]</code> количество вещества</li>
+              <li><code>[J]</code> сила света</li>
+            </ul>
+          </article>
+          <article class="dimension-card">
+            <h3>Производные</h3>
+            <ul>
+              <li>скорость <code>L T⁻¹</code></li>
+              <li>ускорение <code>L T⁻²</code></li>
+              <li>сила <code>M L T⁻²</code></li>
+              <li>энергия <code>M L² T⁻²</code></li>
+              <li>заряд <code>I T</code></li>
+              <li>потенциал <code>M L² T⁻³ I⁻¹</code></li>
+            </ul>
+          </article>
+          <article class="dimension-card">
+            <h3>Постоянные</h3>
+            <ul>
+              <li><code>c</code> — <code>L T⁻¹</code></li>
+              <li><code>G</code> — <code>M⁻¹ L³ T⁻²</code></li>
+              <li><code>ħ</code> — <code>M L² T⁻¹</code></li>
+              <li><code>e</code> — <code>I T</code></li>
+              <li><code>α</code> — <code>1</code> (безразмерная)</li>
+              <li><code>Λ</code> — <code>L⁻²</code></li>
+              <li><code>8πG/c⁴</code> — <code>M⁻¹ L⁻¹ T²</code></li>
+            </ul>
+          </article>
+        </div>
+        <p class="note">Обе части физического уравнения имеют одну размерность; аргументы экспонент, синусов и логарифмов безразмерны. В планковских единицах c = G = ħ = 1, поэтому длина, время и масса выражаются друг через друга.</p>
       </section>
 
       <section class="equations">

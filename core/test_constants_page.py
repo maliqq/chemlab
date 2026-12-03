@@ -32,6 +32,10 @@ class ConstantsPageTest(unittest.TestCase):
         self.assertIn('Планковское время', self.page)
         self.assertIn('l<sub>P</sub>', self.page)
         self.assertIn('t<sub>P</sub>', self.page)
+        self.assertIn('Размерности', self.page)
+        self.assertIn('[L]', self.page)
+        self.assertIn('M⁻¹ L³ T⁻²', self.page)
+        self.assertIn('безразмерная', self.page)
 
     def test_links(self):
         self.assertIn('href="../qcd/"', self.page)

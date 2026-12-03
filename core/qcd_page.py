@@ -105,6 +105,41 @@ def _qcd_diagram(kind: str) -> str:
     )
 
 
+
+def _confinement_svg(mode: str) -> str:
+    if mode == 'tube':
+        body = (
+            '<circle cx="62" cy="95" r="13" class="quark"/><text x="62" y="100" text-anchor="middle">q</text>'
+            '<circle cx="298" cy="95" r="13" class="antiquark"/><text x="298" y="100" text-anchor="middle">q̄</text>'
+            '<path d="M75,88 C130,60 230,60 285,88" class="flux"/>'
+            '<path d="M75,95 C130,72 230,72 285,95" class="flux"/>'
+            '<path d="M75,102 C130,84 230,84 285,102" class="flux"/>'
+            '<line x1="42" y1="95" x2="18" y2="95" class="pull"/>'
+            '<line x1="318" y1="95" x2="342" y2="95" class="pull"/>'
+            '<text x="180" y="52" text-anchor="middle">V(r) ≈ σr</text>'
+            '<text x="180" y="158" text-anchor="middle" class="muted">натяжение струны</text>'
+        )
+    else:
+        body = (
+            '<circle cx="45" cy="70" r="11" class="quark"/><text x="45" y="74" text-anchor="middle">q</text>'
+            '<circle cx="215" cy="70" r="11" class="antiquark"/><text x="215" y="74" text-anchor="middle">q̄</text>'
+            '<circle cx="270" cy="120" r="11" class="quark"/><text x="270" y="124" text-anchor="middle">q</text>'
+            '<circle cx="330" cy="120" r="11" class="antiquark"/><text x="330" y="124" text-anchor="middle">q̄</text>'
+            '<path d="M56,67 C110,55 160,55 204,67" class="flux"/>'
+            '<path d="M56,73 C110,64 160,64 204,73" class="flux"/>'
+            '<path d="M226,76 C245,90 255,100 263,111" class="flux"/>'
+            '<path d="M278,124 C295,124 315,124 318,124" class="flux"/>'
+            '<text x="180" y="158" text-anchor="middle" class="muted">струна рвётся → адроны</text>'
+        )
+    return (
+        '<figure class="conf-figure"><svg viewBox="0 0 360 180" role="img" '
+        f'aria-label="{mode} confinement">'
+        '<defs><marker id="conf-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">'
+        '<path d="M0,0 L8,4 L0,8 z" fill="#0f1c2e"/></marker></defs>'
+        + body +
+        '</svg></figure>'
+    )
+
 def render() -> str:
     values = constants.index()
     alpha = constants.value(values, 'alpha_s_mz')
@@ -123,6 +158,7 @@ def render() -> str:
         .replace('%%GLUONS%%', gluons)
         .replace('%%CHART%%', _chart())
         .replace('%%DIAGRAMS%%', diagrams)
+        .replace('%%CONFINEMENT%%', '<div class="conf-figures">' + _confinement_svg('tube') + _confinement_svg('break') + '</div>')
         .replace('%%ALPHA%%', f'{alpha:.4f}')
         .replace('%%MZ%%', f'{mz:.3f}')
         .replace('%%LAMBDA%%', f'{lam:.0f}')
@@ -196,12 +232,29 @@ HTML_TEMPLATE = """<!doctype html>
       .diagram svg { display:block; width:100%; height:auto; }
       .diagram svg text { font-family:var(--mono); font-size:11px; fill:var(--ink); }
       .diagram figcaption { margin-top:6px; font-family:var(--mono); font-size:9px; letter-spacing:.06em; color:var(--muted); }
+      .confinement { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:12px; }
+      .conf-copy { padding:16px 18px; border:1px solid var(--line); border-left:4px solid var(--sage); border-radius:3px; background:var(--paper-2); }
+      .conf-copy h3 { margin:0 0 8px; font-family:var(--display); font-size:24px; letter-spacing:-.02em; }
+      .conf-copy p { margin:0 0 10px; font-size:12px; line-height:1.55; color:var(--muted); }
+      .conf-copy .flux-eq { padding:9px 10px; border:1px dashed var(--line); font-family:var(--mono); font-size:12px; color:var(--ink); }
+      .conf-facts { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; }
+      .conf-facts span { padding:6px 7px; border:1px solid var(--line); font-family:var(--mono); font-size:9px; color:var(--muted); }
+      .conf-figures { display:grid; gap:8px; }
+      .conf-figure { margin:0; padding:8px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
+      .conf-figure svg { display:block; width:100%; height:auto; }
+      .conf-figure svg text { font-family:var(--mono); font-size:11px; fill:var(--ink); }
+      .conf-figure svg .muted { fill:var(--muted); font-size:9px; }
+      .conf-figure svg .quark { fill:#dce3ef; stroke:#9aa8b8; stroke-width:1.5; }
+      .conf-figure svg .antiquark { fill:#f3d5d7; stroke:#c98f94; stroke-width:1.5; }
+      .conf-figure svg .flux { fill:none; stroke:var(--sage); stroke-width:2; }
+      .conf-figure svg .pull { fill:none; stroke:var(--ink); stroke-width:1.2; marker-end:url(#conf-arrow); }
       .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
       .links a { padding:9px 12px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; }
       .links a:hover { border-color:var(--ink); }
       footer.page-foot { max-width:1360px; margin:0 auto; padding:22px 28px 40px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:18px; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
       footer.page-foot nav { display:flex; gap:18px; }
       footer.page-foot a { text-decoration:none; border-bottom:1px solid var(--line); }
+      @media (max-width:900px) { .confinement{grid-template-columns:1fr} }
       @media (max-width:760px) { .top{padding:15px 18px;align-items:flex-start;flex-direction:column;gap:10px}.wrap{padding:30px 18px 48px}.colors{grid-template-columns:1fr}footer.page-foot{padding:18px;flex-direction:column} }
     </style>
   </head>
@@ -258,6 +311,19 @@ HTML_TEMPLATE = """<!doctype html>
       <section class="group">
         <div class="group-head"><h2>Вершины</h2><span>build-time SVG</span></div>
         <div class="diagrams">%%DIAGRAMS%%</div>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Конфайнмент</h2><span>почему нет свободных кварков</span></div>
+        <div class="confinement">
+          <div class="conf-copy">
+            <h3>Цветовая струна</h3>
+            <p>При удалении кварка энергия цветового поля растёт линейно, а не падает как кулоновская. На масштабе около 1 фм струна рвётся рождением новой q q̄-пары, и наблюдаются адроны, а не свободные кварки.</p>
+            <div class="flux-eq">V(r) = −4α_s/(3r) + σr</div>
+            <div class="conf-facts"><span>σ ≈ 0.9 ГэВ/фм</span><span>r_conf ≈ 1 фм</span><span>Λ_QCD ≈ 200 МэВ</span><span>адронизация</span></div>
+          </div>
+          %%CONFINEMENT%%
+        </div>
       </section>
 
       <div class="links">
