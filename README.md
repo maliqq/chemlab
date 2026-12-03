@@ -18,6 +18,7 @@ Standard Model table and a Three.js molecule viewer.
 - Cosmology: **https://chemlab.korgoo.kg/cosmology/**
 - Proton channels: **https://chemlab.korgoo.kg/proton-channels/**
 - Proteins and prions: **https://chemlab.korgoo.kg/proteins/**
+- Pharma: **https://chemlab.korgoo.kg/pharma/**
 - Maxwell: **https://chemlab.korgoo.kg/maxwell/**
 - Neutrino oscillations: **https://chemlab.korgoo.kg/neutrinos/**
 - Source: **https://github.com/maliqq/chemlab**
@@ -59,6 +60,8 @@ core/
   proton_channels_page.py    MVP membrane/proton-channel page
   proteins.py                simple proteins, hemoglobin Hill curve, prion states
   proteins_page.py           proteins, hemoglobin and prion page
+  pharma.py                  pKa, Hill response and chiral-drug data
+  pharma_page.py             pKa, dose–effect and chirality page
   maxwell_page.py            Maxwell equations and EM wave
   neutrinos.py               PMNS mixing and oscillation probability
   neutrinos_page.py          neutrino-oscillation schematic
