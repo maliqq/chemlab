@@ -326,9 +326,11 @@ constant, ρ_c, Λ, Λc² and the flat-ΛCDM age. The reference page is
 charges, the gluon octet, two-loop α_s running with c/b/t thresholds, the QCD Lagrangian and
 the basic quark/gluon vertices. Page: **https://chemlab.korgoo.kg/qcd/**.
 
+[`cosmology.py`](cosmology.py) implements H(z), comoving/luminosity/angular
+distances, lookback time, distance modulus and the comoving horizon;
 [`cosmology_page.py`](cosmology_page.py) renders the Einstein and Friedmann
-equations, the Planck density budget, derived Λ values and a small flat-ΛCDM
-calculator. Page: **https://chemlab.korgoo.kg/cosmology/**.
+equations, the Planck density budget, curvature, the Friedmann a(t) chart and a
+redshift-observables calculator. Page: **https://chemlab.korgoo.kg/cosmology/**.
 
 ```sh
 python3 core/constants.py
