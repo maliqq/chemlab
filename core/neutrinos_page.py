@@ -27,11 +27,18 @@ def _chart() -> str:
     plot_h = height - top - bottom
     x = lambda value: left + value / x_max * plot_w
     y = lambda value: top + (1 - value) * plot_h
-    points = neutrinos.curve(x_max, 1.0, 180)
-    path = ' '.join(
-        ('M' if index == 0 else 'L') + f'{x(l):.1f},{y(p):.1f}'
-        for index, (l, p) in enumerate(points)
+    curves = (
+        ('normal', neutrinos.curve(x_max, 1.0, 180, hierarchy='normal'), 'curve'),
+        ('inverted', neutrinos.curve(x_max, 1.0, 180, hierarchy='inverted'), 'curve inverted'),
+        ('matter', neutrinos.curve(x_max, 1.0, 180, hierarchy='normal', matter=True, density_g_cm3=3.0), 'curve matter'),
     )
+    paths = []
+    for label, points, klass in curves:
+        path = ' '.join(
+            ('M' if index == 0 else 'L') + f'{x(l):.1f},{y(p):.1f}'
+            for index, (l, p) in enumerate(points)
+        )
+        paths.append(f'<path d="{path}" class="{klass}"/>')
     grid = []
     for value in (0, 200, 400, 600, 800, 1000, 1200):
         gx = x(value)
@@ -44,11 +51,14 @@ def _chart() -> str:
     marker_x = x(295)
     return (
         f'<svg id="osc-chart" class="chart" viewBox="0 0 {width} {height}" role="img" '
-        'aria-label="Вероятность νμ → ντ в зависимости от L/E">'
+        'aria-label="Вероятность νμ → ντ в зависимости от L/E: normal, inverted и MSW">'
         + ''.join(grid)
-        + f'<path d="{path}" class="curve"/>'
+        + ''.join(paths)
         + f'<line id="marker" x1="{marker_x:.1f}" y1="{top}" x2="{marker_x:.1f}" y2="{height-bottom}" class="marker"/>'
         + f'<text x="{marker_x+5:.1f}" y="{top+14}" class="marker-label">L = 295 км</text>'
+        + '<text x="20" y="14" class="legend normal-label">normal</text>'
+        + '<text x="88" y="14" class="legend inverted-label">inverted</text>'
+        + '<text x="175" y="14" class="legend matter-label">MSW 3 г/см³</text>'
         + f'<text x="{width-right}" y="{height-4}" text-anchor="end">L/E, км/ГэВ</text>'
         + '</svg>'
     )
@@ -72,9 +82,7 @@ def _matrix() -> str:
 
 def render() -> str:
     m = neutrinos.MIXING
-    p_at_295 = neutrinos.oscillation_probability(
-        m['dm31_eV2'], m['theta23_deg'], 295, 1
-    )
+    p_at_295 = neutrinos.three_flavour_probability('mu', 'tau', 295, 1)
     return (
         HTML_TEMPLATE
         .replace('%%MATRIX%%', _matrix())
@@ -87,8 +95,12 @@ def render() -> str:
         .replace('%%DCP%%', f"{m['delta_cp_deg']:.0f}")
         .replace('%%P295%%', f'{p_at_295:.3f}')
         .replace('%%PROB%%', f'{p_at_295:.3f}')
+        .replace('%%DM21_JS%%', str(m['dm21_eV2']))
         .replace('%%DM31_JS%%', str(m['dm31_eV2']))
+        .replace('%%TH12_JS%%', str(m['theta12_deg']))
+        .replace('%%TH13_JS%%', str(m['theta13_deg']))
         .replace('%%TH23_JS%%', str(m['theta23_deg']))
+        .replace('%%DCP_JS%%', str(m['delta_cp_deg']))
     )
 
 
@@ -166,11 +178,18 @@ HTML_TEMPLATE = """<!doctype html>
       .chart text { font-family:var(--mono); font-size:10px; fill:var(--muted); }
       .chart .grid { stroke:var(--line); stroke-width:.8; }
       .chart .curve { fill:none; stroke:var(--cobalt); stroke-width:2.5; }
+      .chart .curve.inverted { stroke:var(--coral); stroke-dasharray:5 4; }
+      .chart .curve.matter { stroke:var(--sage); stroke-width:1.8; stroke-dasharray:2 3; }
+      .chart .legend { font-size:9px; }
+      .chart .normal-label { fill:var(--cobalt); }
+      .chart .inverted-label { fill:var(--coral); }
+      .chart .matter-label { fill:var(--sage); }
       .chart .marker { stroke:var(--coral); stroke-dasharray:4 4; stroke-width:1; }
       .chart .marker-label { fill:var(--coral); }
       .controls { display:flex; gap:12px; align-items:end; margin-top:10px; padding:12px; border:1px solid var(--line); background:var(--paper-2); }
       .controls label { flex:1; font-family:var(--mono); font-size:9px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
-      .controls input { width:100%; margin-top:5px; accent-color:var(--cobalt); }
+      .controls input, .controls select { width:100%; margin-top:5px; accent-color:var(--cobalt); }
+      .controls select { padding:7px 8px; border:1px solid var(--line); border-radius:2px; background:var(--paper); color:var(--ink); font-family:var(--mono); font-size:11px; }
       .controls output { float:right; color:var(--ink); }
       .controls strong { font-family:var(--display); font-size:28px; color:var(--cobalt); }
       .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:9px; margin-top:12px; }
@@ -245,9 +264,9 @@ HTML_TEMPLATE = """<!doctype html>
         <div class="layout">
           <div class="matrix-wrap">%%MATRIX%%</div>
           <div class="formula">
-            <h2>Двухфлейворная вероятность</h2>
-            <p><code>P(νμ → ντ) = sin²(2θ₂₃) · sin²(1.267 Δm²₃₁ L / E)</code></p>
-            <p class="note">L — км, E — ГэВ, Δm² — эВ². В модели нет материи и CP-фазы; это учебная схема.</p>
+            <h2>Трёхфлейворная вероятность</h2>
+            <p><code>P(νμ → ντ) = |Σ_i U_τi U*_μi exp(−i 1.267 Δm²_i1 L / E)|²</code></p>
+            <p class="note">L — км, E — ГэВ, Δm² — эВ². Учтены θ₁₂, θ₁₃, θ₂₃, δ_CP, Δm²₂₁ и Δm²₃₁. Кривая MSW — постоянная плотность 3 г/см³, Y_e = 0.5; это учебная модель, не фит эксперимента.</p>
           </div>
         </div>
       </section>
@@ -259,6 +278,7 @@ HTML_TEMPLATE = """<!doctype html>
           <div class="controls">
             <label>L, км <output id="L-out">295</output><input id="L" type="range" min="0" max="1200" step="5" value="295" /></label>
             <label>E, ГэВ <output id="E-out">1.0</output><input id="E" type="range" min="0.2" max="5" step="0.1" value="1" /></label>
+            <label>Иерархия<select id="hierarchy"><option value="normal">normal</option><option value="inverted">inverted</option></select></label>
             <div><span class="eyebrow">P(νμ → ντ)</span><strong id="P">%%PROB%%</strong></div>
           </div>
         </div>
@@ -289,21 +309,61 @@ HTML_TEMPLATE = """<!doctype html>
       <nav><a href="../">chem/lab</a><a href="../particles/">частицы</a><a href="../constants/">константы</a><a href="https://github.com/maliqq/chemlab">GitHub</a></nav>
     </footer>
     <script>
-      const DATA = { dm31: %%DM31_JS%%, theta23: %%TH23_JS%% };
+      const DATA = {
+        th12: %%TH12_JS%%, th13: %%TH13_JS%%, th23: %%TH23_JS%%,
+        dcp: %%DCP_JS%%, dm21: %%DM21_JS%%, dm31: %%DM31_JS%%,
+      };
+      const c = (re, im = 0) => ({ re, im });
+      const add = (a, b) => c(a.re + b.re, a.im + b.im);
+      const mul = (a, b) => c(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+      const abs2 = (a) => a.re * a.re + a.im * a.im;
+      const expi = (x) => c(Math.cos(x), Math.sin(x));
+      const conj = (a) => c(a.re, -a.im);
+      const deg = Math.PI / 180;
+      const pmns = () => {
+        const t12 = DATA.th12 * deg, t13 = DATA.th13 * deg, t23 = DATA.th23 * deg;
+        const d = DATA.dcp * deg;
+        const c12 = Math.cos(t12), s12 = Math.sin(t12);
+        const c13 = Math.cos(t13), s13 = Math.sin(t13);
+        const c23 = Math.cos(t23), s23 = Math.sin(t23);
+        const e = c(Math.cos(d), Math.sin(d));
+        return [
+          [c(c12 * c13), c(s12 * c13), mul(c(s13), conj(e))],
+          [c(-s12 * c23 - c12 * s23 * s13 * e.re, -c12 * s23 * s13 * e.im),
+           c(c12 * c23 - s12 * s23 * s13 * e.re, -s12 * s23 * s13 * e.im),
+           c(s23 * c13)],
+          [c(s12 * s23 - c12 * c23 * s13 * e.re, -c12 * c23 * s13 * e.im),
+           c(-c12 * s23 - s12 * c23 * s13 * e.re, -s12 * c23 * s13 * e.im),
+           c(c23 * c13)],
+        ];
+      };
+      const probability = (l, e, hierarchy) => {
+        const u = pmns();
+        const mass = hierarchy === 'inverted'
+          ? [0, DATA.dm21, -DATA.dm31]
+          : [0, DATA.dm21, DATA.dm31];
+        let amplitude = c(0);
+        for (let i = 0; i < 3; i += 1) {
+          const phase = -1.267 * mass[i] * l / e;
+          amplitude = add(amplitude, mul(mul(u[1][i], conj(u[2][i])), expi(phase)));
+        }
+        return abs2(amplitude);
+      };
       const L = document.getElementById('L');
       const E = document.getElementById('E');
+      const hierarchy = document.getElementById('hierarchy');
       const P = document.getElementById('P');
       const update = () => {
         const l = Number(L.value);
         const e = Number(E.value);
-        const phase = 1.267 * DATA.dm31 * l / e;
-        const probability = Math.sin(2 * DATA.theta23 * Math.PI / 180) ** 2 * Math.sin(phase) ** 2;
+        const prob = probability(l, e, hierarchy.value);
         document.getElementById('L-out').textContent = String(l);
         document.getElementById('E-out').textContent = e.toFixed(1);
-        P.textContent = probability.toFixed(3);
+        P.textContent = prob.toFixed(3);
       };
       L.addEventListener('input', update);
       E.addEventListener('input', update);
+      hierarchy.addEventListener('change', update);
       update();
     </script>
   </body>

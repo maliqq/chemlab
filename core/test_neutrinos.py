@@ -15,6 +15,36 @@ class NeutrinoTest(unittest.TestCase):
                 sum(abs(matrix[row][column]) ** 2 for row in range(3)), 1, places=10
             )
 
+    def test_three_flavour_unitarity(self):
+        for hierarchy in ('normal', 'inverted'):
+            for matter in (False, True):
+                for alpha in neutrinos.FLAVORS:
+                    total = sum(
+                        neutrinos.three_flavour_probability(
+                            alpha, beta, 295, 1,
+                            hierarchy=hierarchy, matter=matter,
+                        )
+                        for beta in neutrinos.FLAVORS
+                    )
+                    self.assertAlmostEqual(total, 1.0, places=9)
+
+    def test_three_flavour_limits(self):
+        for alpha in neutrinos.FLAVORS:
+            for beta in neutrinos.FLAVORS:
+                probability = neutrinos.three_flavour_probability(alpha, beta, 0, 1)
+                self.assertAlmostEqual(probability, 1.0 if alpha == beta else 0.0, places=9)
+        normal = neutrinos.three_flavour_probability('mu', 'tau', 295, 1)
+        inverted = neutrinos.three_flavour_probability(
+            'mu', 'tau', 295, 1, hierarchy='inverted'
+        )
+        self.assertGreater(abs(normal - inverted), 1e-4)
+        matter = neutrinos.three_flavour_probability(
+            'mu', 'tau', 295, 1, matter=True, density_g_cm3=3.0
+        )
+        self.assertGreater(abs(normal - matter), 1e-6)
+        with self.assertRaises(ValueError):
+            neutrinos.three_flavour_probability('x', 'tau', 1, 1)
+
     def test_oscillation_probability(self):
         m = neutrinos.MIXING
         self.assertAlmostEqual(
@@ -48,6 +78,11 @@ class NeutrinoPageTest(unittest.TestCase):
         self.assertIn('id="L"', self.page)
         self.assertIn('id="E"', self.page)
         self.assertIn('id="P"', self.page)
+        self.assertIn('id="hierarchy"', self.page)
+        self.assertIn('Трёхфлейворная', self.page)
+        self.assertIn('MSW 3 г/см³', self.page)
+        self.assertIn('class="curve inverted"', self.page)
+        self.assertIn('class="curve matter"', self.page)
         self.assertNotIn('%%', self.page)
 
 
