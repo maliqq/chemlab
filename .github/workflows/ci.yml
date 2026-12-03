@@ -20,3 +20,16 @@ jobs:
       - run: bun run test
       - run: bun run typecheck
       - run: bun run build
+
+  sci-adapters:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install --upgrade pip
+      - run: python3 -m pip install rdkit
+      - run: python3 core/export_ir.py
+      - run: python3 core/adapters/rdkit_bridge.py --ir core/ir-dist/all.json
+      - run: cd core && python3 -m unittest -q test_rdkit_bridge.py

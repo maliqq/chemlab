@@ -281,7 +281,7 @@ chemlab-verify --ir core/ir-dist/all.json
 - **Что сделать:** обернуть текущие `--json` выходы (`molecule`, `reaction`, `biopolymer`, `constants`, `particles`) в конверт `chemlab.ir/v1` с `primary` и пустым `enriched`.
 - **Acceptance:** `python3 core/export_ir.py --out core/ir-dist/all.json` генерирует валидный бандл для всех записей; `bun run test` зелёный.
 
-#### `[ ]` Slice 1B — Sci-контур и `rdkit_bridge`
+#### `[x]` Slice 1B — Sci-контур и `rdkit_bridge` (#63)
 - **Ветка:** `feat/rfc-0001-rdkit-bridge`
 - **Файлы:** `pyproject.toml`, `core/adapters/__init__.py`, `core/adapters/rdkit_bridge.py`, `core/test_rdkit_bridge.py`, опциональный флаг/хук в `core/export_catalog.py`
 - **Что сделать:** `primary IR → Chem.RWMol → ETKDGv3/MMFF94 3D + Gasteiger + SSSR`, сверка формулы/массы/валентностей с `primary`; при наличии данных передавать 3D-координаты в `catalog-data.json` для `src/chemlab3d/`.

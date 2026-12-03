@@ -41,7 +41,7 @@ CATEGORY_RU = {
 }
 
 
-def _record(entry: dict, layer: str, source: str) -> dict:
+def _record(entry: dict, layer: str, source: str, enrich: bool = False) -> dict:
     molecule = parse(str(entry['syntax']))
     payload = molecule.to_dict()
     category = entry.get('category') or entry.get('drug_class') or source
@@ -85,18 +85,54 @@ def _record(entry: dict, layer: str, source: str) -> dict:
     note = entry.get('note') or entry.get('indication')
     if note:
         record['note'] = note
+    if enrich:
+        record.update(_enrich(record))
     return record
 
 
-def build() -> dict:
+def _enrich(record: dict) -> dict:
+    """Attach optional RDKit data without making it a build dependency."""
+    try:
+        from .adapters import AdapterUnavailable, rdkit_bridge
+    except ImportError:
+        from adapters import AdapterUnavailable, rdkit_bridge
+    primary = {
+        'formula': record['formula'],
+        'mass_g_mol': record['mass'],
+        'net_charge': 0,
+        'atoms': [
+            {
+                'id': atom['id'],
+                'element': atom['element'],
+                'charge_formal': 0,
+                'hydrogens': atom['hydrogens'],
+            }
+            for atom in record['atoms']
+        ],
+        'bonds': record['bonds'],
+    }
+    try:
+        enriched = rdkit_bridge.enrich({'domain': 'molecule', 'primary': primary})
+    except AdapterUnavailable as error:
+        raise SystemExit(str(error)) from error
+    return {
+        'coords_3d': enriched.get('coords_3d'),
+        'adme': enriched.get('adme'),
+        'canonical_smiles': enriched.get('canonical_smiles'),
+        'inchikey': enriched.get('inchikey'),
+        'sssr': enriched.get('sssr'),
+    }
+
+
+def build(enrich: bool = False) -> dict:
     items: list[dict] = []
     for path in molecule_library.DEFAULT_FILES:
         layer = 'inorganic' if path.name.startswith('inorganic') else 'organic'
         for entry in molecule_library.load(path):
-            items.append(_record(entry, layer, 'molecule'))
+            items.append(_record(entry, layer, 'molecule', enrich))
 
     for entry in farm.load(farm.DEFAULT_FILE):
-        items.append(_record(entry, 'medicine', 'medicine'))
+        items.append(_record(entry, 'medicine', 'medicine', enrich))
 
     ids = [item['id'] for item in items]
     if len(ids) != len(set(ids)):
@@ -120,9 +156,10 @@ def build() -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=DEFAULT_OUT)
+    parser.add_argument('--sci', action='store_true', help='enrich with RDKit where available')
     args = parser.parse_args()
 
-    catalog = build()
+    catalog = build(enrich=args.sci)
     errors = []
     for item in catalog['items']:
         if not item['atoms']:

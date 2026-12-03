@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chemlab"
+version = "0.1.0"
+description = "Static chemistry, biology, physics and cosmology teaching lab"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+
+[project.optional-dependencies]
+# Optional scientific oracles. The stdlib parsers and `bun run test` never
+# import these packages; adapters use them only when explicitly requested.
+sci = [
+  "rdkit>=2024.9",
+  "astropy>=6.0",
+  "scipy>=1.11",
+  "biopython>=1.81",
+]

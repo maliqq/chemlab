@@ -13,7 +13,7 @@
 **Цель:** Сохранить `chemlab` DSL как единственный источник истины, ввести версионированный JSON-контракт `chemlab.ir/v1`, подключить научные/химические библиотеки через изолированные адаптеры и формально проверять инварианты в Lean 4.
 
 - [x] **Slice 1A — Canonical IR (`chemlab.ir/v1`)** (#62): создать `core/ir.py` и `core/export_ir.py` поверх существующих `--json` выходов (`molecule`, `reaction`, `biopolymer`, `constants`, `particles`).
-- [ ] **Slice 1B — Инфраструктура Sci-адаптеров + `rdkit_bridge`**: добавить `pyproject.toml` (`[sci]`), `core/adapters/rdkit_bridge.py` (`primary IR → RWMol → ETKDGv3/MMFF94 3D + Gasteiger + SSSR`) и опциональное обогащение `export_catalog.py` → `src/chemlab3d/`.
+- [x] **Slice 1B — Инфраструктура Sci-адаптеров + `rdkit_bridge`**: добавить `pyproject.toml` (`[sci]`), `core/adapters/rdkit_bridge.py` (`primary IR → RWMol → ETKDGv3/MMFF94 3D + Gasteiger + SSSR`) и опциональное обогащение `export_catalog.py` → `src/chemlab3d/` (#63).
 - [ ] **Slice 2A — Каркас Lean 4 и статические теоремы**: инициализировать `lean/` (чистый Lean 4 + `Lean.Data.Json` без Mathlib), доказать `Dimensions.lean` (`Fin 7 → Int`), `Reactions.lean` и `Math.lean` (телескопическая сумма из `core/math.md`).
 - [ ] **Slice 2B — Исполняемый чекер `chemlab-verify` и CI**: собрать CLI `chemlab-verify` для проверки `chemlab.ir/v1` (и сверки `primary` vs `enriched`), добавить `lean-verify` и `sci-adapters` в `.github/workflows/ci.yml`.
 - [ ] **Slice 3A — Расширение DSL (заряды, радикалы, E/Z)**: обновить `core/syntax.md` и `core/molecule.py` с обратной совместимостью на всех 101 молекулах.

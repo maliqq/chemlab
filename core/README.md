@@ -50,6 +50,27 @@ biopolymers, 33 constants (17 base + 16 derived), 29 particles and 8 exchange
 topologies. Constants carry units and a seven-integer SI dimension vector
 `[L, M, T, I, Theta, N, J]`.
 
+### Optional RDKit bridge
+
+[`adapters/rdkit_bridge.py`](adapters/rdkit_bridge.py) is the first scientific
+adapter. It reads only the `primary` block, builds a sanitized RDKit molecule,
+and returns recomputable data in `enriched`: 3D coordinates, Gasteiger charges,
+SSSR, canonical SMILES/InChIKey and ADME/Lipinski descriptors.
+
+```sh
+python3 -m pip install rdkit          # or: pip install -e '.[sci]'
+python3 core/export_ir.py
+python3 core/adapters/rdkit_bridge.py --ir core/ir-dist/all.json
+python3 core/export_catalog.py --sci  # optional 3D/ADME in catalog-data.json
+```
+
+All 101 molecules cross-check by atom composition, mass, heavy-atom count,
+heavy-bond count and net charge. The two compact-DSL resonance/ionic sketches
+(ozone and nitrate, plus the NH4Cl sketch) are normalised inside the adapter;
+the DSL and stdlib parser are unchanged. The standard `bun run build` never
+needs RDKit.
+
+
 ## Molecule graph
 
 ```sh
