@@ -98,5 +98,61 @@ class SemiconductorModelTest(unittest.TestCase):
             s.intrinsic_density(self.si, 0)
 
 
+class SolidStateTest(unittest.TestCase):
+    def test_band_classification(self):
+        self.assertEqual(s.classify_gap(0.0), 'metal')
+        self.assertEqual(s.classify_gap(0.05), 'metal')
+        self.assertEqual(s.classify_gap(1.12), 'semiconductor')
+        self.assertEqual(s.classify_gap(3.0), 'insulator')
+        self.assertEqual(s.classify_gap(5.47), 'insulator')
+        with self.assertRaises(s.SemiconductorError):
+            s.classify_gap(-0.1)
+        kinds = {entry['symbol']: s.classify_gap(entry['eg_ev']) for entry in s.BAND_EXAMPLES}
+        self.assertEqual(kinds['Cu'], 'metal')
+        self.assertEqual(kinds['Si'], 'semiconductor')
+        self.assertEqual(kinds['C'], 'insulator')
+
+    def test_fermi_dirac(self):
+        self.assertAlmostEqual(s.fermi_dirac(0.0, 0.0), 0.5)
+        self.assertGreater(s.fermi_dirac(-0.5, 0.0), 0.999999)
+        self.assertLess(s.fermi_dirac(0.5, 0.0), 1e-6)
+        # A hotter distribution is broader at the same energy offset.
+        self.assertGreater(s.fermi_dirac(0.1, 0.0, 600), s.fermi_dirac(0.1, 0.0, 300))
+        with self.assertRaises(s.SemiconductorError):
+            s.fermi_dirac(0.0, 0.0, 0)
+
+    def test_fermi_offset(self):
+        offset = s.fermi_offset(1e16, 1e10)
+        self.assertAlmostEqual(offset, 0.357, delta=0.004)
+        self.assertAlmostEqual(s.fermi_offset(1e16, 1e10, kind='p'), -offset, delta=1e-12)
+        self.assertAlmostEqual(s.fermi_offset(1e10, 1e10), 0.0, places=12)
+        with self.assertRaises(s.SemiconductorError):
+            s.fermi_offset(1e16, 1e10, kind='x')
+        with self.assertRaises(s.SemiconductorError):
+            s.fermi_offset(0, 1e10)
+
+    def test_bcs_gap_and_field(self):
+        tc = 9.26
+        gap0 = s.bcs_gap_ev(tc)
+        self.assertAlmostEqual(gap0 * 1000, 1.407, delta=0.01)
+        self.assertAlmostEqual(2 * gap0 / (s.K_B * tc), 3.528, delta=1e-9)
+        self.assertAlmostEqual(s.bcs_gap_at(tc, 0.0), gap0, delta=1e-12)
+        self.assertEqual(s.bcs_gap_at(tc, tc), 0.0)
+        self.assertGreater(s.bcs_gap_at(tc, 2.0), s.bcs_gap_at(tc, 5.0))
+        self.assertAlmostEqual(s.critical_field_ratio(0.0, tc), 1.0)
+        self.assertAlmostEqual(s.critical_field_ratio(tc / 2, tc), 0.75)
+        self.assertEqual(s.critical_field_ratio(tc, tc), 0.0)
+        with self.assertRaises(s.SemiconductorError):
+            s.bcs_gap_ev(0)
+        with self.assertRaises(s.SemiconductorError):
+            s.critical_field_ratio(-1, tc)
+
+    def test_superconductor_lookup(self):
+        self.assertEqual(len(s.SUPERCONDUCTORS), 4)
+        self.assertAlmostEqual(s.superconductor('ybco')['tc_k'], 92.0)
+        with self.assertRaises(KeyError):
+            s.superconductor('missing')
+
+
 if __name__ == '__main__':
     unittest.main()

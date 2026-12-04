@@ -27,6 +27,29 @@ EPS0 = 8.8541878128e-12      # F/m
 CM3 = 1e6                    # cm^-3 -> m^-3
 T_REF = 300.0
 
+# Teaching examples for the band-gap classification. Metals are shown with
+# E_g = 0: the conduction and valence bands overlap instead of leaving a gap.
+BAND_EXAMPLES = (
+    {'symbol': 'Cu', 'name_ru': 'Медь', 'eg_ev': 0.0,
+     'note_ru': 'металл: зоны перекрываются, носители есть при любой T'},
+    {'symbol': 'Si', 'name_ru': 'Кремний', 'eg_ev': 1.12,
+     'note_ru': 'полупроводник: 1.1 эВ, проводимость управляется легированием'},
+    {'symbol': 'GaAs', 'name_ru': 'Арсенид галлия', 'eg_ev': 1.42,
+     'note_ru': 'прямая зона: светодиоды и лазеры'},
+    {'symbol': 'C', 'name_ru': 'Алмаз', 'eg_ev': 5.47,
+     'note_ru': 'изолятор: широкая зона, тепловых носителей почти нет'},
+    {'symbol': 'SiO₂', 'name_ru': 'Диоксид кремния', 'eg_ev': 9.0,
+     'note_ru': 'изолятор: используется как затворный диэлектрик'},
+)
+
+# Critical temperatures of representative superconductors (K).
+SUPERCONDUCTORS = (
+    {'id': 'al', 'symbol': 'Al', 'name_ru': 'Алюминий', 'tc_k': 1.20},
+    {'id': 'nb', 'symbol': 'Nb', 'name_ru': 'Ниобий', 'tc_k': 9.26},
+    {'id': 'mgb2', 'symbol': 'MgB₂', 'name_ru': 'Диборид магния', 'tc_k': 39.0},
+    {'id': 'ybco', 'symbol': 'YBCO', 'name_ru': 'YBCO (ВТСП)', 'tc_k': 92.0},
+)
+
 ITEM_RE = re.compile(r'^\s*-\s+([a-z0-9_]+):\s*(.*)$')
 FIELD_RE = re.compile(r'^\s+([a-z0-9_]+):\s*(.*)$')
 
@@ -217,6 +240,81 @@ def report(entry: dict, na_cm3: float = 1e16, nd_cm3: float = 1e16,
         'field_mv_m': max_field(entry, na_cm3, nd_cm3, bias_v, temperature_k) / 1e6,
         'i_rel': current(entry, na_cm3, nd_cm3, bias_v, temperature_k),
     }
+
+
+def classify_gap(eg_ev: float) -> str:
+    """Classify a solid by its band gap: metal, semiconductor or insulator.
+
+    The 3 eV cut-off is a teaching convention; real devices also depend on
+    doping, temperature and the density of states.
+    """
+    if eg_ev < 0:
+        raise SemiconductorError('band gap must be non-negative')
+    if eg_ev <= 0.05:
+        return 'metal'
+    if eg_ev < 3.0:
+        return 'semiconductor'
+    return 'insulator'
+
+
+def fermi_dirac(energy_ev: float, fermi_ev: float, temperature_k: float = T_REF) -> float:
+    """Occupation probability f(E) = 1 / (1 + exp((E - E_F) / kT))."""
+    if temperature_k <= 0:
+        raise SemiconductorError('temperature must be positive')
+    x = (energy_ev - fermi_ev) / (K_B * temperature_k)
+    if x > 700:
+        return 0.0
+    if x < -700:
+        return 1.0
+    return 1 / (1 + math.exp(x))
+
+
+def fermi_offset(carrier_cm3: float, ni_cm3: float, temperature_k: float = T_REF,
+                 kind: str = 'n') -> float:
+    """E_F - E_i in eV for a non-degenerate doped semiconductor.
+
+    n-type: kT ln(n / n_i); p-type: -kT ln(p / n_i).
+    """
+    if carrier_cm3 <= 0 or ni_cm3 <= 0 or temperature_k <= 0:
+        raise SemiconductorError('carrier density, n_i and temperature must be positive')
+    if kind not in ('n', 'p'):
+        raise SemiconductorError("kind must be 'n' or 'p'")
+    offset = K_B * temperature_k * math.log(carrier_cm3 / ni_cm3)
+    return offset if kind == 'n' else -offset
+
+
+def bcs_gap_ev(tc_k: float) -> float:
+    """Zero-temperature BCS gap Delta(0) = 1.764 k_B Tc, in eV."""
+    if tc_k <= 0:
+        raise SemiconductorError('Tc must be positive')
+    return 1.764 * K_B * tc_k
+
+
+def bcs_gap_at(tc_k: float, temperature_k: float) -> float:
+    """Approximate Delta(T) in eV (two-fluid interpolation, zero above Tc)."""
+    if tc_k <= 0 or temperature_k < 0:
+        raise SemiconductorError('Tc must be positive and T non-negative')
+    if temperature_k >= tc_k:
+        return 0.0
+    if temperature_k == 0:
+        return bcs_gap_ev(tc_k)
+    return bcs_gap_ev(tc_k) * math.tanh(1.74 * math.sqrt(tc_k / temperature_k - 1))
+
+
+def critical_field_ratio(temperature_k: float, tc_k: float) -> float:
+    """B_c(T) / B_c(0) = 1 - (T/Tc)^2 below Tc, zero above."""
+    if tc_k <= 0 or temperature_k < 0:
+        raise SemiconductorError('Tc must be positive and T non-negative')
+    if temperature_k >= tc_k:
+        return 0.0
+    return 1 - (temperature_k / tc_k) ** 2
+
+
+def superconductor(identifier: str) -> dict:
+    for entry in SUPERCONDUCTORS:
+        if entry['id'] == identifier:
+            return entry
+    raise KeyError(identifier)
 
 
 def main() -> None:

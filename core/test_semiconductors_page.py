@@ -9,7 +9,7 @@ class SemiconductorPageTest(unittest.TestCase):
         cls.page = semiconductors_page.render()
 
     def test_page_shell(self):
-        self.assertIn('<title>p-n переход — chem/lab</title>', self.page)
+        self.assertIn('<title>Полупроводники и p-n переход — chem/lab</title>', self.page)
         self.assertIn('https://chemlab.korgoo.kg/semiconductors/', self.page)
         self.assertIn('name="description"', self.page)
         self.assertIn('../semiconductors/', self.page)
@@ -42,6 +42,23 @@ class SemiconductorPageTest(unittest.TestCase):
         self.assertIn('"id":"gaas"', self.page)
         self.assertIn('Кремний', self.page)
         self.assertIn('Арсенид галлия', self.page)
+
+    def test_solid_state_sections(self):
+        self.assertIn('Зонная теория', self.page)
+        self.assertIn('Уровень Ферми', self.page)
+        self.assertIn('Сверхпроводимость', self.page)
+        self.assertIn('class="band-svg"', self.page)
+        self.assertIn('class="fermi-chart"', self.page)
+        self.assertIn('class="bcs-chart"', self.page)
+        self.assertIn('Алмаз', self.page)
+        self.assertIn('YBCO', self.page)
+        for control in ('fermi-kind', 'fermi-doping', 'sc-select', 'sc-t'):
+            self.assertIn(f'id="{control}"', self.page)
+        for readout in ('fermi-offset', 'fermi-ratio', 'sc-state', 'sc-gap', 'sc-field'):
+            self.assertIn(f'id="{readout}"', self.page)
+        self.assertIn('f(E) = 1 / (1 + e^{(E−E_F)/kT})', self.page)
+        self.assertIn('Δ₀ = 1.764·k_B·T_c', self.page)
+        self.assertIn('B_c(T) = B_c(0)·[1 − (T/T_c)²]', self.page)
 
 
 if __name__ == '__main__':
