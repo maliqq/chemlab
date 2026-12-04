@@ -176,6 +176,7 @@ HTML_TEMPLATE = """<!doctype html>
             <a href="../maxwell/">Максвелл</a>
             <a href="../neutrinos/">Нейтрино</a>
             <a href="../orbits/">Орбиты</a>
+            <a href="../semiconductors/">Полупроводники</a>
           </div>
         </details>
         <details class="nav-domain">

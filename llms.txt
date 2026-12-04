@@ -4,7 +4,7 @@
 > graph-first molecule DSL, 96 small molecules plus 5 medicines, a periodic
 > table, a Three.js molecule catalog, 13 balanced reactions with energy in
 > joules and catalysts, a particle catalog with Feynman diagrams, the Standard
-> Model table and a proton-channel MVP. Static HTML/JS on top of a Python
+> Model table, a proton-channel MVP and a p-n junction page. Static HTML/JS on top of a Python
 > standard-library data layer.
 
 The DSL stores molecules as graphs with implicit hydrogens. Formulas, molar
@@ -40,6 +40,9 @@ YAML data, not stored twice.
   dose–effect curves and R/S chirality examples.
 - [Orbits](https://chemlab.korgoo.kg/orbits/): specific orbital energy,
   vis-viva, circular/escape speeds and the Friedmann critical-density bridge.
+- [p-n junction](https://chemlab.korgoo.kg/semiconductors/): doping,
+  depletion width, built-in potential, junction capacitance and the Shockley
+  I-V curve for Si, Ge and GaAs.
 - [Maxwell](https://chemlab.korgoo.kg/maxwell/): four equations, EM wave and
   c = 1/√(μ₀ε₀).
 - [Neutrinos](https://chemlab.korgoo.kg/neutrinos/): PMNS mixing, two-flavour
@@ -73,6 +76,8 @@ YAML data, not stored twice.
   pKa values, acid/base partitioning and chiral-drug examples.
 - [Orbit data](https://raw.githubusercontent.com/maliqq/chemlab/main/core/orbits.py):
   specific energy, vis-viva, Kepler periods and critical density.
+- [Semiconductor data](https://raw.githubusercontent.com/maliqq/chemlab/main/core/semiconductors.yml):
+  Si, Ge and GaAs band gaps, permittivities, intrinsic densities and mobilities.
 - [Protein and prion data](https://raw.githubusercontent.com/maliqq/chemlab/main/core/proteins.py):
   curated lengths, hemoglobin/chlorophyll parameters and prion dihedral ranges.
 - [Proton channels](https://raw.githubusercontent.com/maliqq/chemlab/main/core/proton_channels.yml):
@@ -91,7 +96,7 @@ YAML data, not stored twice.
 
 ```sh
 bun install
-bun run test        # 231 Python tests + 9 Bun layout tests
+bun run test        # 259 Python tests + 9 Bun layout tests
 bun run typecheck
 bun run build       # static tree in public/
 ```

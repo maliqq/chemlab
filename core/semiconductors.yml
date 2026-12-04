@@ -1,0 +1,39 @@
+# p-n junction materials. Values are room-temperature textbook numbers:
+# band gap in eV, relative permittivity, intrinsic carrier density at 300 K
+# in cm^-3, and low-field mobilities in cm^2/(V s).
+materials:
+  - id: "si"
+    name: "Silicon"
+    name_ru: "Кремний"
+    symbol: "Si"
+    eg_ev: 1.12
+    eps_r: 11.7
+    ni_300_cm3: 1.0e10
+    mu_n_cm2: 1400
+    mu_p_cm2: 450
+    lattice: "diamond"
+    note: "Основной материал планарных техпроцессов: 300 мм пластины, SiO₂ как native oxide."
+
+  - id: "ge"
+    name: "Germanium"
+    name_ru: "Германий"
+    symbol: "Ge"
+    eg_ev: 0.66
+    eps_r: 16.0
+    ni_300_cm3: 2.4e13
+    mu_n_cm2: 3900
+    mu_p_cm2: 1900
+    lattice: "diamond"
+    note: "Первый транзистор (1947). Узкая запрещённая зона → большой обратный ток утечки."
+
+  - id: "gaas"
+    name: "Gallium arsenide"
+    name_ru: "Арсенид галлия"
+    symbol: "GaAs"
+    eg_ev: 1.42
+    eps_r: 12.9
+    ni_300_cm3: 2.1e6
+    mu_n_cm2: 8500
+    mu_p_cm2: 400
+    lattice: "zincblende"
+    note: "Прямая зона: светодиоды, лазеры, СВЧ. Дороже кремния и хрупче."

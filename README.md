@@ -20,6 +20,7 @@ Standard Model table and a Three.js molecule viewer.
 - Proteins and prions: **https://chemlab.korgoo.kg/proteins/**
 - Pharma: **https://chemlab.korgoo.kg/pharma/**
 - Orbits: **https://chemlab.korgoo.kg/orbits/**
+- p-n junction: **https://chemlab.korgoo.kg/semiconductors/**
 - Maxwell: **https://chemlab.korgoo.kg/maxwell/**
 - Neutrino oscillations: **https://chemlab.korgoo.kg/neutrinos/**
 - Source: **https://github.com/maliqq/chemlab**
@@ -30,7 +31,7 @@ An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
 
 ```sh
 bun install
-bun run test        # Python data layers + TypeScript 3D layout
+bun run test        # 259 Python data-layer tests + 9 TypeScript 3D tests
 bun run typecheck
 bun run build       # deployable tree in public/
 ```
@@ -65,6 +66,9 @@ core/
   pharma_page.py             pKa, dose–effect and chirality page
   orbits.py                  specific energy, vis-viva and Kepler periods
   orbits_page.py             orbital-energy calculator and cosmology bridge
+  semiconductors.yml         Si/Ge/GaAs gaps, permittivities, n_i, mobilities
+  semiconductors.py          junction potential, depletion width, I-V
+  semiconductors_page.py     p-n schematic and bias calculator
   maxwell_page.py            Maxwell equations and EM wave
   neutrinos.py               PMNS mixing and oscillation probability
   neutrinos_page.py          neutrino-oscillation schematic

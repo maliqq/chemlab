@@ -380,6 +380,27 @@ python3 core/orbits.py
 python3 core/orbits_page.py
 ```
 
+## p-n junction
+
+[`semiconductors.yml`](semiconductors.yml) holds the room-temperature inputs
+for Si, Ge and GaAs: band gap, relative permittivity, intrinsic density and
+mobilities. [`semiconductors.py`](semiconductors.py) scales \(n_i\) with
+temperature, then computes the contact potential, the depletion width and its
+split between the two sides, the areal junction capacitance, the peak field and
+the Shockley \(I\)-\(V\) curve. [`semiconductors_page.py`](semiconductors_page.py)
+renders the p/n schematic with a live depletion zone and doping, temperature
+and bias controls. Page: **https://chemlab.korgoo.kg/semiconductors/**.
+
+```sh
+python3 core/semiconductors.py
+python3 core/semiconductors.py --json
+python3 core/semiconductors_page.py
+bun run build:semiconductors
+```
+
+The model is the one-dimensional abrupt-junction approximation: no
+generation-recombination current, no breakdown and no doping profile.
+
 ## Proteins and prions
 
 [`proteins.py`](proteins.py) curates simple proteins, the hemoglobin Hill
