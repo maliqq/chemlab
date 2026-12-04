@@ -380,16 +380,20 @@ python3 core/orbits.py
 python3 core/orbits_page.py
 ```
 
-## p-n junction
+## Solid state: bands, Fermi level and p-n junction
 
 [`semiconductors.yml`](semiconductors.yml) holds the room-temperature inputs
 for Si, Ge and GaAs: band gap, relative permittivity, intrinsic density and
 mobilities. [`semiconductors.py`](semiconductors.py) scales \(n_i\) with
 temperature, then computes the contact potential, the depletion width and its
 split between the two sides, the areal junction capacitance, the peak field and
-the Shockley \(I\)-\(V\) curve. [`semiconductors_page.py`](semiconductors_page.py)
-renders the p/n schematic with a live depletion zone and doping, temperature
-and bias controls. Page: **https://chemlab.korgoo.kg/semiconductors/**.
+the Shockley \(I\)-\(V\) curve. It also classifies solids by band gap,
+evaluates the Fermi–Dirac distribution and Fermi-level offset, and models the
+BCS gap \(\Delta(T)\) and critical field \(B_c(T)\).
+[`semiconductors_page.py`](semiconductors_page.py) renders the p/n schematic
+with live doping, temperature and bias controls, plus band diagrams, the
+Fermi–Dirac chart and a superconductor panel. Page:
+**https://chemlab.korgoo.kg/semiconductors/**.
 
 ```sh
 python3 core/semiconductors.py

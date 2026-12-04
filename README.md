@@ -68,7 +68,7 @@ core/
   orbits_page.py             orbital-energy calculator and cosmology bridge
   semiconductors.yml         Si/Ge/GaAs gaps, permittivities, n_i, mobilities
   semiconductors.py          junction potential, depletion width, I-V
-  semiconductors_page.py     p-n schematic and bias calculator
+  semiconductors_page.py     bands, Fermi level, p-n junction and BCS
   maxwell_page.py            Maxwell equations and EM wave
   neutrinos.py               PMNS mixing and oscillation probability
   neutrinos_page.py          neutrino-oscillation schematic

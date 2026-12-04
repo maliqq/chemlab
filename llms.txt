@@ -40,9 +40,9 @@ YAML data, not stored twice.
   dose–effect curves and R/S chirality examples.
 - [Orbits](https://chemlab.korgoo.kg/orbits/): specific orbital energy,
   vis-viva, circular/escape speeds and the Friedmann critical-density bridge.
-- [p-n junction](https://chemlab.korgoo.kg/semiconductors/): doping,
-  depletion width, built-in potential, junction capacitance and the Shockley
-  I-V curve for Si, Ge and GaAs.
+- [Solid state](https://chemlab.korgoo.kg/semiconductors/): band-gap
+  classification, Fermi–Dirac level, p-n doping/depletion/Shockley I-V and
+  BCS superconductivity (gap, critical field, Meissner state).
 - [Maxwell](https://chemlab.korgoo.kg/maxwell/): four equations, EM wave and
   c = 1/√(μ₀ε₀).
 - [Neutrinos](https://chemlab.korgoo.kg/neutrinos/): PMNS mixing, two-flavour

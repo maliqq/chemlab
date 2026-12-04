@@ -87,6 +87,165 @@ def sci_cm(value: float) -> str:
     return f'{mantissa:.1f}×10{str(exponent).translate(SUP)}'
 
 
+BAND_KIND_RU = {
+    'metal': 'металл',
+    'semiconductor': 'полупроводник',
+    'insulator': 'изолятор',
+}
+
+
+def _band_svg() -> str:
+    """Three schematic band diagrams: metal, semiconductor, insulator."""
+    panels = (
+        ('Металл', 'Cu', 0.0),
+        ('Полупроводник', 'Si', 1.12),
+        ('Изолятор', 'Алмаз', 5.47),
+    )
+    width, height = 900, 270
+    bottom = 232
+    parts = [
+        f'<svg class="band-svg" viewBox="0 0 {width} {height}" role="img" '
+        'aria-label="Зонные диаграммы металла, полупроводника и изолятора">'
+    ]
+    for index, (title, symbol, eg) in enumerate(panels):
+        x = 40 + index * 300
+        kind = semiconductors.classify_gap(eg)
+        parts.append(f'<text x="{x + 100}" y="22" text-anchor="middle" class="band-title">{title}</text>')
+        parts.append(f'<text x="{x + 100}" y="40" text-anchor="middle" class="muted">{symbol}</text>')
+        if kind == 'metal':
+            cond_h = 32
+            cond_y = bottom - 2 * cond_h + 6
+            val_y = bottom - cond_h
+            val_h = cond_h
+            gap_label = 'зоны перекрываются'
+        else:
+            gap_px = 34 + eg * 13
+            cond_h = 46
+            val_h = 46
+            val_y = bottom - val_h
+            cond_y = val_y - gap_px - val_h
+            gap_label = f'E_g = {eg:.2f} эВ'
+        parts.append(
+            f'<rect x="{x}" y="{cond_y}" width="200" height="{cond_h}" class="band-conduction"/>'
+            f'<rect x="{x}" y="{val_y}" width="200" height="{val_h}" class="band-valence"/>'
+        )
+        parts.append(f'<text x="{x + 8}" y="{cond_y + 16}" class="band-label">зона проводимости</text>')
+        parts.append(f'<text x="{x + 8}" y="{val_y + val_h - 8}" class="band-label">валентная зона</text>')
+        if kind != 'metal':
+            mid = (cond_y + cond_h + val_y) / 2
+            parts.append(
+                f'<line x1="{x + 100}" y1="{cond_y + cond_h}" x2="{x + 100}" y2="{val_y}" class="gap-line"/>'
+                f'<text x="{x + 108}" y="{mid + 3}" class="gap-label">{gap_label}</text>'
+            )
+        else:
+            parts.append(f'<text x="{x + 100}" y="252" text-anchor="middle" class="gap-label">{gap_label}</text>')
+    parts.append(f'<text x="{width - 20}" y="{height - 8}" text-anchor="end" class="muted">E</text>')
+    parts.append('</svg>')
+    return ''.join(parts)
+
+
+def _fermi_chart() -> str:
+    width, height = 760, 320
+    left, right, top, bottom = 58, 20, 52, 40
+    plot_w = width - left - right
+    plot_h = height - top - bottom
+    x = lambda energy: left + (energy + 0.3) / 0.6 * plot_w
+    y = lambda value: top + (1 - value) * plot_h
+    parts = [
+        f'<svg class="fermi-chart" viewBox="0 0 {width} {height}" role="img" '
+        'aria-label="Распределение Ферми–Дирака при трёх температурах">'
+    ]
+    for tick in (-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3):
+        gx = x(tick)
+        parts.append(f'<line x1="{gx:.1f}" y1="{top}" x2="{gx:.1f}" y2="{height-bottom}" class="grid"/>')
+        label = '0' if tick == 0 else f'{tick:+.1f}'
+        parts.append(f'<text x="{gx:.1f}" y="{height-16}" text-anchor="middle">{label}</text>')
+    for value in (0, 0.25, 0.5, 0.75, 1):
+        gy = y(value)
+        parts.append(f'<line x1="{left}" y1="{gy:.1f}" x2="{width-right}" y2="{gy:.1f}" class="grid"/>')
+        parts.append(f'<text x="{left-8}" y="{gy+3:.1f}" text-anchor="end">{value:.2f}</text>')
+    for temperature, css in ((300, 't300'), (600, 't600'), (1000, 't1000')):
+        points = []
+        for index in range(121):
+            energy = -0.3 + 0.6 * index / 120
+            value = semiconductors.fermi_dirac(energy, 0.0, temperature)
+            points.append(f'{x(energy):.1f},{y(value):.1f}')
+        parts.append(f'<polyline points="{" ".join(points)}" class="curve {css}"/>')
+    parts.append(f'<text x="{width-right}" y="{height-3}" text-anchor="end">E − E_F, эВ</text>')
+    parts.append('<text x="16" y="16">f(E)</text>')
+    parts.append(f'<text x="{left+8}" y="22" class="legend t300">300 K</text>')
+    parts.append(f'<text x="{left+72}" y="22" class="legend t600">600 K</text>')
+    parts.append(f'<text x="{left+136}" y="22" class="legend t1000">1000 K</text>')
+    parts.append('</svg>')
+    return ''.join(parts)
+
+
+def _bcs_chart() -> str:
+    width, height = 760, 320
+    left, right, top, bottom = 58, 20, 52, 40
+    plot_w = width - left - right
+    plot_h = height - top - bottom
+    x = lambda ratio: left + ratio / 1.1 * plot_w
+    y = lambda value: top + (1 - value) * plot_h
+    parts = [
+        f'<svg class="bcs-chart" viewBox="0 0 {width} {height}" role="img" '
+        'aria-label="Щель BCS и критическое поле как функции T/Tc">'
+    ]
+    for tick in (0, 0.25, 0.5, 0.75, 1):
+        gx = x(tick)
+        parts.append(f'<line x1="{gx:.1f}" y1="{top}" x2="{gx:.1f}" y2="{height-bottom}" class="grid"/>')
+        parts.append(f'<text x="{gx:.1f}" y="{height-16}" text-anchor="middle">{tick:.2f}</text>')
+    for value in (0, 0.25, 0.5, 0.75, 1):
+        gy = y(value)
+        parts.append(f'<line x1="{left}" y1="{gy:.1f}" x2="{width-right}" y2="{gy:.1f}" class="grid"/>')
+        parts.append(f'<text x="{left-8}" y="{gy+3:.1f}" text-anchor="end">{value:.2f}</text>')
+    for label, ratio_fn, css in (
+        ('Δ(T)/Δ₀', lambda t: (semiconductors.bcs_gap_at(1.0, t) / semiconductors.bcs_gap_ev(1.0)) if t < 1 else 0.0, 'gap'),
+        ('B_c(T)/B_c(0)', lambda t: semiconductors.critical_field_ratio(t, 1.0), 'field'),
+    ):
+        points = []
+        for index in range(111):
+            t = 1.1 * index / 110
+            points.append(f'{x(t):.1f},{y(ratio_fn(t)):.1f}')
+        parts.append(f'<polyline points="{" ".join(points)}" class="curve {css}"/>')
+    parts.append(f'<text x="{width-right}" y="{height-3}" text-anchor="end">T / T_c</text>')
+    parts.append('<text x="16" y="16">Δ, B_c</text>')
+    parts.append(f'<text x="{left+8}" y="22" class="legend gap">Δ(T)/Δ₀</text>')
+    parts.append(f'<text x="{left+104}" y="22" class="legend field">B_c/B_c(0)</text>')
+    parts.append('</svg>')
+    return ''.join(parts)
+
+
+def _band_rows() -> str:
+    rows = []
+    for entry in semiconductors.BAND_EXAMPLES:
+        kind = BAND_KIND_RU[semiconductors.classify_gap(entry['eg_ev'])]
+        rows.append(
+            f'<tr><td><b>{escape(entry["symbol"])}</b> {escape(entry["name_ru"])}</td>'
+            f'<td>{entry["eg_ev"]:.2f}</td><td>{kind}</td>'
+            f'<td>{escape(entry["note_ru"])}</td></tr>'
+        )
+    return ''.join(rows)
+
+
+def _sc_rows() -> str:
+    rows = []
+    for entry in semiconductors.SUPERCONDUCTORS:
+        gap_mev = semiconductors.bcs_gap_ev(entry['tc_k']) * 1000
+        rows.append(
+            f'<tr><td><b>{escape(entry["symbol"])}</b> {escape(entry["name_ru"])}</td>'
+            f'<td>{entry["tc_k"]:.2f}</td><td>{gap_mev:.2f}</td><td>3.53</td></tr>'
+        )
+    return ''.join(rows)
+
+
+def _sc_options() -> str:
+    return ''.join(
+        f'<option value="{index}">{escape(entry["name_ru"])}</option>'
+        for index, entry in enumerate(semiconductors.SUPERCONDUCTORS)
+    )
+
+
 def render(entries: list[dict] | None = None) -> str:
     entries = entries if entries is not None else semiconductors.load()
     errors = semiconductors.validate(entries)
@@ -115,6 +274,14 @@ def render(entries: list[dict] | None = None) -> str:
         .replace('%%FIELD%%', f"{default['field_mv_m']:.2f}")
         .replace('%%CARRIERS%%', _carriers())
         .replace('%%IONS%%', _ions())
+        .replace('%%BAND_SVG%%', _band_svg())
+        .replace('%%FERMI_CHART%%', _fermi_chart())
+        .replace('%%BCS_CHART%%', _bcs_chart())
+        .replace('%%BAND_ROWS%%', _band_rows())
+        .replace('%%SC_ROWS%%', _sc_rows())
+        .replace('%%SC_OPTIONS%%', _sc_options())
+        .replace('%%SC_JS%%', json.dumps(
+            semiconductors.SUPERCONDUCTORS, ensure_ascii=False, separators=(',', ':')))
     )
 
 
@@ -134,10 +301,10 @@ HTML_TEMPLATE = """<!doctype html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#eef2f4" />
-    <meta name="description" content="chem/lab · p-n переход: легирование, обеднённая зона, контактная разность потенциалов и вольт-амперная характеристика." />
+    <meta name="description" content="chem/lab · твёрдое тело: зонная теория, уровень Ферми, p-n переход и сверхпроводимость." />
     <link rel="canonical" href="https://chemlab.korgoo.kg/semiconductors/" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1c2e'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%231f4fff'/%3E%3C/svg%3E" />
-    <title>p-n переход — chem/lab</title>
+    <title>Полупроводники и p-n переход — chem/lab</title>
     <style>
       :root { --paper:#eef2f4; --paper-2:#f7f9fa; --ink:#0f1c2e; --muted:#5c6b7a; --line:#c6d0d8; --cobalt:#1f4fff; --sulfur:#ffd23f; --coral:#ff5a5f; --sage:#7fae9b; --display:'Avenir Next Condensed','Arial Narrow','Helvetica Neue',sans-serif; --body:'Avenir Next','Segoe UI','Helvetica Neue',sans-serif; --mono:'SFMono-Regular','Roboto Mono',Consolas,monospace; }
       * { box-sizing:border-box; }
@@ -212,6 +379,34 @@ HTML_TEMPLATE = """<!doctype html>
       .explain article { padding:15px; border:1px solid var(--line); border-top:3px solid var(--cobalt); border-radius:3px; background:var(--paper-2); }
       .explain h3 { margin:0; font-family:var(--display); font-size:21px; letter-spacing:-.02em; }
       .explain p { margin:8px 0 0; font-size:12px; line-height:1.5; color:var(--muted); }
+      .group { margin-top:36px; }
+      .group-head { display:flex; align-items:baseline; gap:10px; padding-bottom:9px; border-bottom:1px solid var(--line); }
+      .group-head h2 { margin:0; font-family:var(--display); font-size:28px; letter-spacing:-.03em; }
+      .group-head span { font-family:var(--mono); font-size:9px; color:var(--muted); }
+      .split { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr); gap:14px; margin-top:14px; align-items:start; }
+      .band-svg .band-title { font-family:var(--display); font-size:15px; font-weight:700; fill:var(--ink); }
+      .band-svg .band-conduction { fill:color-mix(in srgb,var(--cobalt) 16%,transparent); stroke:var(--cobalt); }
+      .band-svg .band-valence { fill:color-mix(in srgb,var(--coral) 16%,transparent); stroke:var(--coral); }
+      .band-svg .band-label { font-size:9px; fill:var(--ink); }
+      .band-svg .gap-line { stroke:var(--muted); stroke-dasharray:3 3; }
+      .band-svg .gap-label { font-size:10px; fill:var(--muted); }
+      .fermi-chart .grid, .bcs-chart .grid { stroke:var(--line); stroke-width:.8; }
+      .fermi-chart .curve, .bcs-chart .curve { fill:none; stroke-width:2.3; }
+      .fermi-chart .t300 { stroke:var(--cobalt); }
+      .fermi-chart .t600 { stroke:var(--sage); }
+      .fermi-chart .t1000 { stroke:var(--coral); }
+      .fermi-chart .legend.t300 { fill:var(--cobalt); }
+      .fermi-chart .legend.t600 { fill:var(--sage); }
+      .fermi-chart .legend.t1000 { fill:var(--coral); }
+      .bcs-chart .gap { stroke:var(--cobalt); }
+      .bcs-chart .field { stroke:var(--coral); stroke-dasharray:6 4; }
+      .bcs-chart .legend.gap { fill:var(--cobalt); }
+      .bcs-chart .legend.field { fill:var(--coral); }
+      .data-table { width:100%; margin-top:12px; border-collapse:collapse; font-size:11px; background:var(--paper-2); }
+      .data-table th, .data-table td { padding:8px 9px; border:1px solid var(--line); text-align:right; }
+      .data-table th { font-family:var(--mono); font-size:8px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+      .data-table td:first-child, .data-table th:first-child { text-align:left; }
+      .data-table td:last-child, .data-table th:last-child { text-align:left; }
       .note { margin-top:22px; padding:11px 13px; border:1px dashed var(--line); font-family:var(--mono); font-size:9px; line-height:1.6; color:var(--muted); }
       .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
       .links a { padding:9px 12px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; }
@@ -219,7 +414,7 @@ HTML_TEMPLATE = """<!doctype html>
       footer.page-foot { max-width:1360px; margin:0 auto; padding:22px 28px 40px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:18px; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
       footer.page-foot nav { display:flex; gap:18px; }
       footer.page-foot a { text-decoration:none; border-bottom:1px solid var(--line); }
-      @media (max-width:900px) { .layout{grid-template-columns:1fr} }
+      @media (max-width:900px) { .layout{grid-template-columns:1fr}.split{grid-template-columns:1fr} }
       @media (max-width:760px) { .top{padding:15px 18px;align-items:flex-start;flex-direction:column;gap:10px}.wrap{padding:30px 18px 48px}footer.page-foot{padding:18px;flex-direction:column} }
     </style>
   </head>
@@ -267,9 +462,9 @@ HTML_TEMPLATE = """<!doctype html>
     </header>
     <main class="wrap">
       <section>
-        <p class="eyebrow">SEMICONDUCTOR / p-n / DIODE</p>
-        <h1>p-n <em>переход</em>.</h1>
-        <p class="lede">Два легированных слоя одного кристалла: дырки слева, электроны справа. На границе они взаимно уничтожаются, оставляя обеднённую зону с неподвижным зарядом ионов — и встроенный барьер, который открывается прямым смещением.</p>
+        <p class="eyebrow">SOLID STATE / BANDS / p-n / BCS</p>
+        <h1>Полупроводники: <em>p-n</em> переход.</h1>
+        <p class="lede">Зонная теория отделяет металл от полупроводника и изолятора, уровень Ферми задаёт концентрацию носителей, а на границе p- и n-слоёв возникает обеднённая зона с барьером. Ниже — p-n переход, распределение Ферми–Дирака и сверхпроводимость по BCS.</p>
       </section>
 
       <div class="layout">
@@ -376,12 +571,95 @@ HTML_TEMPLATE = """<!doctype html>
         <article class="equation"><span class="tag">обеднение</span><code>W = √(2ε(V_bi−V)/q · (1/N_A + 1/N_D))</code><p>Обратное смещение расширяет зону, прямое — сужает до нуля.</p></article>
         <article class="equation"><span class="tag">ёмкость</span><code>C_j/A = ε / W</code><p>Переход — конденсатор с зазором W: варикап использует это напрямую.</p></article>
         <article class="equation"><span class="tag">вольт-ампер</span><code>I = I_s·(e^{qV/kT} − 1)</code><p>Прямое смещение — экспонента, обратное — насыщение I_s ∝ n_i².</p></article>
+        <article class="equation"><span class="tag">Ферми–Дирак</span><code>f(E) = 1 / (1 + e^{(E−E_F)/kT})</code><p>Вероятность занять состояние; при E = E_F она равна ½.</p></article>
+        <article class="equation"><span class="tag">уровень Ферми</span><code>E_F − E_i = kT·ln(n / n_i)</code><p>Легирование сдвигает E_F к зоне проводимости (n) или к валентной (p).</p></article>
+        <article class="equation"><span class="tag">щель BCS</span><code>Δ₀ = 1.764·k_B·T_c</code><p>Слабая связь: 2Δ₀/k_BT_c ≈ 3.53. Выше T_c щель исчезает.</p></article>
+        <article class="equation"><span class="tag">критическое поле</span><code>B_c(T) = B_c(0)·[1 − (T/T_c)²]</code><p>Ниже T_c поле выталкивается из объёма — эффект Мейснера.</p></article>
       </section>
 
       <section class="explain">
         <article><h3>Почему зона обедняется</h3><p>Электроны уходят из n в p, дырки — навстречу. На месте ушедших остаются неподвижные ионы: отрицательные акцепторы слева, положительные доноры справа. Их поле и есть барьер.</p></article>
         <article><h3>Почему ток односторонний</h3><p>Прямое смещение снижает барьер, и диффузионный ток растёт экспоненциально. Обратное — поднимает его: остаётся только ток неосновных носителей, почти не зависящий от V.</p></article>
         <article><h3>Почему это датчик</h3><p>n_i растёт с температурой примерно как exp(−E_g/2kT). Поэтому обратный ток удваивается каждые ~10 K, а V_bi падает — диод заодно термометр.</p></article>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Зонная теория</h2><span>металл / полупроводник / изолятор</span></div>
+        <div class="split">
+          <figure class="scene">%%BAND_SVG%%</figure>
+          <aside class="panel">
+            <h2>Правило</h2>
+            <p class="material-label">Ширину запрещённой зоны E_g при 300 K используют как учебный классификатор. Граница 3 эВ условна: важны ещё плотность состояний, легирование и температура.</p>
+            <dl class="readout">
+              <div><dt>Металл</dt><dd>E_g ≈ 0</dd></div>
+              <div><dt>Полупроводник</dt><dd>0 &lt; E_g &lt; 3 эВ</dd></div>
+              <div><dt>Изолятор</dt><dd>E_g ≥ 3 эВ</dd></div>
+              <div><dt>Носители</dt><dd>n_i ∝ e<sup>−E_g/2kT</sup></dd></div>
+            </dl>
+          </aside>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Материал</th><th>E_g, эВ</th><th>Класс</th><th>Почему</th></tr></thead>
+          <tbody>%%BAND_ROWS%%</tbody>
+        </table>
+        <p class="note">У металлов зоны перекрываются, поэтому E_g = 0 — упрощение: у меди проводимость есть при любой температуре, у кремния носители появляются тепловым возбуждением или легированием.</p>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Уровень Ферми</h2><span>распределение Ферми–Дирака</span></div>
+        <div class="split">
+          <figure class="scene">%%FERMI_CHART%%</figure>
+          <aside class="panel">
+            <h2>Смещение E_F</h2>
+            <div class="control">
+              <label for="fermi-kind">Тип проводимости</label>
+              <select id="fermi-kind">
+                <option value="n">n-тип · электроны</option>
+                <option value="p">p-тип · дырки</option>
+              </select>
+            </div>
+            <div class="control">
+              <label for="fermi-doping">Концентрация, см⁻³ <output id="fermi-doping-out">1.0e16</output></label>
+              <input id="fermi-doping" type="range" min="10" max="19" step="0.1" value="16" />
+            </div>
+            <dl class="readout">
+              <div><dt>E_F − E_i</dt><dd id="fermi-offset">—</dd></div>
+              <div><dt>n / n_i</dt><dd id="fermi-ratio">—</dd></div>
+              <div><dt>Материал</dt><dd id="fermi-material">Si</dd></div>
+              <div><dt>T</dt><dd id="fermi-temp">300 K</dd></div>
+            </dl>
+          </aside>
+        </div>
+        <p class="note">E_i — середина запрещённой зоны. Для невырожденного полупроводника E_F − E_i = kT·ln(n/n_i); для p-типа знак меняется. Распределение на графике нормировано на E_F = 0: с ростом T ступенька размывается.</p>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><h2>Сверхпроводимость</h2><span>BCS / эффект Мейснера</span></div>
+        <div class="split">
+          <figure class="scene">%%BCS_CHART%%</figure>
+          <aside class="panel">
+            <h2>Ниже T_c</h2>
+            <div class="control">
+              <label for="sc-select">Материал</label>
+              <select id="sc-select">%%SC_OPTIONS%%</select>
+            </div>
+            <div class="control">
+              <label for="sc-t">T / T_c <output id="sc-t-out">0.50 · 0.60 K</output></label>
+              <input id="sc-t" type="range" min="0.02" max="1.1" step="0.01" value="0.5" />
+            </div>
+            <dl class="readout">
+              <div><dt>Состояние</dt><dd id="sc-state">—</dd></div>
+              <div><dt>Δ(T)</dt><dd id="sc-gap">—</dd></div>
+              <div><dt>B_c / B_c(0)</dt><dd id="sc-field">—</dd></div>
+              <div><dt>2Δ₀ / k_BT_c</dt><dd>3.53</dd></div>
+            </dl>
+          </aside>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Материал</th><th>T_c, K</th><th>Δ₀, meV</th><th>2Δ₀ / k_BT_c</th></tr></thead>
+          <tbody>%%SC_ROWS%%</tbody>
+        </table>
+        <p class="note">Δ(T) — интерполяция двухжидкостной модели, B_c(T) — параболическое приближение. Реальные ВТСП не описываются слабой связью BCS: у YBCO щель d-волновая, а критическое поле анизотропно.</p>
       </section>
 
       <p class="note">Уровень: одномерная модель Шокли с резким переходом, без генерации-рекомбинации в обеднённой зоне и без пробоя. Для реальных диодов нужны профиль легирования, подвижности с полевой зависимостью и температура кристалла.</p>
@@ -398,6 +676,7 @@ HTML_TEMPLATE = """<!doctype html>
     </footer>
     <script>
       const MATERIALS = %%MATERIALS%%;
+      const SC = %%SC_JS%%;
       const K_B = 8.617333262e-5;
       const Q = 1.602176634e-19;
       const EPS0 = 8.8541878128e-12;
@@ -524,7 +803,46 @@ HTML_TEMPLATE = """<!doctype html>
         $('material-note').textContent = m.note || '';
         $('material-name').textContent = m.name_ru;
         layout(r);
+        updateFermi();
+        updateSc();
       };
+
+      const updateFermi = () => {
+        const m = MATERIALS[state.index];
+        const doping = Math.pow(10, Number($('fermi-doping').value));
+        const kind = $('fermi-kind').value;
+        const n_i = ni(m, state.temp);
+        const ratio = doping / n_i;
+        const offset = K_B * state.temp * Math.log(ratio) * (kind === 'n' ? 1 : -1);
+        $('fermi-doping-out').textContent = sci(doping);
+        $('fermi-offset').textContent = (offset >= 0 ? '+' : '−')
+          + Math.abs(offset * 1000).toFixed(1) + ' мэВ';
+        $('fermi-ratio').textContent = sci(ratio);
+        $('fermi-material').textContent = m.symbol;
+        $('fermi-temp').textContent = state.temp + ' K';
+      };
+
+      const updateSc = () => {
+        const entry = SC[Number($('sc-select').value)];
+        const t = Number($('sc-t').value);
+        const temperature = entry.tc_k * t;
+        const gap0 = 1.764 * K_B * entry.tc_k;
+        let gap = 0;
+        let field = 0;
+        if (t < 1) {
+          gap = gap0 * Math.tanh(1.74 * Math.sqrt(1 / t - 1));
+          field = 1 - t * t;
+        }
+        $('sc-t-out').textContent = t.toFixed(2) + ' · ' + temperature.toFixed(2) + ' K';
+        $('sc-state').textContent = t < 1 ? 'Мейснер · B = 0' : 'нормальное · поле проникает';
+        $('sc-gap').textContent = (gap * 1000).toFixed(2) + ' мэВ';
+        $('sc-field').textContent = field.toFixed(3);
+      };
+
+      $('fermi-kind').addEventListener('change', updateFermi);
+      $('fermi-doping').addEventListener('input', updateFermi);
+      $('sc-select').addEventListener('change', updateSc);
+      $('sc-t').addEventListener('input', updateSc);
 
       els.select.addEventListener('change', () => {
         state.index = Number(els.select.value);
