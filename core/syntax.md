@@ -227,7 +227,8 @@ kernel can consume it directly; the browser can draw it without knowing the synt
 - no ring-template substituent ports; `(0)` attaches through one atom;
 - no coordinates, conformers or 3D geometry;
 - tetrahedral stereochemistry is only `^`/`_`; double-bond E/Z is derived from
-  those markers, but full CIP R/S labels are not assigned;
+  those markers; full CIP R/S labels are assigned by `stereo.py` when 3D
+  coordinates are available;
 - hydrogens are implicit and not materialised as graph nodes.
 
 Those are deliberate: the syntax should stay small enough to type by hand and

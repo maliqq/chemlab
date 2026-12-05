@@ -126,6 +126,22 @@ report['hydrogens'][0]['charge']    # per implicit H, positive
 The model is the reference `q_i` source for the planned force field in
 [`math.md`](math.md); it does not change `nuclear_charge` or the IR schema.
 
+## Stereochemistry
+
+E/Z is derived by the DSL from `^`/`_` markers on the alkene sides.
+[`stereo.py`](stereo.py) adds the tetrahedral half: it ranks substituents with
+CIP recursive rules and assigns R/S from 3D coordinates by the signed volume of
+the three highest-priority neighbours relative to the lowest. When the lowest
+substituent is an implicit hydrogen, its direction is inferred from the three
+heavy bonds.
+
+```python
+from stereo import assign_rs, cip_priorities
+
+cip_priorities(molecule, center)       # [Br, Cl, F, H]
+assign_rs(molecule, center, positions) # 'R' or 'S'
+```
+
 ## Oxidation states and coordination complexes
 
 [`oxidation.py`](oxidation.py) assigns each bond's electrons to the more
