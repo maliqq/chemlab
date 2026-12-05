@@ -31,7 +31,7 @@ An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
 
 ```sh
 bun install
-bun run test        # 360 Python tests (61 optional bridge tests skip) + 12 TypeScript tests
+bun run test        # 371 Python tests (61 optional bridge tests skip) + 12 TypeScript tests
 bun run typecheck
 bun run build       # deployable tree in public/
 python3 -m pip install -e '.[sci]'   # optional adapters
@@ -54,6 +54,7 @@ core/
   oxidation.py               oxidation states from electronegativity
   complexes.py               coordination complexes, d-count and spin
   stereo.py                  CIP priorities and R/S from 3D coordinates
+  sugars.py                  pyranose/furanose graphs and glycosidic links
   forcefield.py              soft Coulomb, bonds, angles, dihedrals, H-bonds
   integrator.py              velocity Verlet and adaptive substepping
   accumulators.py            Neumaier sums, impulse and outlier smoothing

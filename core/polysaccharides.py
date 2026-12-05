@@ -1,9 +1,8 @@
-"""Load and validate the polysaccharide repeat-unit table.
+"""Load the polysaccharide table and build residue graphs.
 
-Polysaccharides are not atom graphs yet: the sugar ring and the glycosidic
-stereochemistry are exactly where the molecule DSL stops. This module keeps the
-unambiguous part: the residue token, its formula, the linkage and the degree of
-polymerization.
+The YAML data keeps the repeat unit, linkage and degree of polymerization. The
+sugar ring itself is built by [`sugars.py`](sugars.py): pyranose/furanose
+substituent stereochemistry, alpha/beta-1,4 chains and alpha-1,6 branches.
 
     python3 core/polysaccharides.py
 """
@@ -14,6 +13,11 @@ import argparse
 import json
 import re
 from pathlib import Path
+
+try:
+    from . import sugars
+except ImportError:
+    import sugars
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_FILE = ROOT / 'polysaccharides.yml'
@@ -120,11 +124,34 @@ def validate(entries: list[dict]) -> list[str]:
     return errors
 
 
+def build_graph(entry: dict, residues: int = 3):
+    """Build a small residue graph for one polymer entry.
+
+    ``residues`` is the model size used for tests and display; the YAML DP can
+    be much larger. Branched entries get one alpha-1,6 branch of two residues.
+    """
+    if residues < 1:
+        raise ValueError('residues must be positive')
+    unit, _ = parse_syntax(str(entry['syntax']))
+    linkage = str(entry.get('linkage', ''))
+    if 'beta-1,4' in linkage:
+        base = 'beta-1,4'
+    elif 'alpha-1,4' in linkage:
+        base = 'alpha-1,4'
+    else:
+        raise ValueError(f"unsupported linkage {linkage!r}")
+    branches = ()
+    if 'alpha-1,6' in linkage and entry.get('structure') != 'linear':
+        branches = ((max(0, residues // 2), 2),)
+    return sugars.polymer(unit, residues, base, branches)
+
+
 def report(entries: list[dict]) -> list[dict]:
     rows = []
     for entry in entries:
         unit, count = parse_syntax(str(entry['syntax']))
         formula = f'({UNIT_FORMULAS[unit]})n'
+        graph = build_graph(entry, 3)
         rows.append({
             'id': entry['id'],
             'formula': formula,
@@ -133,8 +160,12 @@ def report(entries: list[dict]) -> list[dict]:
             'linkage': entry['linkage'],
             'structure': entry['structure'],
             'syntax': entry['syntax'],
+            'graph_formula': graph.formula(),
+            'graph_atoms': len(graph.atoms),
+            'graph_bonds': len(graph.bonds),
         })
     return rows
+
 
 
 def main() -> None:

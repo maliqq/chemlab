@@ -1,6 +1,6 @@
 import unittest
 
-from polysaccharides import DEFAULT_FILE, load, parse_syntax, report, validate
+from polysaccharides import DEFAULT_FILE, build_graph, load, parse_syntax, report, validate
 
 
 class PolysaccharideTest(unittest.TestCase):
@@ -30,6 +30,27 @@ class PolysaccharideTest(unittest.TestCase):
         self.assertEqual(rows['amylose']['formula'], '(C6H10O5)n')
         self.assertEqual(rows['chitin']['formula'], '(C8H13NO5)n')
         self.assertEqual(rows['chitin']['unit'], 'glcnac')
+        self.assertEqual(rows['amylose']['graph_formula'], 'C18H32O16')
+        self.assertGreater(rows['amylose']['graph_atoms'], 20)
+
+    def test_graphs_use_the_requested_linkage(self):
+        by_id = {entry['id']: entry for entry in self.entries}
+        amylose = build_graph(by_id['amylose'], 3)
+        cellulose = build_graph(by_id['cellulose'], 3)
+        self.assertEqual(amylose.formula(), 'C18H32O16')
+        self.assertEqual(cellulose.formula(), 'C18H32O16')
+        self.assertNotEqual(
+            [atom.stereo for atom in amylose.atoms],
+            [atom.stereo for atom in cellulose.atoms],
+        )
+
+    def test_graphs_for_chitin_and_a_branch(self):
+        by_id = {entry['id']: entry for entry in self.entries}
+        chitin = build_graph(by_id['chitin'], 3)
+        self.assertEqual(chitin.formula(), 'C24H41N3O16')
+        branched = build_graph(by_id['amylopectin'], 3)
+        self.assertEqual(branched.formula(), 'C30H52O26')
+        self.assertGreater(len(branched.atoms), len(build_graph(by_id['amylose'], 3).atoms))
 
     def test_invalid_syntax_is_reported(self):
         broken = [dict(self.entries[0], syntax='glc', dp=1000)]
