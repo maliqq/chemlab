@@ -12,8 +12,9 @@ class PharmaModelTest(unittest.TestCase):
         self.assertGreater(pharma.fraction_ionized(7.4, 3.5, 'acid'), 0.99)
         with self.assertRaises(ValueError):
             pharma.fraction_ionized(15, 3.5, 'acid')
+        self.assertEqual(pharma.fraction_ionized(7, 3.5, 'neutral'), 0.0)
         with self.assertRaises(ValueError):
-            pharma.fraction_ionized(7, 3.5, 'neutral')
+            pharma.fraction_ionized(7, 3.5, 'unknown')
 
     def test_hill_response(self):
         self.assertAlmostEqual(pharma.hill_response(1, 1, 1.5), 0.5)
@@ -35,9 +36,10 @@ class PharmaModelTest(unittest.TestCase):
             pharma.drug('missing')
 
     def test_chirality_data(self):
-        self.assertEqual(len(pharma.DRUGS), 5)
+        self.assertEqual(len(pharma.DRUGS), 17)
         self.assertEqual(len(pharma.CHIRAL_DRUGS), 3)
         self.assertIn('Ibuprofen', [entry['name'] for entry in pharma.CHIRAL_DRUGS])
+        self.assertEqual(len([entry for entry in pharma.DRUGS if entry['kind'] == 'neutral']), 2)
 
 
 class PharmaPageTest(unittest.TestCase):
@@ -55,8 +57,11 @@ class PharmaPageTest(unittest.TestCase):
         self.assertIn('id="dose-chart"', self.page)
         self.assertIn('id="dose-curve"', self.page)
         self.assertIn('id="mirror-svg"', self.page)
-        self.assertEqual(self.page.count('<option'), 17)
+        self.assertEqual(self.page.count('<option'), 29)
         self.assertIn('Henderson–Hasselbalch', self.page)
+        self.assertIn('Дофамин', self.page)
+        self.assertIn('Пенициллин G', self.page)
+        self.assertIn('Морфин', self.page)
         self.assertIn('R / S', self.page)
         self.assertNotIn('%%', self.page)
 
