@@ -49,6 +49,17 @@ describe('catalog data', () => {
     expect(data.elements.Fe.element_name_ru).toBe('Железо');
   });
 
+  test('ADME descriptors are attached when available', () => {
+    const aspirin = items.find((item) => item.id === 'aspirin')!;
+    expect(aspirin.adme?.mw).toBeCloseTo(180.159, 2);
+    expect(aspirin.adme?.clogp).toBeCloseTo(1.31, 2);
+    expect(aspirin.adme?.hbd).toBe(1);
+    expect(aspirin.adme?.hba).toBe(3);
+    expect(aspirin.adme?.tpsa).toBeCloseTo(63.6, 1);
+    expect(aspirin.adme?.rotatable_bonds).toBe(2);
+    expect(aspirin.adme?.lipinski_pass).toBe(true);
+  });
+
   test('water and benzene stay the reference examples', () => {
     const water = items.find((item) => item.id === 'water')!;
     expect(water.formula).toBe('H2O');

@@ -40,6 +40,16 @@ export type CatalogGeometry = {
   centers: GeometryCenter[];
 };
 
+export type CatalogAdme = {
+  mw: number;
+  clogp: number;
+  hbd: number;
+  hba: number;
+  tpsa: number;
+  rotatable_bonds: number;
+  lipinski_pass: boolean;
+};
+
 export type CatalogItem = {
   id: string;
   name: string;
@@ -55,6 +65,7 @@ export type CatalogItem = {
   bonds: CatalogBond[];
   cycles: CatalogCycle[];
   geometry?: CatalogGeometry;
+  adme?: CatalogAdme;
 };
 
 export type CatalogElement = {

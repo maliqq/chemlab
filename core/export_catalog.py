@@ -29,6 +29,8 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / 'catalog-data.json'
 
+ADME = json.loads((ROOT / 'adme-data.json').read_text(encoding='utf-8')) if (ROOT / 'adme-data.json').exists() else {}
+
 GEOMETRY = {
     entry['molecule']: {'centers': entry['centers']}
     for entry in geometry_library.load()
@@ -92,6 +94,8 @@ def _record(entry: dict, layer: str, source: str, enrich: bool = False) -> dict:
     }
     if entry['id'] in GEOMETRY:
         record['geometry'] = GEOMETRY[entry['id']]
+    if entry['id'] in ADME:
+        record['adme'] = ADME[entry['id']]
     note = entry.get('note') or entry.get('indication')
     if note:
         record['note'] = note

@@ -380,9 +380,13 @@ function markActive(id: string): void {
 
 function updateStage(item: CatalogItem): void {
   stageTitle.textContent = item.name_ru;
+  const adme = item.adme
+    ? ` · cLogP ${item.adme.clogp} · HBD/HBA ${item.adme.hbd}/${item.adme.hba}` +
+      ` · TPSA ${item.adme.tpsa} · rot ${item.adme.rotatable_bonds}`
+    : '';
   stageSub.textContent =
     `${item.name} · ${item.formula} · ${item.mass.toFixed(3)} g/mol · ` +
-    `${item.category}`;
+    `${item.category}${adme}`;
   if (item.note) {
     stageNote.textContent = item.note;
     stageNote.hidden = false;
