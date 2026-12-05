@@ -1,0 +1,10 @@
+name = "chemlab"
+version = "0.1.0"
+defaultTargets = ["Chemlab"]
+
+[[lean_lib]]
+name = "Chemlab"
+
+[[lean_exe]]
+name = "chemlab-verify"
+root = "Main"

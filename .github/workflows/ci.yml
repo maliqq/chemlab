@@ -33,3 +33,23 @@ jobs:
       - run: python3 core/export_ir.py
       - run: python3 core/adapters/rdkit_bridge.py --ir core/ir-dist/all.json
       - run: cd core && python3 -m unittest -q test_rdkit_bridge.py
+
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 core/export_ir.py
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: Build proofs and verifier
+        working-directory: lean
+        run: |
+          lake build
+          lake build chemlab-verify
+      - name: Verify the generated IR bundle
+        working-directory: lean
+        run: lake exe chemlab-verify --ir ../core/ir-dist/all.json
