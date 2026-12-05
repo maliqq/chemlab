@@ -698,6 +698,8 @@ remain repeat-unit data until that template is finished.
 
 ## DNA, RNA and proteins (MVP)
 
+[`genetics.py`](genetics.py) covers coding/template transcription, exon splicing, replication, mutation classes (synonymous/missense/nonsense/stop-loss/frameshift/inframe), global Needleman–Wunsch alignment and Hardy–Weinberg with a χ² helper.
+
 `biopolymers.yml` is machine-readable on purpose: `sequence` is a literal and
 `pairs` is an explicit zero-based list. There is no dot-bracket string.
 
