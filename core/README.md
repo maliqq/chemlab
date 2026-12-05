@@ -426,6 +426,8 @@ The page is **https://chemlab.korgoo.kg/standard-model/**.
 
 ## Constants, QCD and cosmology
 
+[`matter.py`](matter.py) collects the matter-side references: ideal and van der Waals gases, Clausius–Clapeyron water/CO₂ phase diagrams, IR/NMR/UV-Vis tables with Beer–Lambert, and SC/BCC/FCC/HCP/diamond/NaCl lattice densities.
+
 [`constants.yml`](constants.yml) holds CODATA 2018 and Planck 2018 inputs.
 [`constants.py`](constants.py) derives c², 8πG/c⁴, the inverse fine-structure
 constant, ρ_c, Λ, Λc² and the flat-ΛCDM age. The reference page is
