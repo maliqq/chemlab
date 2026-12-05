@@ -35,7 +35,7 @@ An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
 
 ```sh
 bun install
-bun run test        # 507 Python tests (61 optional bridge tests skip) + 12 TypeScript tests
+bun run test        # 512 Python tests (61 optional bridge tests skip) + 12 TypeScript tests
 bun run typecheck
 bun run build       # deployable tree in public/
 python3 -m pip install -e '.[sci]'   # optional adapters
@@ -97,6 +97,7 @@ core/
   dark_sector.py             budget, w0wa, rotation curves and tensions
   stellar.py                 HR data, fusion, supernovae and compact objects
   scale_ladder.py            Planck length to cosmic horizon ladder
+  peptide_structure.py       atom-level backbone, pI and secondary structure
   pharma.py                  pKa, Hill response and chiral-drug data
   pharma_page.py             pKa, dose–effect and chirality page
   orbits.py                  specific energy, vis-viva and Kepler periods
