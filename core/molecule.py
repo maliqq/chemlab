@@ -722,23 +722,28 @@ class Parser:
         return None
 
     def _compute_hydrogens(self) -> None:
-        orders = [0.0] * len(self.molecule.atoms)
-        for bond in self.molecule.bonds:
-            orders[bond.a] += bond.order
-            orders[bond.b] += bond.order
-        for atom in self.molecule.atoms:
-            valence = VALENCE.get(atom.element, 0)
-            if valence <= 0:
-                atom.hydrogens = 0
-                continue
-            if atom.charge:
-                if atom.element in METALS:
-                    valence = 0 if atom.charge > 0 else valence
-                else:
-                    valence = max(0, valence + atom.charge)
-            valence = max(0, valence - atom.unpaired_e)
-            remainder = valence - orders[atom.id]
-            atom.hydrogens = max(0, int(round(remainder)))
+        compute_hydrogens(self.molecule)
+
+
+def compute_hydrogens(molecule: Molecule) -> None:
+    """Fill ``atom.hydrogens`` from the valence table and current bonds."""
+    orders = [0.0] * len(molecule.atoms)
+    for bond in molecule.bonds:
+        orders[bond.a] += bond.order
+        orders[bond.b] += bond.order
+    for atom in molecule.atoms:
+        valence = VALENCE.get(atom.element, 0)
+        if valence <= 0:
+            atom.hydrogens = 0
+            continue
+        if atom.charge:
+            if atom.element in METALS:
+                valence = 0 if atom.charge > 0 else valence
+            else:
+                valence = max(0, valence + atom.charge)
+        valence = max(0, valence - atom.unpaired_e)
+        remainder = valence - orders[atom.id]
+        atom.hydrogens = max(0, int(round(remainder)))
 
 
 def parse(text: str) -> Molecule:

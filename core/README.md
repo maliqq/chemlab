@@ -212,8 +212,9 @@ The data is split across four YAML files:
 - [`inorganic.yml`](inorganic.yml) — water, halogens, N2, oxides and hydrides.
 - [`organic.yml`](organic.yml) — chains, benzene derivatives, fats and
   carbohydrates.
-- [`polysaccharides.yml`](polysaccharides.yml) — repeat-unit data for starch,
-  cellulose, glycogen and chitin.
+- [`polysaccharides.yml`](polysaccharides.yml) — repeat-unit data; `sugars.py`
+  builds pyranose/furanose graphs and `build_graph()` links them into starch,
+  cellulose, glycogen and chitin models.
 - [`farm.yml`](farm.yml) — basic medicines with class and indication.
 - [`biopolymers.yml`](biopolymers.yml) — DNA/RNA/protein literals and base
   pairs.
@@ -276,26 +277,18 @@ branch on any ring atom is that position's substituent.
 
 ### Where the DSL stops
 
-- **ring forms of sugars** (pyranose/furanose). Open-chain glucose, fructose
-  and ribose are present; the cyclic hemiacetal and its five stereocentres are
-  not.
-- **polysaccharides as atom graphs**. Starch, cellulose, glycogen and chitin
-  are in [`polysaccharides.yml`](polysaccharides.yml) as repeat-unit records;
-  the ring form and glycosidic stereochemistry are not atom graphs yet.
 - **fused aromatics** (naphthalene, indole): explicit ring labels produce
   separate rings, not fused systems.
-- **E/Z double-bond geometry**. `but-2-ene` and `oleic acid` are in the library,
-  but `^`/`_` is atom stereo, not a double-bond descriptor.
-- **formal ionic charges**. Salts are drawn as connected graphs; the graph
-  stores composition and bonds, not `Na+` / `Cl-`. Hydroxides and bicarbonates
-  are rendered as `M(OH)n` / `MHCO3`, but a general polyatomic ion with a charge
-  still needs a charge model.
-- **general polymers**: only `C{n}` carbon chains and named sugar residues have a repeat shorthand; there is no general `[...]n` group yet.
+- **general polymers**: only `C{n}` carbon chains, named sugar residues and
+  the `sugars.polymer()` builder have a repeat model; there is no general
+  `[...]n` group syntax yet.
+- **glycosidic branch layout**: `sugars.polymer()` supports alpha-1,6 branch
+  topology, but the YAML DP stays illustrative rather than an atom-level
+  structure of the full polymer.
 
-The next syntax decision is the sugar ring: a pyranose template with five
-positions, or explicit ring labels plus up/down stereo on every substituent.
-That is where I stop until the representation is chosen; polysaccharides stay
-repeat-unit data until then.
+Cyclic sugars are now built atom by atom (pyranose/furanose, substituent
+stereochemistry, alpha/beta-1,4 and alpha-1,6 links); the remaining graph work
+is fused aromatic perception and a general repeat-group syntax.
 
 ## Basic medicines
 
