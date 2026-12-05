@@ -426,6 +426,8 @@ The page is **https://chemlab.korgoo.kg/standard-model/**.
 
 ## Constants, QCD and cosmology
 
+[`gravity.py`](gravity.py) adds Schwarzschild radius/photon sphere/ISCO, metric coefficients and redshift, lensing/Einstein radius, Hawking temperature/luminosity/evaporation, chirp mass, GW frequency and strain.
+
 [`relativity.py`](relativity.py) adds Lorentz γ/rapidity, boosts and the invariant interval, time dilation/length contraction, velocity addition, relativistic momentum/energy with E²=(pc)²+(mc²)², and the Doppler shift.
 
 [`statmech.py`](statmech.py) adds Carnot efficiency, Boltzmann/Shannon entropy, partition functions, Maxwell–Boltzmann speeds, Fermi–Dirac/Bose–Einstein occupations, Planck/Wien/Stefan–Boltzmann radiation and a 2D Metropolis Ising model.
