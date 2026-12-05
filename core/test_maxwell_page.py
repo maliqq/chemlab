@@ -19,6 +19,14 @@ class MaxwellPageTest(unittest.TestCase):
         self.assertIn('class="wave"', self.page)
         self.assertNotIn('%%', self.page)
 
+    def test_applications_calculators(self):
+        for identifier in ('rlc-r', 'rlc-l', 'rlc-c', 'rlc-f', 'rlc-z', 'rlc-f0', 'opt-n1', 'opt-n2', 'opt-a', 'opt-a2', 'opt-brew', 'opt-malus'):
+            self.assertIn(f'id="{identifier}"', self.page)
+        self.assertIn('const updateRlc', self.page)
+        self.assertIn('const updateOptics', self.page)
+        self.assertIn('F = q(E + v × B)', self.page)
+        self.assertIn('ε = −N ΔΦ/Δt', self.page)
+
     def test_computed_speed(self):
         self.assertIn('299792458', self.page)
         self.assertIn('299792458.00', self.page)

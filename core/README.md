@@ -455,6 +455,8 @@ bun run build
 
 ## Maxwell and neutrinos
 
+[`electromagnetism.py`](electromagnetism.py) adds Coulomb/dipole fields, Lorentz force, Faraday/motional EMF, series RLC impedance/resonance/Q, double/single-slit optics, Snell/Brewster and Malus. The Maxwell page exposes RLC and optics calculators.
+
 [`maxwell_page.py`](maxwell_page.py) renders the four Maxwell equations, the
 electromagnetic wave and \(c = 1/\sqrt{\mu_0\varepsilon_0}\). Page:
 **https://chemlab.korgoo.kg/maxwell/**.
