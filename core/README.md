@@ -426,6 +426,8 @@ The page is **https://chemlab.korgoo.kg/standard-model/**.
 
 ## Constants, QCD and cosmology
 
+[`relativity.py`](relativity.py) adds Lorentz γ/rapidity, boosts and the invariant interval, time dilation/length contraction, velocity addition, relativistic momentum/energy with E²=(pc)²+(mc²)², and the Doppler shift.
+
 [`statmech.py`](statmech.py) adds Carnot efficiency, Boltzmann/Shannon entropy, partition functions, Maxwell–Boltzmann speeds, Fermi–Dirac/Bose–Einstein occupations, Planck/Wien/Stefan–Boltzmann radiation and a 2D Metropolis Ising model.
 
 [`matter.py`](matter.py) collects the matter-side references: ideal and van der Waals gases, Clausius–Clapeyron water/CO₂ phase diagrams, IR/NMR/UV-Vis tables with Beer–Lambert, and SC/BCC/FCC/HCP/diamond/NaCl lattice densities.
