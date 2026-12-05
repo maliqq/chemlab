@@ -92,6 +92,13 @@ class ProteinPageTest(unittest.TestCase):
         self.assertIn('const DATA =', self.page)
         self.assertIn('hbP50', self.page)
 
+    def test_enzyme_kinetics_panel(self):
+        for identifier in ('enzyme-chart', 'enzyme', 'substrate', 'inhibitor', 'inhibit-mode', 'enzyme-out'):
+            self.assertIn(f'id="{identifier}"', self.page)
+        self.assertIn('const ENZYMES =', self.page)
+        self.assertIn('const drawEnzyme =', self.page)
+        self.assertIn('Michaelis–Menten', self.page)
+
 
 if __name__ == '__main__':
     unittest.main()

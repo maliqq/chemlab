@@ -522,6 +522,8 @@ generation-recombination current, no breakdown and no doping profile.
 
 ## Proteins and prions
 
+[`enzymes.py`](enzymes.py) adds Michaelis–Menten, kcat/Km, competitive/noncompetitive/uncompetitive inhibition, apparent constants, Hill cooperativity and Lineweaver–Burk. The proteins page exposes an interactive v(S) simulator.
+
 [`proteins.py`](proteins.py) curates simple proteins, the hemoglobin Hill
 parameters, the Fe/chlorophyll comparison and the PrP^C/PrP^Sc states.
 [`proteins_page.py`](proteins_page.py) renders the protein table, the
