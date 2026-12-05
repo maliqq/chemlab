@@ -64,7 +64,7 @@ class ReactionPageTest(unittest.TestCase):
         self.assertIn('id="kin-catalyst"', self.page)
         self.assertIn('id="kin-chart"', self.page)
         self.assertIn('id="kin-ratio"', self.page)
-        self.assertEqual(self.page.count('<option value='), 26)
+        self.assertEqual(self.page.count('<option value='), 61)
         self.assertIn('const KINETICS = [', self.page)
         self.assertIn('const drawKinetics', self.page)
         self.assertIn('GAS_R = 8.31446261815324', self.page)
@@ -85,7 +85,7 @@ class ReactionPageTest(unittest.TestCase):
         self.assertIn('id="thermo-dg"', self.page)
         self.assertIn('id="thermo-k"', self.page)
         self.assertIn('id="thermo-temp-shift"', self.page)
-        self.assertEqual(self.page.count('<option value='), 26)
+        self.assertEqual(self.page.count('<option value='), 61)
         self.assertIn('const THERMO = [', self.page)
         self.assertIn('const drawThermo', self.page)
         for token in ('%%THERMO_OPTIONS%%', '%%THERMO%%'):
@@ -94,6 +94,17 @@ class ReactionPageTest(unittest.TestCase):
     def test_thermodynamics_payload(self):
         self.assertIn('"entropy_j_k":-88.9', self.page)
         self.assertIn('"delta_n_gas":-1', self.page)
+
+    def test_electrochemistry_section(self):
+        self.assertIn('id="electro-title"', self.page)
+        for control in ('cell-cathode', 'cell-anode', 'cell-q', 'faraday-charge', 'faraday-metal'):
+            self.assertIn(f'id="{control}"', self.page)
+        for readout in ('cell-e0', 'cell-e', 'cell-n', 'faraday-mass', 'faraday-moles'):
+            self.assertIn(f'id="{readout}"', self.page)
+        self.assertIn('class="potential-table"', self.page)
+        self.assertIn('const POTENTIALS = [', self.page)
+        self.assertIn('"id":"Cu2"', self.page)
+        self.assertIn('>Zn<', self.page)
 
 
 if __name__ == '__main__':
