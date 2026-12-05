@@ -17,4 +17,7 @@ sci = [
   "astropy>=6.0",
   "scipy>=1.11",
   "biopython>=1.81",
+  "ViennaRNA>=2.7",
+  "cantera>=3.0",
+  "particle>=0.26",
 ]

@@ -31,9 +31,10 @@ An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
 
 ```sh
 bun install
-bun run test        # 259 Python data-layer tests + 9 TypeScript 3D tests
+bun run test        # 320 Python tests (61 optional bridge tests skip) + 9 TypeScript tests
 bun run typecheck
 bun run build       # deployable tree in public/
+python3 -m pip install -e '.[sci]'   # optional adapters
 ```
 
 `just test`, `just typecheck` and `just build` wrap the same commands.
@@ -45,6 +46,7 @@ chemlab.html                 landing
 chemlab3d.html               3D catalog entry
 src/chemlab3d/               Three.js layout, viewer and catalog
 core/
+  adapters/                  optional scientific bridges (lazy imports)
   elements.yml               118 elements, isotopes, shells, Coulomb inputs
   molecule.py                molecular-graph parser and formula
   molecules.py               small-molecule library loader

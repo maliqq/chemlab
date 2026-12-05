@@ -10,7 +10,8 @@ one PR and one verification path.
 
 - Domain navigation, mobile layout and 13-page assembly.
 - Proteins/prions page: hemoglobin, chlorophyll, PrP^C/PrP^Sc, dihedrals.
-- RFC-0001 Slice 1A (canonical IR), 1B (RDKit bridge), 3A (charges/E-Z).
+- RFC-0001 Slice 1A (canonical IR), 1B (RDKit bridge), 2A/2B (Lean proofs +
+  `chemlab-verify` + CI), 3A (charges/E-Z), 3B (domain sci bridges).
 - Cosmology curvature + radiation calculator (#34).
 - Nemotron graph/tree playbook and deferred status docs.
 
@@ -27,6 +28,7 @@ checkpoint.
 | G4  | Cosmological observables vs redshift                               | #35    | `feat/cosmology-observables` | H(z), χ(z), d_L, d_A, μ(z), lookback, tests           |
 | G5  | Pharmacology pKa, dose–effect and chirality                        | #71–73 | `feat/pharma-basics`         | calculators/content, tests                            |
 | G6  | Pre-GPU milestone verification                                     | —      | `main`                       | tests, typecheck, build, deploy, smoke                |
+| G7  | Lean proofs + `chemlab-verify` + domain sci bridges                | #64–65, #67 | `feat/rfc-0001-lean4`, `feat/rfc-0001-sci-bridges` | proofs/verifier + 61 bridge tests, CI green |
 
 Every goal is finished only when:
 
@@ -49,6 +51,7 @@ TODO checkbox is updated.
 | G4 cosmology observables   | done   | PR #86, H/χ/dL/dA/μ/horizon, 226 tests                          |
 | G5 pharma basics           | done   | PR #87, pKa + Hill + chirality, 231 tests                       |
 | G6 verification/deploy     | done   | build clean; 14/14 live routes 200; nav and feature grep checks |
+| G7 Lean verifier + bridges | done   | PR #90 (Lean) and #91 (sci bridges), CI `lean-verify` + `sci-adapters` |
 
 ## C. GPU-blocked
 
@@ -61,9 +64,6 @@ the Linux/NVIDIA machine arrives.
 
 ## D. Dependency-blocked
 
-- Lean 4 proofs and `chemlab-verify` (Lean toolchain not installed here).
-- Domain Sci bridges beyond RDKit (Astropy, ViennaRNA, Biopython, Cantera,
-  Particle) until the optional environment is available.
 - Full atom-level peptide/membrane assembly (needs the structural layer, not a
   GPU).
 

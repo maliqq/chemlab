@@ -50,25 +50,34 @@ biopolymers, 33 constants (17 base + 16 derived), 29 particles and 8 exchange
 topologies. Constants carry units and a seven-integer SI dimension vector
 `[L, M, T, I, Theta, N, J]`.
 
-### Optional RDKit bridge
+### Optional scientific bridges
 
-[`adapters/rdkit_bridge.py`](adapters/rdkit_bridge.py) is the first scientific
-adapter. It reads only the `primary` block, builds a sanitized RDKit molecule,
-and returns recomputable data in `enriched`: 3D coordinates, Gasteiger charges,
-SSSR, canonical SMILES/InChIKey and ADME/Lipinski descriptors.
+[`adapters/`](adapters/) holds lazy, independently runnable oracles for the IR.
+Each bridge reads only the deterministic `primary` block, returns a small
+`enriched` object and never teaches the stdlib parser a new dependency.
+
+| Bridge | IR domain | What it cross-checks |
+| --- | --- | --- |
+| `rdkit_bridge.py` | molecule | 3D coordinates, Gasteiger charges, SSSR, SMILES/InChIKey, ADME/Lipinski |
+| `astropy_bridge.py` | constant | CODATA base values and Planck/α identities |
+| `scipy_bridge.py` | constant | independent CODATA values, derived cosmology constants, PMNS unitarity |
+| `biopython_bridge.py` | biopolymer | length, GC content, reverse complement and translation |
+| `viennarna_bridge.py` | biopolymer | MFE fold, dot-bracket and base-pair consistency |
+| `particle_bridge.py` | particle | PDG id, mass, charge and spin for the Standard Model rows |
+| `thermo_bridge.py` | reaction | standard enthalpy of reaction from Cantera GRI 3.0 |
 
 ```sh
-python3 -m pip install rdkit          # or: pip install -e '.[sci]'
+python3 -m pip install -e '.[sci]'
 python3 core/export_ir.py
-python3 core/adapters/rdkit_bridge.py --ir core/ir-dist/all.json
-python3 core/export_catalog.py --sci  # optional 3D/ADME in catalog-data.json
+for bridge in rdkit astropy scipy biopython viennarna particle thermo; do
+  python3 core/adapters/${bridge}_bridge.py --ir core/ir-dist/all.json
+done
 ```
 
-All 101 molecules cross-check by atom composition, mass, heavy-atom count,
-heavy-bond count and net charge. The two compact-DSL resonance/ionic sketches
-(ozone and nitrate, plus the NH4Cl sketch) are normalised inside the adapter;
-the DSL and stdlib parser are unchanged. The standard `bun run build` never
-needs RDKit.
+RDKit covers all 101 molecules, Astropy 18 constants, SciPy 22, Biopython all
+5 biopolymers, ViennaRNA 4 nucleic acids, Particle 20 Standard Model rows and
+Cantera 8 of 13 reactions; unsupported rows are reported as skipped. The
+standard `bun run build` and the base test job never import these packages.
 
 ## Molecule graph
 
