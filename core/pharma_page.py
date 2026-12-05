@@ -12,9 +12,10 @@ from html import escape
 from pathlib import Path
 
 try:
-    from . import pharma
+    from . import pharma, solutions
 except ImportError:
     import pharma
+    import solutions
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / 'pharma-dist' / 'index.html'
@@ -99,10 +100,42 @@ def _mirror_svg() -> str:
     </svg>'''
 
 
+def _solution_payload() -> dict:
+    acids = [
+        {'id': key, 'name_ru': name, 'pka': pka, 'kind': 'acid'}
+        for key, (name, pka) in solutions.WEAK_ACIDS.items()
+    ]
+    bases = [
+        {'id': key, 'name_ru': name, 'pkb': pkb, 'kind': 'base'}
+        for key, (name, pkb) in solutions.WEAK_BASES.items()
+    ]
+    salts = [
+        {
+            'id': key,
+            'formula': formula,
+            'ksp': ksp,
+            'cation': cation,
+            'anion': anion,
+            'solubility': solutions.solubility_from_ksp(ksp, cation, anion),
+        }
+        for key, (formula, ksp, cation, anion) in solutions.SALTS.items()
+    ]
+    return {'acids': acids, 'bases': bases, 'salts': salts}
+
+
 def render() -> str:
     options = ''.join(
         f'<option value="{index}">{escape(entry["name_ru"])}</option>'
         for index, entry in enumerate(pharma.DRUGS)
+    )
+    payload = _solution_payload()
+    solution_options = ''.join(
+        f'<option value="{entry["kind"]}:{entry["id"]}">{escape(entry["name_ru"])}</option>'
+        for entry in payload['acids'] + payload['bases']
+    )
+    salt_options = ''.join(
+        f'<option value="{entry["id"]}">{escape(entry["formula"])}</option>'
+        for entry in payload['salts']
     )
     return (
         HTML_TEMPLATE
@@ -112,6 +145,9 @@ def render() -> str:
         .replace('%%DOSE_CHART%%', _dose_chart())
         .replace('%%MIRROR_SVG%%', _mirror_svg())
         .replace('%%DRUGS_JS%%', json.dumps(pharma.DRUGS, ensure_ascii=False, separators=(',', ':')))
+        .replace('%%SOLUTION_OPTIONS%%', solution_options)
+        .replace('%%SALT_OPTIONS%%', salt_options)
+        .replace('%%SOLUTIONS_JS%%', json.dumps(payload, ensure_ascii=False, separators=(',', ':')))
     )
 
 
@@ -177,6 +213,7 @@ HTML_TEMPLATE = """<!doctype html>
       .drug-table th { font-family:var(--mono); font-size:8px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
       .drug-table td span { display:block; margin-top:2px; font-family:var(--mono); font-size:8px; color:var(--muted); }
       .pka-layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr); gap:12px; margin-top:12px; align-items:start; }
+      .solution-layout { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; align-items:start; }
       .panel { padding:14px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
       .panel h3 { margin:0 0 10px; font-family:var(--display); font-size:21px; letter-spacing:-.02em; }
       .control { margin-bottom:12px; }
@@ -216,7 +253,7 @@ HTML_TEMPLATE = """<!doctype html>
       footer.page-foot { max-width:1360px; margin:0 auto; padding:22px 28px 40px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:18px; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
       footer.page-foot nav { display:flex; gap:18px; }
       footer.page-foot a { text-decoration:none; border-bottom:1px solid var(--line); }
-      @media (max-width:900px) { .pka-layout,.chiral-layout{grid-template-columns:1fr} }
+      @media (max-width:900px) { .pka-layout,.chiral-layout,.solution-layout{grid-template-columns:1fr} }
       @media (max-width:760px) { .top{flex-direction:column;align-items:flex-start}.top nav{width:100%;flex-direction:column;align-items:flex-start;gap:8px}.wrap{padding:30px 18px 48px}.dose-controls{grid-template-columns:1fr}footer.page-foot{padding:18px;flex-direction:column} }
     </style>
   </head>
@@ -306,6 +343,56 @@ HTML_TEMPLATE = """<!doctype html>
       </section>
 
       <section class="group">
+        <div class="group-head"><h2>Растворы</h2><span>pH · буфер · K<sub>sp</sub></span></div>
+        <div class="solution-layout">
+          <div class="panel">
+            <h3>Слабая кислота / основание</h3>
+            <div class="control">
+              <label for="sol-kind">Вещество</label>
+              <select id="sol-kind">%%SOLUTION_OPTIONS%%</select>
+            </div>
+            <div class="control">
+              <label for="sol-conc">Концентрация <output id="sol-conc-out">0.10 M</output></label>
+              <input id="sol-conc" type="range" min="-3" max="0" step="0.1" value="-1" />
+            </div>
+            <div class="pka-readout">
+              <div><dt>pH</dt><dd id="sol-ph">—</dd></div>
+              <div><dt>pOH</dt><dd id="sol-poh">—</dd></div>
+              <div><dt>pKa / pKb</dt><dd id="sol-pk">—</dd></div>
+              <div><dt>Тип</dt><dd id="sol-type">—</dd></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Буфер</h3>
+            <div class="control">
+              <label for="buf-ratio">log₁₀([A⁻]/[HA]) <output id="buf-ratio-out">0.0</output></label>
+              <input id="buf-ratio" type="range" min="-2" max="2" step="0.1" value="0" />
+            </div>
+            <div class="pka-readout">
+              <div><dt>pKa</dt><dd id="buf-pka">—</dd></div>
+              <div><dt>Отношение</dt><dd id="buf-ratio-value">—</dd></div>
+              <div><dt>pH</dt><dd id="buf-ph">—</dd></div>
+              <div><dt>Сдвиг</dt><dd id="buf-shift">—</dd></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Растворимость</h3>
+            <div class="control">
+              <label for="salt">Соль</label>
+              <select id="salt">%%SALT_OPTIONS%%</select>
+            </div>
+            <div class="pka-readout">
+              <div><dt>K<sub>sp</sub></dt><dd id="salt-ksp">—</dd></div>
+              <div><dt>S, M</dt><dd id="salt-s">—</dd></div>
+              <div><dt>Формула</dt><dd id="salt-formula">—</dd></div>
+              <div><dt>Тип</dt><dd id="salt-type">—</dd></div>
+            </div>
+          </div>
+        </div>
+        <p class="note">Идеальные разбавленные растворы без активностей. Для слабой кислоты pH считается по квадратному уравнению, для буфера — по Гендерсону–Хассельбаху; K<sub>sp</sub> — для A<sub>p</sub>B<sub>q</sub>.</p>
+      </section>
+
+      <section class="group">
         <div class="group-head"><h2>Доза–эффект</h2><span>уравнение Хилла</span></div>
         <div class="dose-wrap">
           %%DOSE_CHART%%
@@ -363,6 +450,56 @@ HTML_TEMPLATE = """<!doctype html>
       drugSelect.addEventListener('change', updatePka);
       ph.addEventListener('input', updatePka);
       updatePka();
+
+      const SOLUTIONS = %%SOLUTIONS_JS%%;
+      const solKind = $('sol-kind');
+      const solConc = $('sol-conc');
+      const bufRatio = $('buf-ratio');
+      const saltSelect = $('salt');
+      const updateSolutions = () => {
+        const [kind, id] = solKind.value.split(':');
+        const pool = kind === 'acid' ? SOLUTIONS.acids : SOLUTIONS.bases;
+        const entry = pool.find((candidate) => candidate.id === id) || pool[0];
+        const concentration = 10 ** Number(solConc.value);
+        let pH;
+        if (entry.kind === 'acid') {
+          const ka = 10 ** (-entry.pka);
+          const x = (-ka + Math.sqrt(ka * ka + 4 * ka * concentration)) / 2;
+          pH = -Math.log10(x);
+        } else {
+          const kb = 10 ** (-entry.pkb);
+          const x = (-kb + Math.sqrt(kb * kb + 4 * kb * concentration)) / 2;
+          pH = 14 + Math.log10(x);
+        }
+        $('sol-conc-out').textContent = concentration.toFixed(2) + ' M';
+        $('sol-ph').textContent = pH.toFixed(2);
+        $('sol-poh').textContent = (14 - pH).toFixed(2);
+        $('sol-pk').textContent = entry.kind === 'acid'
+          ? 'pKa ' + entry.pka.toFixed(2)
+          : 'pKb ' + entry.pkb.toFixed(2);
+        $('sol-type').textContent = entry.kind === 'acid' ? 'кислота' : 'основание';
+
+        const pka = entry.kind === 'acid' ? entry.pka : 14 - entry.pkb;
+        const logRatio = Number(bufRatio.value);
+        const buffer = pka + logRatio;
+        $('buf-ratio-out').textContent = logRatio.toFixed(1);
+        $('buf-pka').textContent = pka.toFixed(2);
+        $('buf-ratio-value').textContent = (10 ** logRatio).toFixed(2);
+        $('buf-ph').textContent = buffer.toFixed(2);
+        $('buf-shift').textContent = logRatio > 0.05
+          ? 'больше A⁻' : (logRatio < -0.05 ? 'больше HA' : 'равные доли');
+
+        const salt = SOLUTIONS.salts.find((candidate) => candidate.id === saltSelect.value) || SOLUTIONS.salts[0];
+        $('salt-ksp').textContent = salt.ksp.toExponential(2);
+        $('salt-s').textContent = salt.solubility.toExponential(3);
+        $('salt-formula').textContent = salt.formula;
+        $('salt-type').textContent = salt.cation + ':' + salt.anion;
+      };
+      solKind.addEventListener('change', updateSolutions);
+      solConc.addEventListener('input', updateSolutions);
+      bufRatio.addEventListener('input', updateSolutions);
+      saltSelect.addEventListener('change', updateSolutions);
+      updateSolutions();
 
       const doseCurve = $('dose-curve');
       const doseMarker = $('dose-marker');
