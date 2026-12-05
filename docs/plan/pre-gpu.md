@@ -66,6 +66,8 @@ the Linux/NVIDIA machine arrives.
 
 - Full atom-level peptide/membrane assembly (needs the structural layer, not a
   GPU).
+- Slice 4A protein torsion viewer: needs the atom-level peptide structural
+  layer above (no 3D protein coordinates exist in the repo yet).
 
 ## E. Rules
 
