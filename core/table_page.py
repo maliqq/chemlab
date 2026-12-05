@@ -71,6 +71,12 @@ def _payload(document: dict) -> list[dict]:
             'shells': element['shells'],
             'referenceIsotope': element['reference_isotope'],
             'ionization': element['first_ionization_ev'],
+            'ionizationEnergies': element.get('ionization_energies_ev') or [],
+            'atomicRadius': element.get('atomic_radius_pm'),
+            'covalentRadius': element.get('covalent_radius_pm'),
+            'vdwRadius': element.get('van_der_waals_radius_pm'),
+            'ionicRadii': element.get('ionic_radii') or [],
+            'oxidationStates': element.get('oxidation_states') or [],
             'affinity': element['electron_affinity_ev'],
             'electronegativity': element['electronegativity'],
             'density': element['density_g_cm3'],
@@ -84,6 +90,8 @@ def _payload(document: dict) -> list[dict]:
             'isotopes': [
                 {
                     'massNumber': isotope['mass_number'],
+                    'mass': isotope.get('mass_u'),
+                    'massDefect': isotope.get('mass_defect_u'),
                     'abundance': isotope['abundance_percent'],
                     'neutrons': isotope['neutrons'],
                     'stable': isotope['stable'],
@@ -720,6 +728,38 @@ HTML_TEMPLATE = """<!doctype html>
         letter-spacing: 0.04em;
         fill: var(--muted);
       }
+      .trends { margin-top: 18px; }
+      .trend-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 8px 0;
+      }
+      .trend-controls select {
+        padding: 5px 7px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 9px;
+      }
+      .trend-chart {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--cat) 4%, var(--paper));
+      }
+      .trend-chart .grid { stroke: var(--line); stroke-width: 0.8; }
+      .trend-chart .line { fill: none; stroke: var(--cat); stroke-width: 2; }
+      .trend-chart .dot { fill: var(--paper); stroke: var(--cat); stroke-width: 1.4; }
+      .trend-chart .current { fill: var(--sulfur); stroke: var(--ink); stroke-width: 1.6; }
+      .trend-chart text {
+        font-family: var(--mono);
+        font-size: 8px;
+        fill: var(--muted);
+      }
       @media (max-width: 760px) {
         .top { padding: 16px 18px; align-items: flex-start; flex-direction: column; }
         .wrap { padding: 30px 18px 48px; }
@@ -927,8 +967,66 @@ HTML_TEMPLATE = """<!doctype html>
           '. Горизонталь — измеренная первая ионизация, вертикаль — радиус, ' +
           'где |V(r)| равна ей.</p>';
       };
+      const TREND_PROPERTIES = {
+        atomicRadius: ['Атомный радиус', 'пм'],
+        covalentRadius: ['Ковалентный радиус', 'пм'],
+        ionization: ['Первая ионизация', 'эВ'],
+        electronegativity: ['Электроотрицательность', ''],
+        mass: ['Атомная масса', 'а.е.м.']
+      };
+      const trendSvg = (element) => {
+        const property = body.querySelector('#trend-property')?.value || 'atomicRadius';
+        const axis = body.querySelector('#trend-axis')?.value || 'group';
+        let members = ELEMENTS.filter((candidate) => axis === 'group'
+          ? candidate.group === element.group && candidate.group > 0
+          : candidate.period === element.period);
+        members = members
+          .filter((candidate) => typeof candidate[property] === 'number' &&
+            Number.isFinite(candidate[property]))
+          .sort((a, b) => axis === 'group' ? a.period - b.period : a.group - b.group);
+        const [title, unit] = TREND_PROPERTIES[property] || TREND_PROPERTIES.atomicRadius;
+        if (members.length < 2) {
+          return '<p class="caption">Для этого элемента нет ряда из двух значений.</p>';
+        }
+        const W = 360, H = 190, L = 48, R = 16, T = 20, B = 34;
+        const values = members.map((candidate) => candidate[property]);
+        const low = Math.min(...values);
+        const high = Math.max(...values);
+        const span = high - low || 1;
+        const x = (index) => L + (index / (members.length - 1)) * (W - L - R);
+        const y = (value) => T + (1 - (value - low) / span) * (H - T - B);
+        const points = members.map((candidate, index) =>
+          x(index).toFixed(1) + ',' + y(candidate[property]).toFixed(1)).join(' ');
+        const grids = [0, 0.5, 1].map((share) => {
+          const gy = T + share * (H - T - B);
+          return '<line class="grid" x1="' + L + '" y1="' + gy +
+            '" x2="' + (W - R) + '" y2="' + gy + '"/>';
+        }).join('');
+        const dots = members.map((candidate, index) =>
+          '<circle class="' + (candidate.number === element.number ? 'current' : 'dot') +
+            '" cx="' + x(index).toFixed(1) + '" cy="' + y(candidate[property]).toFixed(1) +
+            '" r="' + (candidate.number === element.number ? 4 : 2.5) + '"/>').join('');
+        const labels = members.map((candidate, index) =>
+          '<text x="' + x(index).toFixed(1) + '" y="' + (H - 18) +
+            '" text-anchor="middle">' + (axis === 'group' ? candidate.period : candidate.group) +
+          '</text>').join('');
+        return '<text x="' + L + '" y="14">' + title + (unit ? ', ' + unit : '') +
+          '</text>' +
+          '<text x="' + (W - R) + '" y="14" text-anchor="end">' +
+            (axis === 'group' ? 'период' : 'группа') + '</text>' +
+          grids +
+          '<polyline class="line" points="' + points + '"/>' + dots + labels +
+          '<text x="8" y="' + (T + 4) + '">' + fmt(high, 5) + '</text>' +
+          '<text x="8" y="' + (H - B) + '">' + fmt(low, 5) + '</text>';
+      };
       const isotopeItems = (element) => element.isotopes.map((isotope) => {
         const bits = ['<strong>' + isotope.massNumber + '</strong>'];
+        if (isotope.mass !== null && isotope.mass !== undefined) {
+          bits.push('m = ' + fmt(isotope.mass, 8) + ' u');
+        }
+        if (isotope.massDefect !== null && isotope.massDefect !== undefined) {
+          bits.push('Δm = ' + fmt(isotope.massDefect, 5) + ' u');
+        }
         if (isotope.abundance !== null && isotope.abundance !== undefined) {
           bits.push(fmt(isotope.abundance, 4) + ' %');
         }
@@ -958,6 +1056,16 @@ HTML_TEMPLATE = """<!doctype html>
             fact('Кипение, K', fmt(element.boil)) +
             fact('Электроотрицательность', fmt(element.electronegativity)) +
             fact('Первая ионизация, эВ', fmt(element.ionization)) +
+            fact('Ионизация 1 / 2 / 3, эВ',
+              (element.ionizationEnergies || []).slice(0, 3).map((value) => fmt(value, 5)).join(' / ') || '—') +
+            fact('Атомный / ковалентный радиус, пм',
+              fmt(element.atomicRadius) + ' / ' + fmt(element.covalentRadius)) +
+            fact('Ионные радиусы',
+              (element.ionicRadii || []).slice(0, 3).map((ion) =>
+                (ion.charge > 0 ? '+' : '') + ion.charge + ' ' +
+                (ion.coordination || '—') + ': ' + fmt(ion.radius_pm, 4) + ' пм').join(' · ') || '—') +
+            fact('Степени окисления',
+              (element.oxidationStates || []).join(' · ') || '—') +
             fact('Сродство к электрону, эВ', fmt(element.affinity)) +
             fact('Оболочки', element.shells.join(' · ')) +
             fact('Конфигурация', escapeHtml(element.configuration)) +
@@ -969,9 +1077,36 @@ HTML_TEMPLATE = """<!doctype html>
             '<h3>Кулоновская яма</h3>' +
             chartSvg(element) +
           '</section>' +
+          '<section class="trends" style="--cat:' + escapeHtml(element.color) + '">' +
+            '<h3>Периодический тренд</h3>' +
+            '<div class="trend-controls">' +
+              '<select id="trend-property">' +
+                '<option value="atomicRadius">атомный радиус</option>' +
+                '<option value="covalentRadius">ковалентный радиус</option>' +
+                '<option value="ionization">первая ионизация</option>' +
+                '<option value="electronegativity">электроотрицательность</option>' +
+                '<option value="mass">атомная масса</option>' +
+              '</select>' +
+              '<select id="trend-axis">' +
+                '<option value="group">по группе</option>' +
+                '<option value="period">по периоду</option>' +
+              '</select>' +
+            '</div>' +
+            '<svg id="trend-chart" class="trend-chart" viewBox="0 0 360 190"></svg>' +
+          '</section>' +
           '<h3>Изотопы <span>' + element.isotopes.length + '</span></h3>' +
           '<ul class="isotopes">' + isotopeItems(element) + '</ul>';
         dialog.showModal();
+        const trendProperty = body.querySelector('#trend-property');
+        const trendAxis = body.querySelector('#trend-axis');
+        const drawTrend = () => {
+          body.querySelector('#trend-chart').innerHTML = trendSvg(element);
+        };
+        if (trendProperty && trendAxis) {
+          trendProperty.onchange = drawTrend;
+          trendAxis.onchange = drawTrend;
+          drawTrend();
+        }
       };
       const openGroup = (key) => {
         const group = GROUPS[key];

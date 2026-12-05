@@ -724,6 +724,8 @@ phosphates yet; that waits for the furanose/purine templates and a charge model.
 
 ## Element data
 
+Each element now also carries `atomic_radius_pm`, `covalent_radius_pm`, `van_der_waals_radius_pm`, `ionic_radii`, `oxidation_states` and the full `ionization_energies_ev` list; every isotope carries `mass_u` and `mass_defect_u` (the latter computed against Z·mₚ + N·mₙ + Z·mₑ). The table card exposes these values and draws a periodic trend by group or period.
+
 - Russian names are included as `name_ru`; the English `name` stays as the
   stable lookup key.
 

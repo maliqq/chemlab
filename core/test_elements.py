@@ -134,5 +134,46 @@ class ElementTableTest(unittest.TestCase):
         self.assertTrue(element_table.validate(broken))
 
 
+class ElementPropertiesTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.document = element_table.load()
+        cls.by_symbol = {element['symbol']: element for element in cls.document['elements']}
+
+    def test_iron_radii_ionization_and_oxidation(self):
+        iron = self.by_symbol['Fe']
+        self.assertAlmostEqual(iron['atomic_radius_pm'], 140.0)
+        self.assertAlmostEqual(iron['covalent_radius_pm'], 116.0)
+        self.assertEqual(iron['oxidation_states'], [2, 3])
+        self.assertGreaterEqual(len(iron['ionization_energies_ev']), 3)
+        self.assertAlmostEqual(iron['ionization_energies_ev'][1], 16.19921, delta=1e-4)
+        self.assertTrue(iron['ionic_radii'])
+        self.assertEqual(iron['ionic_radii'][0]['charge'], 2)
+
+    def test_isotope_masses_and_mass_defect(self):
+        hydrogen = self.by_symbol['H']
+        protium = hydrogen['isotopes'][0]
+        self.assertAlmostEqual(protium['mass_u'], 1.007825031898, delta=1e-9)
+        self.assertLess(protium['mass_defect_u'], 0)
+        iron56 = next(iso for iso in self.by_symbol['Fe']['isotopes'] if iso['mass_number'] == 56)
+        self.assertAlmostEqual(iron56['mass_u'], 55.934935537, delta=1e-6)
+        self.assertLess(iron56['mass_defect_u'], -0.5)
+        for element in self.document['elements']:
+            for isotope in element['isotopes']:
+                self.assertIsNotNone(isotope.get('mass_u'), f"{element['symbol']}-{isotope['mass_number']}")
+
+    def test_group_one_radius_trend(self):
+        radii = [self.by_symbol[symbol]['atomic_radius_pm'] for symbol in ('Li', 'Na', 'K', 'Rb', 'Cs')]
+        self.assertEqual(radii, sorted(radii))
+        self.assertGreater(radii[-1], radii[0])
+
+    def test_ionization_lists_are_sorted(self):
+        for element in self.document['elements']:
+            energies = element.get('ionization_energies_ev') or []
+            self.assertEqual(energies, sorted(energies), element['symbol'])
+            if energies and element['first_ionization_ev'] is not None:
+                self.assertAlmostEqual(energies[0], element['first_ionization_ev'], delta=max(0.1, 0.05 * element['first_ionization_ev']))
+
+
 if __name__ == '__main__':
     unittest.main()

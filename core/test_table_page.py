@@ -69,6 +69,23 @@ class PeriodicTablePageTest(unittest.TestCase):
         self.assertIn('group-item', self.page)
         self.assertIn('class="group-head"', self.page)
 
+    def test_extended_element_properties_are_in_the_payload(self):
+        iron = next(element for element in self.payload if element['number'] == 26)
+        self.assertAlmostEqual(iron['atomicRadius'], 140.0)
+        self.assertAlmostEqual(iron['covalentRadius'], 116.0)
+        self.assertEqual(iron['oxidationStates'], [2, 3])
+        self.assertGreaterEqual(len(iron['ionizationEnergies']), 3)
+        self.assertTrue(iron['ionicRadii'])
+        isotope = next(item for item in iron['isotopes'] if item['massNumber'] == 56)
+        self.assertAlmostEqual(isotope['mass'], 55.934935537, delta=1e-6)
+        self.assertLess(isotope['massDefect'], -0.5)
+
+    def test_periodic_trend_chart_is_rendered(self):
+        self.assertIn('id="trend-chart"', self.page)
+        self.assertIn('id="trend-property"', self.page)
+        self.assertIn('id="trend-axis"', self.page)
+        self.assertIn('const trendSvg =', self.page)
+
     def test_russian_names_and_masses_are_visible(self):
         self.assertIn('title="Водород — Hydrogen"', self.page)
         self.assertIn('title="Оганесон — Oganesson"', self.page)
