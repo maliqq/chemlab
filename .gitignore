@@ -32,3 +32,6 @@ core/semiconductors-dist/
 core/maxwell-dist/
 core/catalog-data.json
 core/ir-dist/
+
+# Lean build outputs
+lean/.lake/

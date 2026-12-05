@@ -287,13 +287,13 @@ chemlab-verify --ir core/ir-dist/all.json
 - **Что сделать:** `primary IR → Chem.RWMol → ETKDGv3/MMFF94 3D + Gasteiger + SSSR`, сверка формулы/массы/валентностей с `primary`; при наличии данных передавать 3D-координаты в `catalog-data.json` для `src/chemlab3d/`.
 - **Acceptance:** сверка всех 101 молекул `inorganic.yml` + `organic.yml` + `farm.yml` без расхождения формул; `bun run test && bun run typecheck`.
 
-#### `[ ]` Slice 2A — Каркас Lean 4 и статические теоремы
+#### `[x]` Slice 2A — Каркас Lean 4 и статические теоремы
 - **Ветка:** `feat/rfc-0001-lean4-proofs`
 - **Файлы:** `lean/lean-toolchain`, `lean/lakefile.toml`, `lean/Chemlab/Dimensions.lean`, `lean/Chemlab/Reactions.lean`, `lean/Chemlab/Math.lean`
 - **Что сделать:** чистый Lean 4 (без Mathlib); доказать алгебру размерностей СИ (`Fin 7 → Int`), сохранение атомов/заряда при балансе реакций и телескопическое сглаживание выбросов из `core/math.md`.
 - **Acceptance:** `cd lean && lake build` завершается с кодом 0 без `sorry`.
 
-#### `[ ]` Slice 2B — Исполняемый верификатор `chemlab-verify` и CI
+#### `[x]` Slice 2B — Исполняемый верификатор `chemlab-verify` и CI
 - **Ветка:** `feat/rfc-0001-lean4-verify-ci`
 - **Файлы:** `lean/Chemlab/Verify.lean`, `lean/Main.lean`, `.github/workflows/ci.yml`
 - **Что сделать:** CLI `chemlab-verify --ir core/ir-dist/all.json` на `Lean.Data.Json`, проверяющий молекулы, реакции, биополимеры и консистентность `primary` vs `enriched`; добавить джобы `sci-adapters` и `lean-verify` в CI.
