@@ -126,6 +126,27 @@ report['hydrogens'][0]['charge']    # per implicit H, positive
 The model is the reference `q_i` source for the planned force field in
 [`math.md`](math.md); it does not change `nuclear_charge` or the IR schema.
 
+## Oxidation states and coordination complexes
+
+[`oxidation.py`](oxidation.py) assigns each bond's electrons to the more
+electronegative partner (equal elements split), counts implicit hydrogens
+explicitly and starts from the formal charge; the resulting oxidation states
+sum to the net charge. [`complexes.py`](complexes.py) represents the common
+teaching complexes by a metal centre, oxidation state, ligands, geometry and
+field strength, then reports the d-count, high/low-spin unpaired electrons and
+spin-only moment.
+
+```sh
+python3 core/oxidation.py --id water
+python3 core/complexes.py
+```
+
+```text
+[Fe(CN)6]4-   d6  low spin   0 unpaired  μ = 0.00
+[Fe(H2O)6]2+  d6  high spin  4 unpaired  μ = 4.90
+[Cu(NH3)4]2+  d9  square     1 unpaired  μ = 1.73
+```
+
 ## Simulation kernel: force field, integrator, accumulators
 
 - [`forcefield.py`](forcefield.py) implements the §4 potential: soft Coulomb,
