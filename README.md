@@ -35,7 +35,7 @@ An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
 
 ```sh
 bun install
-bun run test        # 483 Python tests (61 optional bridge tests skip) + 12 TypeScript tests
+bun run test        # 487 Python tests (61 optional bridge tests skip) + 12 TypeScript tests
 bun run typecheck
 bun run build       # deployable tree in public/
 python3 -m pip install -e '.[sci]'   # optional adapters
@@ -92,6 +92,7 @@ core/
   relativity.py              Lorentz transforms, dilation, momentum and energy
   gravity.py                 Schwarzschild, lensing, Hawking and GWs
   quantum.py                 box, tunnelling, hydrogen, spin and Bell
+  nuclear.py                 Weizsacker masses, Q-values, decay and fusion
   pharma.py                  pKa, Hill response and chiral-drug data
   pharma_page.py             pKa, dose–effect and chirality page
   orbits.py                  specific energy, vis-viva and Kepler periods
