@@ -120,3 +120,53 @@ describe('3D layout', () => {
     });
   });
 });
+
+function distance(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }): number {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+function angle(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }, c: { x: number; y: number; z: number }): number {
+  const u = { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
+  const v = { x: c.x - b.x, y: c.y - b.y, z: c.z - b.z };
+  const cosine = (u.x * v.x + u.y * v.y + u.z * v.z) /
+    (Math.hypot(u.x, u.y, u.z) * Math.hypot(v.x, v.y, v.z));
+  return (Math.acos(Math.max(-1, Math.min(1, cosine))) * 180) / Math.PI;
+}
+
+describe('geometry.yml drives the 3D layout', () => {
+  test('water keeps 0.958 A O-H bonds and a 104.5 degree H-O-H angle', () => {
+    const water = items.find((item) => item.id === 'water')!;
+    expect(water.geometry?.centers).toHaveLength(1);
+    const layout = layoutMolecule(water);
+    const oxygen = layout.positions.get(0)!;
+    expect(layout.hydrogens).toHaveLength(2);
+    for (const hydrogen of layout.hydrogens) {
+      expect(distance(oxygen, hydrogen.position)).toBeCloseTo(0.958, 2);
+    }
+    expect(angle(layout.hydrogens[0].position, oxygen, layout.hydrogens[1].position)).toBeCloseTo(104.5, 0);
+  });
+
+  test('methane uses 1.087 A C-H bonds and tetrahedral angles', () => {
+    const methane = items.find((item) => item.id === 'methane')!;
+    const layout = layoutMolecule(methane);
+    const carbon = layout.positions.get(0)!;
+    for (const hydrogen of layout.hydrogens) {
+      expect(distance(carbon, hydrogen.position)).toBeCloseTo(1.087, 2);
+    }
+    expect(angle(layout.hydrogens[0].position, carbon, layout.hydrogens[1].position)).toBeCloseTo(109.47, 0);
+  });
+
+  test('benzene uses 1.397 A aromatic bonds and 120 degree angles', () => {
+    const benzene = items.find((item) => item.id === 'benzene')!;
+    const layout = layoutMolecule(benzene);
+    for (let index = 0; index < 6; index += 1) {
+      const a = layout.positions.get(index)!;
+      const b = layout.positions.get((index + 1) % 6)!;
+      expect(distance(a, b)).toBeCloseTo(1.397, 2);
+    }
+    const previous = layout.positions.get(5)!;
+    const current = layout.positions.get(0)!;
+    const next = layout.positions.get(1)!;
+    expect(angle(previous, current, next)).toBeCloseTo(120, 0);
+  });
+});

@@ -18,14 +18,22 @@ try:
     from . import composition
     from . import molecules as molecule_library
     from . import farm
+    from . import geometry as geometry_library
 except ImportError:
     from molecule import parse
     import composition
     import molecules as molecule_library
     import farm
+    import geometry as geometry_library
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / 'catalog-data.json'
+
+GEOMETRY = {
+    entry['molecule']: {'centers': entry['centers']}
+    for entry in geometry_library.load()
+    if entry.get('molecule')
+}
 
 CATEGORY_RU = {
     'alkali metal': 'щелочные металлы',
@@ -82,6 +90,8 @@ def _record(entry: dict, layer: str, source: str, enrich: bool = False) -> dict:
             for cycle in payload['cycles']
         ],
     }
+    if entry['id'] in GEOMETRY:
+        record['geometry'] = GEOMETRY[entry['id']]
     note = entry.get('note') or entry.get('indication')
     if note:
         record['note'] = note
