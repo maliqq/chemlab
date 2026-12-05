@@ -426,6 +426,8 @@ The page is **https://chemlab.korgoo.kg/standard-model/**.
 
 ## Constants, QCD and cosmology
 
+[`early_universe.py`](early_universe.py) adds the CMB Planck peak, T(z), the thermal epoch table, Saha recombination, the sound horizon, acoustic peak multipoles and the BAO scale.
+
 [`nuclear.py`](nuclear.py) adds the Weizsäcker mass/binding curve, isotope masses, α/β/γ Q-values, half-life decay, U-235 fission and D–T/D–D/pp/CNO energies.
 
 [`quantum.py`](quantum.py) adds particle-in-a-box energies/wavefunctions, rectangular tunnelling, oscillator levels, hydrogen energies and 1s radial density, Lyman/Balmer wavelengths, Bloch vectors and the CHSH inequality.
