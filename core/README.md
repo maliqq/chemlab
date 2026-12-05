@@ -722,6 +722,8 @@ remain repeat-unit data until that template is finished.
 
 ## DNA, RNA and proteins (MVP)
 
+[`nucleotides.py`](nucleotides.py) adds base/nucleotide formulas, complement/reverse-complement, GC/Tm, ATP hydrolysis and B-DNA rise/twist parameters.
+
 [`peptide_structure.py`](peptide_structure.py) assembles an atom-level N/CA/C/O + CB/SG backbone, peptide bonds and terminal OXT, supports disulfide SG–SG links, computes pI/charge(pH) from residue pKa values and assigns Ramachandran α/β/PPII regions.
 
 [`metabolism.py`](metabolism.py) summarises glycolysis (10 steps), the Krebs cycle (8 steps), pyruvate dehydrogenase, oxidative phosphorylation with P/O 2.5/1.5, the 32/30 ATP yield, bacteriorhodopsin/PMF and the Calvin cycle.
