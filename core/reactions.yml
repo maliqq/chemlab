@@ -12,6 +12,10 @@ reactions:
     name_ru: "Горение водорода"
     equation: "2 hydrogen + oxygen -> 2 water"
     energy_j: -483600
+    activation_energy_kj: 164
+    catalyzed_activation_energy_kj: 70
+    orders: {"hydrogen":1.0,"oxygen":0.5}
+    prefactor_per_s: 1.0e13
     catalyst: "Pt"
     note: "The classic exothermic reference; platinum lowers the ignition barrier."
 
@@ -20,6 +24,10 @@ reactions:
     name_ru: "Горение метана"
     equation: "methane + 2 oxygen -> carbon_dioxide + 2 water"
     energy_j: -890300
+    activation_energy_kj: 210
+    catalyzed_activation_energy_kj: 120
+    orders: {"methane":1.0,"oxygen":1.0}
+    prefactor_per_s: 1.0e13
     note: "Natural-gas combustion and the reference for the alkane series."
 
   - id: "sabatier_methanation"
@@ -27,6 +35,10 @@ reactions:
     name_ru: "Реакция Сабатье: метанирование CO2"
     equation: "carbon_dioxide + 4 hydrogen -> methane + 2 water"
     energy_j: -165000
+    activation_energy_kj: 100
+    catalyzed_activation_energy_kj: 60
+    orders: {"carbon_dioxide":1.0,"hydrogen":1.0}
+    prefactor_per_s: 1.0e13
     catalyst: "Ni"
     note: "Carbon dioxide hydrogenation to methane over nickel; the Sabatier reaction."
 
@@ -35,6 +47,10 @@ reactions:
     name_ru: "Синтез аммиака (Габер-Бош)"
     equation: "nitrogen + 3 hydrogen -> 2 ammonia"
     energy_j: -92400
+    activation_energy_kj: 230
+    catalyzed_activation_energy_kj: 80
+    orders: {"nitrogen":1.0,"hydrogen":1.5}
+    prefactor_per_s: 1.0e13
     catalyst: "Fe"
     note: "High pressure and an iron catalyst; the reaction is exothermic but slow without one."
 
@@ -43,6 +59,10 @@ reactions:
     name_ru: "Разложение пероксида водорода"
     equation: "2 hydrogen_peroxide -> 2 water + oxygen"
     energy_j: -196100
+    activation_energy_kj: 75
+    catalyzed_activation_energy_kj: 40
+    orders: {"hydrogen_peroxide":1.0}
+    prefactor_per_s: 1.0e13
     catalyst: "MnO2"
     note: "Manganese dioxide is the textbook heterogeneous catalyst."
 
@@ -51,6 +71,10 @@ reactions:
     name_ru: "Нейтрализация соляной кислоты"
     equation: "hydrogen_chloride + sodium_hydroxide -> sodium_chloride + water"
     energy_j: -57300
+    activation_energy_kj: 13
+    catalyzed_activation_energy_kj: 5
+    orders: {"hydrogen_chloride":1.0,"sodium_hydroxide":1.0}
+    prefactor_per_s: 1.0e13
     note: "Strong acid plus strong base; the heat is the enthalpy of water formation."
 
   - id: "ethanol_combustion"
@@ -58,6 +82,10 @@ reactions:
     name_ru: "Горение этанола"
     equation: "ethanol + 3 oxygen -> 2 carbon_dioxide + 3 water"
     energy_j: -1366800
+    activation_energy_kj: 220
+    catalyzed_activation_energy_kj: 120
+    orders: {"ethanol":1.0,"oxygen":1.5}
+    prefactor_per_s: 1.0e13
     note: "A complete combustion of a two-carbon alcohol."
 
   - id: "sulfur_dioxide_oxidation"
@@ -65,6 +93,10 @@ reactions:
     name_ru: "Окисление диоксида серы"
     equation: "2 sulfur_dioxide + oxygen -> 2 sulfur_trioxide"
     energy_j: -197800
+    activation_energy_kj: 90
+    catalyzed_activation_energy_kj: 50
+    orders: {"sulfur_dioxide":1.0,"oxygen":0.5}
+    prefactor_per_s: 1.0e13
     catalyst: "V2O5"
     note: "The contact-process step that makes sulfuric acid."
 
@@ -73,6 +105,10 @@ reactions:
     name_ru: "Окисление аммиака"
     equation: "4 ammonia + 3 oxygen -> 2 nitrogen + 6 water"
     energy_j: -1267000
+    activation_energy_kj: 160
+    catalyzed_activation_energy_kj: 70
+    orders: {"ammonia":1.0,"oxygen":0.75}
+    prefactor_per_s: 1.0e13
     catalyst: "Pt"
     note: "Platinum gauze at high temperature; the first step of nitric-acid production."
 
@@ -81,6 +117,10 @@ reactions:
     name_ru: "Разложение озона"
     equation: "2 ozone -> 3 oxygen"
     energy_j: -285000
+    activation_energy_kj: 90
+    catalyzed_activation_energy_kj: 50
+    orders: {"ozone":1.0}
+    prefactor_per_s: 1.0e13
     catalyst: "MnO2"
     note: "Ozone is metastable; a surface accelerates the decay to oxygen."
 
@@ -89,6 +129,10 @@ reactions:
     name_ru: "Гидрирование этилена"
     equation: "ethylene + hydrogen -> ethane"
     energy_j: -137000
+    activation_energy_kj: 120
+    catalyzed_activation_energy_kj: 50
+    orders: {"ethylene":1.0,"hydrogen":1.0}
+    prefactor_per_s: 1.0e13
     catalyst: "Ni"
     note: "Nickel hydrogenation turns the double bond into a single bond."
 
@@ -97,6 +141,10 @@ reactions:
     name_ru: "Электролиз воды"
     equation: "2 water -> 2 hydrogen + oxygen"
     energy_j: 571600
+    activation_energy_kj: 240
+    catalyzed_activation_energy_kj: 150
+    orders: {"water":1.0}
+    prefactor_per_s: 1.0e13
     note: "The reverse of hydrogen combustion; energy must be supplied."
 
   - id: "photosynthesis"
@@ -104,5 +152,9 @@ reactions:
     name_ru: "Фотосинтез"
     equation: "6 carbon_dioxide + 6 water -> glucose_open + 6 oxygen"
     energy_j: 2802000
+    activation_energy_kj: 120
+    catalyzed_activation_energy_kj: 80
+    orders: {"carbon_dioxide":1.0,"water":1.0}
+    prefactor_per_s: 1.0e13
     catalyst: "хлорофилл"
     note: "Light-driven glucose synthesis; an endothermic reference."

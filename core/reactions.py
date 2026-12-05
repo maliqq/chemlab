@@ -6,8 +6,9 @@ catalyst. The equation uses molecule ids from the library:
     2 hydrogen + oxygen -> 2 water
 
 This module validates that every id exists, that the equation balances by atom
-count, and that the enthalpy is a number in joules. It is the data basement for
-a later reaction UI or simulation; it does not run kinetics.
+count, and that the enthalpy is a number in joules. Optional kinetics fields
+(activation energy with/without catalyst, orders, prefactor) feed the
+Arrhenius/rate/profile helpers and the `/reactions/` calculator.
 
     python3 core/reactions.py
 """
@@ -53,6 +54,8 @@ def _value(text: str):
         return json.loads(text)
     if text.startswith("'") and text.endswith("'"):
         return text[1:-1]
+    if text.startswith('{') or text.startswith('['):
+        return json.loads(text)
     if text in {'true', 'false'}:
         return text == 'true'
     if text in {'null', '~'}:
@@ -207,6 +210,73 @@ def energy_kind(energy_j: float) -> str:
     return 'thermoneutral'
 
 
+GAS_CONSTANT = 8.31446261815324  # J mol^-1 K^-1
+
+
+def arrhenius(prefactor: float, activation_energy_j: float, temperature_k: float) -> float:
+    """Arrhenius rate constant ``k = A exp(-Ea / RT)``."""
+    if prefactor <= 0 or activation_energy_j < 0 or temperature_k <= 0:
+        raise ReactionError('prefactor and temperature must be positive; Ea non-negative')
+    import math
+    return prefactor * math.exp(-activation_energy_j / (GAS_CONSTANT * temperature_k))
+
+
+def activation_energy_j(entry: dict, catalyzed: bool = False) -> float:
+    key = 'catalyzed_activation_energy_kj' if catalyzed else 'activation_energy_kj'
+    value = entry.get(key, entry.get('activation_energy_kj'))
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+        raise ReactionError(f'{entry.get("id")}: {key} must be a non-negative number')
+    return float(value) * 1000.0
+
+
+def rate_constant(entry: dict, temperature_k: float, catalyzed: bool = False) -> float:
+    prefactor = entry.get('prefactor_per_s', 1.0e13)
+    if not isinstance(prefactor, (int, float)) or prefactor <= 0:
+        raise ReactionError(f'{entry.get("id")}: prefactor_per_s must be positive')
+    return arrhenius(float(prefactor), activation_energy_j(entry, catalyzed), temperature_k)
+
+
+def reaction_orders(entry: dict) -> dict[str, float]:
+    orders = entry.get('orders')
+    if isinstance(orders, dict) and orders:
+        result = {}
+        for key, value in orders.items():
+            if not isinstance(value, (int, float)) or value < 0:
+                raise ReactionError(f'{entry.get("id")}: order {key} must be non-negative')
+            result[str(key)] = float(value)
+        return result
+    return {
+        molecule_id: float(coefficient)
+        for molecule_id, coefficient in parse_equation(str(entry['equation']))['inputs']
+    }
+
+
+def rate(entry: dict, concentrations: dict[str, float], temperature_k: float,
+         catalyzed: bool = False) -> float:
+    k = rate_constant(entry, temperature_k, catalyzed)
+    for molecule_id, order in reaction_orders(entry).items():
+        concentration = concentrations.get(molecule_id, 0.0)
+        if concentration < 0:
+            raise ReactionError('concentrations must be non-negative')
+        k *= concentration ** order
+    return k
+
+
+def energy_profile(entry: dict, catalyzed: bool = False) -> dict:
+    energy = entry.get('energy_j')
+    if not isinstance(energy, (int, float)):
+        raise ReactionError('energy_j must be a number')
+    ea = activation_energy_j(entry, catalyzed)
+    return {
+        'reactant_kj': 0.0,
+        'transition_kj': ea / 1000.0,
+        'product_kj': float(energy) / 1000.0,
+        'activation_kj': ea / 1000.0,
+        'delta_h_kj': float(energy) / 1000.0,
+        'catalyzed': bool(catalyzed),
+    }
+
+
 def analyze(entry: dict, library: dict[str, dict] | None = None) -> dict:
     """Resolve one reaction and return its balanced, display-ready record."""
     library = library if library is not None else molecule_index()
@@ -250,6 +320,10 @@ def analyze(entry: dict, library: dict[str, dict] | None = None) -> dict:
         'energy_kj': round(energy / 1000, 3),
         'energy_kind': energy_kind(energy),
         'energy_per_gram_j': round(energy / mass_in, 3) if mass_in else None,
+        'activation_energy_kj': entry.get('activation_energy_kj'),
+        'catalyzed_activation_energy_kj': entry.get('catalyzed_activation_energy_kj'),
+        'prefactor_per_s': entry.get('prefactor_per_s'),
+        'orders': reaction_orders(entry) if entry.get('activation_energy_kj') is not None else {},
         'catalyst': catalyst,
         'note': note,
     }
