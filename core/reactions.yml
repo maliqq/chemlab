@@ -12,6 +12,8 @@ reactions:
     name_ru: "Горение водорода"
     equation: "2 hydrogen + oxygen -> 2 water"
     energy_j: -483600
+    entropy_j_k: -88.9
+    water_state: "gas"
     activation_energy_kj: 164
     catalyzed_activation_energy_kj: 70
     orders: {"hydrogen":1.0,"oxygen":0.5}
@@ -24,6 +26,8 @@ reactions:
     name_ru: "Горение метана"
     equation: "methane + 2 oxygen -> carbon_dioxide + 2 water"
     energy_j: -890300
+    entropy_j_k: -5.1
+    water_state: "liquid"
     activation_energy_kj: 210
     catalyzed_activation_energy_kj: 120
     orders: {"methane":1.0,"oxygen":1.0}
@@ -35,6 +39,8 @@ reactions:
     name_ru: "Реакция Сабатье: метанирование CO2"
     equation: "carbon_dioxide + 4 hydrogen -> methane + 2 water"
     energy_j: -165000
+    entropy_j_k: -172.7
+    water_state: "gas"
     activation_energy_kj: 100
     catalyzed_activation_energy_kj: 60
     orders: {"carbon_dioxide":1.0,"hydrogen":1.0}
@@ -47,6 +53,8 @@ reactions:
     name_ru: "Синтез аммиака (Габер-Бош)"
     equation: "nitrogen + 3 hydrogen -> 2 ammonia"
     energy_j: -92400
+    entropy_j_k: -198.1
+    water_state: "gas"
     activation_energy_kj: 230
     catalyzed_activation_energy_kj: 80
     orders: {"nitrogen":1.0,"hydrogen":1.5}
@@ -59,6 +67,8 @@ reactions:
     name_ru: "Разложение пероксида водорода"
     equation: "2 hydrogen_peroxide -> 2 water + oxygen"
     energy_j: -196100
+    entropy_j_k: 16.5
+    water_state: "liquid"
     activation_energy_kj: 75
     catalyzed_activation_energy_kj: 40
     orders: {"hydrogen_peroxide":1.0}
@@ -71,6 +81,8 @@ reactions:
     name_ru: "Нейтрализация соляной кислоты"
     equation: "hydrogen_chloride + sodium_hydroxide -> sodium_chloride + water"
     energy_j: -57300
+    entropy_j_k: 50.0
+    water_state: "liquid"
     activation_energy_kj: 13
     catalyzed_activation_energy_kj: 5
     orders: {"hydrogen_chloride":1.0,"sodium_hydroxide":1.0}
@@ -82,6 +94,8 @@ reactions:
     name_ru: "Горение этанола"
     equation: "ethanol + 3 oxygen -> 2 carbon_dioxide + 3 water"
     energy_j: -1366800
+    entropy_j_k: 218.0
+    water_state: "liquid"
     activation_energy_kj: 220
     catalyzed_activation_energy_kj: 120
     orders: {"ethanol":1.0,"oxygen":1.5}
@@ -93,6 +107,8 @@ reactions:
     name_ru: "Окисление диоксида серы"
     equation: "2 sulfur_dioxide + oxygen -> 2 sulfur_trioxide"
     energy_j: -197800
+    entropy_j_k: -187.9
+    water_state: "gas"
     activation_energy_kj: 90
     catalyzed_activation_energy_kj: 50
     orders: {"sulfur_dioxide":1.0,"oxygen":0.5}
@@ -105,6 +121,8 @@ reactions:
     name_ru: "Окисление аммиака"
     equation: "4 ammonia + 3 oxygen -> 2 nitrogen + 6 water"
     energy_j: -1267000
+    entropy_j_k: 129.5
+    water_state: "gas"
     activation_energy_kj: 160
     catalyzed_activation_energy_kj: 70
     orders: {"ammonia":1.0,"oxygen":0.75}
@@ -117,6 +135,8 @@ reactions:
     name_ru: "Разложение озона"
     equation: "2 ozone -> 3 oxygen"
     energy_j: -285000
+    entropy_j_k: 137.5
+    water_state: "gas"
     activation_energy_kj: 90
     catalyzed_activation_energy_kj: 50
     orders: {"ozone":1.0}
@@ -129,6 +149,8 @@ reactions:
     name_ru: "Гидрирование этилена"
     equation: "ethylene + hydrogen -> ethane"
     energy_j: -137000
+    entropy_j_k: -120.4
+    water_state: "gas"
     activation_energy_kj: 120
     catalyzed_activation_energy_kj: 50
     orders: {"ethylene":1.0,"hydrogen":1.0}
@@ -141,6 +163,8 @@ reactions:
     name_ru: "Электролиз воды"
     equation: "2 water -> 2 hydrogen + oxygen"
     energy_j: 571600
+    entropy_j_k: 326.7
+    water_state: "liquid"
     activation_energy_kj: 240
     catalyzed_activation_energy_kj: 150
     orders: {"water":1.0}
@@ -152,6 +176,8 @@ reactions:
     name_ru: "Фотосинтез"
     equation: "6 carbon_dioxide + 6 water -> glucose_open + 6 oxygen"
     energy_j: 2802000
+    entropy_j_k: -259.5
+    water_state: "liquid"
     activation_energy_kj: 120
     catalyzed_activation_energy_kj: 80
     orders: {"carbon_dioxide":1.0,"water":1.0}

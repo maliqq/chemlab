@@ -8,7 +8,8 @@ catalyst. The equation uses molecule ids from the library:
 This module validates that every id exists, that the equation balances by atom
 count, and that the enthalpy is a number in joules. Optional kinetics fields
 (activation energy with/without catalyst, orders, prefactor) feed the
-Arrhenius/rate/profile helpers and the `/reactions/` calculator.
+Arrhenius/rate/profile helpers, while entropy plus formation enthalpies feed
+ΔG, K_eq, Le Chatelier and the Hess check in `thermochemistry.py`.
 
     python3 core/reactions.py
 """
@@ -262,6 +263,87 @@ def rate(entry: dict, concentrations: dict[str, float], temperature_k: float,
     return k
 
 
+def entropy_j_k(entry: dict) -> float:
+    value = entry.get('entropy_j_k')
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        raise ReactionError(f'{entry.get("id")}: entropy_j_k must be a number')
+    return float(value)
+
+
+def gibbs_j(entry: dict, temperature_k: float) -> float:
+    if temperature_k <= 0:
+        raise ReactionError('temperature must be positive')
+    energy = entry.get('energy_j')
+    if not isinstance(energy, (int, float)) or isinstance(energy, bool):
+        raise ReactionError('energy_j must be a number')
+    return float(energy) - temperature_k * entropy_j_k(entry)
+
+
+def equilibrium_constant(entry: dict, temperature_k: float) -> float:
+    import math
+    exponent = -gibbs_j(entry, temperature_k) / (GAS_CONSTANT * temperature_k)
+    if exponent > 700:
+        return 1.0e300
+    if exponent < -700:
+        return 0.0
+    return math.exp(exponent)
+
+
+def delta_n_gas(entry: dict) -> int:
+    parsed = parse_equation(str(entry['equation']))
+    return sum(coefficient for _, coefficient in parsed['outputs']) - sum(
+        coefficient for _, coefficient in parsed['inputs']
+    )
+
+
+def le_chatelier(entry: dict, temperature_k: float) -> dict:
+    energy = float(entry['energy_j'])
+    delta_n = delta_n_gas(entry)
+    if energy < 0:
+        temperature_shift = 'нагревание → влево (экзотермическая)'
+    elif energy > 0:
+        temperature_shift = 'нагревание → вправо (эндотермическая)'
+    else:
+        temperature_shift = 'температура почти не сдвигает равновесие'
+    if delta_n < 0:
+        pressure_shift = 'сжатие → вправо (меньше молей газа)'
+    elif delta_n > 0:
+        pressure_shift = 'сжатие → влево (больше молей газа)'
+    else:
+        pressure_shift = 'давление не сдвигает равновесие (Δn = 0)'
+    return {
+        'delta_n_gas': delta_n,
+        'temperature': temperature_shift,
+        'pressure': pressure_shift,
+    }
+
+
+def thermodynamics(entry: dict, temperature_k: float) -> dict:
+    gas = gibbs_j(entry, temperature_k)
+    k_eq = equilibrium_constant(entry, temperature_k)
+    shift = le_chatelier(entry, temperature_k)
+    return {
+        'id': entry['id'],
+        'temperature_k': temperature_k,
+        'delta_h_kj': float(entry['energy_j']) / 1000.0,
+        'delta_s_j_k': entropy_j_k(entry),
+        'delta_g_kj': gas / 1000.0,
+        'equilibrium_constant': k_eq,
+        'spontaneous': gas < 0,
+        'delta_n_gas': shift['delta_n_gas'],
+        'temperature_shift': shift['temperature'],
+        'pressure_shift': shift['pressure'],
+    }
+
+
+def hess_check(entry: dict) -> dict:
+    try:
+        from . import thermochemistry
+    except ImportError:
+        import thermochemistry
+    return thermochemistry.hess_report(entry)
+
+
 def energy_profile(entry: dict, catalyzed: bool = False) -> dict:
     energy = entry.get('energy_j')
     if not isinstance(energy, (int, float)):
@@ -324,6 +406,8 @@ def analyze(entry: dict, library: dict[str, dict] | None = None) -> dict:
         'catalyzed_activation_energy_kj': entry.get('catalyzed_activation_energy_kj'),
         'prefactor_per_s': entry.get('prefactor_per_s'),
         'orders': reaction_orders(entry) if entry.get('activation_energy_kj') is not None else {},
+        'entropy_j_k': entry.get('entropy_j_k'),
+        'water_state': entry.get('water_state', 'gas'),
         'catalyst': catalyst,
         'note': note,
     }
@@ -350,6 +434,9 @@ def validate(entries: list[dict], library: dict[str, dict] | None = None) -> lis
         seen.add(entry.get('id'))
         if missing or not entry.get('equation'):
             continue
+        entropy = entry.get('entropy_j_k')
+        if entropy is not None and (not isinstance(entropy, (int, float)) or isinstance(entropy, bool)):
+            errors.append(f'{label}: entropy_j_k must be a number')
         try:
             analyze(entry, library)
         except ReactionError as error:

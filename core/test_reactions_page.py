@@ -64,7 +64,7 @@ class ReactionPageTest(unittest.TestCase):
         self.assertIn('id="kin-catalyst"', self.page)
         self.assertIn('id="kin-chart"', self.page)
         self.assertIn('id="kin-ratio"', self.page)
-        self.assertEqual(self.page.count('<option value='), 13)
+        self.assertEqual(self.page.count('<option value='), 26)
         self.assertIn('const KINETICS = [', self.page)
         self.assertIn('const drawKinetics', self.page)
         self.assertIn('GAS_R = 8.31446261815324', self.page)
@@ -76,6 +76,24 @@ class ReactionPageTest(unittest.TestCase):
         self.assertIn('"activation_energy_kj":164', self.page)
         self.assertIn('"catalyzed_activation_energy_kj":70', self.page)
         self.assertIn('"orders":{"hydrogen":1.0,"oxygen":0.5}', self.page)
+
+    def test_thermodynamics_section(self):
+        self.assertIn('id="thermo-title"', self.page)
+        self.assertIn('id="thermo-reaction"', self.page)
+        self.assertIn('id="thermo-temp"', self.page)
+        self.assertIn('id="thermo-chart"', self.page)
+        self.assertIn('id="thermo-dg"', self.page)
+        self.assertIn('id="thermo-k"', self.page)
+        self.assertIn('id="thermo-temp-shift"', self.page)
+        self.assertEqual(self.page.count('<option value='), 26)
+        self.assertIn('const THERMO = [', self.page)
+        self.assertIn('const drawThermo', self.page)
+        for token in ('%%THERMO_OPTIONS%%', '%%THERMO%%'):
+            self.assertNotIn(token, self.page)
+
+    def test_thermodynamics_payload(self):
+        self.assertIn('"entropy_j_k":-88.9', self.page)
+        self.assertIn('"delta_n_gas":-1', self.page)
 
 
 if __name__ == '__main__':

@@ -170,5 +170,49 @@ class ReactionKineticsTest(unittest.TestCase):
         self.assertEqual(row['orders'], {'hydrogen': 1.0, 'oxygen': 0.5})
 
 
+class ReactionThermodynamicsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = reactions.load()
+        cls.by_id = {entry['id']: entry for entry in cls.entries}
+
+    def test_gibbs_and_equilibrium_constant(self):
+        hydrogen = self.by_id['hydrogen_combustion']
+        self.assertAlmostEqual(reactions.gibbs_j(hydrogen, 298), -457107.8, delta=0.2)
+        self.assertGreater(reactions.equilibrium_constant(hydrogen, 298), 1e70)
+        self.assertTrue(reactions.thermodynamics(hydrogen, 298)['spontaneous'])
+        with self.assertRaises(reactions.ReactionError):
+            reactions.gibbs_j(hydrogen, 0)
+
+    def test_endothermic_reaction_flips_with_temperature(self):
+        electrolysis = self.by_id['water_electrolysis']
+        cold = reactions.gibbs_j(electrolysis, 298)
+        hot = reactions.gibbs_j(electrolysis, 2000)
+        self.assertGreater(cold, 0)
+        self.assertLess(hot, 0)
+        self.assertFalse(reactions.thermodynamics(electrolysis, 298)['spontaneous'])
+        self.assertTrue(reactions.thermodynamics(electrolysis, 2000)['spontaneous'])
+
+    def test_le_chatelier(self):
+        hydrogen = reactions.le_chatelier(self.by_id['hydrogen_combustion'], 298)
+        self.assertEqual(hydrogen['delta_n_gas'], -1)
+        self.assertIn('влево', hydrogen['temperature'])
+        self.assertIn('вправо', hydrogen['pressure'])
+        methane = reactions.le_chatelier(self.by_id['methane_combustion'], 298)
+        self.assertEqual(methane['delta_n_gas'], 0)
+        self.assertIn('не сдвигает', methane['pressure'])
+
+    def test_hess_law_matches_every_reaction(self):
+        for entry in self.entries:
+            report = reactions.hess_check(entry)
+            self.assertTrue(report['consistent'], entry['id'])
+            self.assertLessEqual(abs(report['difference_kj']), 2.0, entry['id'])
+
+    def test_entropy_validation(self):
+        broken = copy.deepcopy(self.entries)
+        broken[0]['entropy_j_k'] = 'hot'
+        self.assertTrue(reactions.validate(broken))
+
+
 if __name__ == '__main__':
     unittest.main()

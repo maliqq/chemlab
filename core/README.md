@@ -333,6 +333,8 @@ to the same "not yet" list as the sugar ring forms.
 
 ## Simple reactions
 
+The records also carry `entropy_j_k` and `water_state`; `reactions.gibbs_j`, `equilibrium_constant`, `le_chatelier` and `thermodynamics` power the ΔG/K calculator. `thermochemistry.py` holds standard formation enthalpies and checks every reaction by Hess’s law.
+
 Each record now also carries `activation_energy_kj`, `catalyzed_activation_energy_kj`, `prefactor_per_s` and `orders`. `reactions.arrhenius`, `rate_constant`, `rate` and `energy_profile` provide the kinetics layer, and `/reactions/` renders a temperature/catalyst calculator with an energy-level diagram.
 
 [`reactions.yml`](reactions.yml) is the reaction basement. Inputs and outputs
