@@ -14,8 +14,9 @@ from html import escape
 from pathlib import Path
 
 try:
-    from . import reactions
+    from . import electrochemistry, reactions
 except ImportError:
+    import electrochemistry
     import reactions
 
 ROOT = Path(__file__).resolve().parent
@@ -129,6 +130,30 @@ def render(entries: list[dict] | None = None) -> str:
     catalyzed = sum(bool(row['catalyst']) for row in rows)
     cards = ''.join(_reaction_card(row) for row in rows)
     kinetic_rows = [row for row in rows if row.get('activation_energy_kj') is not None]
+    half_options = ''.join(
+        f'<option value="{key}">{escape(value["label"])}</option>'
+        for key, value in electrochemistry.HALF_REACTIONS.items()
+    )
+    potential_rows = ''.join(
+        f'<tr><td>{escape(value["label"])}</td><td>{value["e0"]:+.3f}</td><td>{value["n"]}</td></tr>'
+        for value in electrochemistry.HALF_REACTIONS.values()
+    )
+    potential_payload = json.dumps(
+        [
+            {'id': key, 'label': value['label'], 'e0': value['e0'], 'n': value['n']}
+            for key, value in electrochemistry.HALF_REACTIONS.items()
+        ],
+        ensure_ascii=False,
+        separators=(',', ':'),
+    )
+    metal_options = ''.join(
+        f'<option value="{key}">{name}</option>'
+        for key, (name, *_rest) in {
+            'Ag': ('Ag', 107.8682, 1),
+            'Cu': ('Cu', 63.546, 2),
+            'Zn': ('Zn', 65.38, 2),
+        }.items()
+    )
     kinetic_options = ''.join(
         f'<option value="{index}">{escape(row["name_ru"])}</option>'
         for index, row in enumerate(kinetic_rows)
@@ -180,6 +205,11 @@ def render(entries: list[dict] | None = None) -> str:
         .replace('%%KINETICS%%', kinetic_payload)
         .replace('%%THERMO_OPTIONS%%', thermo_options)
         .replace('%%THERMO%%', thermo_payload)
+        .replace('%%CATHODE_OPTIONS%%', half_options)
+        .replace('%%ANODE_OPTIONS%%', half_options)
+        .replace('%%POTENTIAL_ROWS%%', potential_rows)
+        .replace('%%POTENTIALS%%', potential_payload)
+        .replace('%%METAL_OPTIONS%%', metal_options)
     )
 
 
@@ -625,6 +655,38 @@ HTML_TEMPLATE = """<!doctype html>
         font-family: var(--mono);
         font-size: 10px;
       }
+      .kin-panel input[type=number] {
+        width: 100%;
+        margin-top: 6px;
+        padding: 6px 7px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 10px;
+      }
+      .potential-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+        background: var(--paper-2);
+      }
+      .potential-table th, .potential-table td {
+        padding: 5px 7px;
+        border: 1px solid var(--line);
+        text-align: right;
+      }
+      .potential-table th {
+        font-family: var(--mono);
+        font-size: 8px;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--muted);
+      }
+      .potential-table td:first-child, .potential-table th:first-child {
+        text-align: left;
+      }
       .kin-panel .check {
         display: flex;
         align-items: center;
@@ -810,6 +872,49 @@ HTML_TEMPLATE = """<!doctype html>
             <svg id="thermo-chart" class="kin-chart" viewBox="0 0 720 320" role="img"
               aria-label="Зависимость ΔG от температуры и точка равновесия"></svg>
             <figcaption class="note">ΔG &lt; 0 — прямое направление спонтанно; ΔG = 0 — равновесие; ΔG &gt; 0 — обратное. Наклон линии равен −ΔS.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="kinetics" aria-labelledby="electro-title">
+        <div class="group-head">
+          <h2 id="electro-title">Электрохимия</h2>
+          <span>E° · Нернст · Фарадей</span>
+        </div>
+        <div class="kinetics-layout">
+          <div class="kin-panel">
+            <label for="cell-cathode">Катод (восстановление)
+              <select id="cell-cathode">%%CATHODE_OPTIONS%%</select>
+            </label>
+            <label for="cell-anode">Анод (окисление)
+              <select id="cell-anode">%%ANODE_OPTIONS%%</select>
+            </label>
+            <label for="cell-q">Q <output id="cell-q-out">1</output>
+              <input id="cell-q" type="range" min="-3" max="3" step="0.1" value="0" />
+            </label>
+            <dl class="kin-readout">
+              <div><dt>E°</dt><dd id="cell-e0">—</dd></div>
+              <div><dt>E (Нернст)</dt><dd id="cell-e">—</dd></div>
+              <div><dt>n</dt><dd id="cell-n">—</dd></div>
+              <div><dt>Ячейка</dt><dd id="cell-direction">—</dd></div>
+            </dl>
+            <label for="faraday-charge">Заряд, Кл
+              <input id="faraday-charge" type="number" min="0" step="100" value="96485" />
+            </label>
+            <label for="faraday-metal">Металл
+              <select id="faraday-metal">%%METAL_OPTIONS%%</select>
+            </label>
+            <dl class="kin-readout">
+              <div><dt>Осаждено</dt><dd id="faraday-mass">—</dd></div>
+              <div><dt>Моль</dt><dd id="faraday-moles">—</dd></div>
+            </dl>
+          </div>
+          <figure class="kin-figure">
+            <table class="potential-table">
+              <thead><tr><th>Полуреакция</th><th>E°, В</th><th>n</th></tr></thead>
+              <tbody>%%POTENTIAL_ROWS%%</tbody>
+            </table>
+            <figcaption class="note">E° — стандартные восстановительные потенциалы при 298 K. E ячейки = E°(катод) − E°(анод); Q — отношение активностей продуктов к реагентам.</figcaption>
           </figure>
         </div>
       </section>
@@ -1009,6 +1114,50 @@ HTML_TEMPLATE = """<!doctype html>
         thermoSelect.addEventListener('change', drawThermo);
         thermoTemp.addEventListener('input', drawThermo);
         drawThermo();
+      }
+
+      const POTENTIALS = %%POTENTIALS%%;
+      const METALS = {
+        Ag: {molar: 107.8682, n: 1},
+        Cu: {molar: 63.546, n: 2},
+        Zn: {molar: 65.38, n: 2}
+      };
+      const cellCathode = document.querySelector('#cell-cathode');
+      const cellAnode = document.querySelector('#cell-anode');
+      const cellQ = document.querySelector('#cell-q');
+      const faradayCharge = document.querySelector('#faraday-charge');
+      const faradayMetal = document.querySelector('#faraday-metal');
+      const potentialById = new Map(POTENTIALS.map((entry) => [entry.id, entry]));
+      const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+      const drawCell = () => {
+        const cathode = potentialById.get(cellCathode.value);
+        const anode = potentialById.get(cellAnode.value);
+        if (!cathode || !anode) return;
+        const n = (cathode.n * anode.n) / gcd(cathode.n, anode.n);
+        const quotient = 10 ** Number(cellQ.value);
+        const e0 = cathode.e0 - anode.e0;
+        const e = e0 - (8.314462618 * 298.15 / (n * 96485.33212)) * Math.log(quotient);
+        document.querySelector('#cell-q-out').textContent = quotient.toExponential(1);
+        document.querySelector('#cell-e0').textContent = e0.toFixed(3) + ' В';
+        document.querySelector('#cell-e').textContent = e.toFixed(3) + ' В';
+        document.querySelector('#cell-n').textContent = n + ' e-';
+        document.querySelector('#cell-direction').textContent = Math.abs(e) < 1e-9
+          ? 'равновесие' : (e > 0 ? 'прямая, E > 0' : 'обратная, E < 0');
+
+        const metal = METALS[faradayMetal.value];
+        const chargeValue = Math.max(0, Number(faradayCharge.value) || 0);
+        const moles = chargeValue / (metal.n * 96485.33212);
+        document.querySelector('#faraday-mass').textContent = (moles * metal.molar).toFixed(3) + ' г';
+        document.querySelector('#faraday-moles').textContent = moles.toExponential(3) + ' моль';
+      };
+      if (cellCathode && cellAnode && cellQ && faradayCharge && faradayMetal) {
+        cellAnode.value = 'Zn';
+        cellCathode.addEventListener('change', drawCell);
+        cellAnode.addEventListener('change', drawCell);
+        cellQ.addEventListener('input', drawCell);
+        faradayCharge.addEventListener('input', drawCell);
+        faradayMetal.addEventListener('change', drawCell);
+        drawCell();
       }
     </script>
   </body>
