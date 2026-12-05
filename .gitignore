@@ -38,3 +38,8 @@ lean/.lake/
 
 # Rust/WASM build outputs
 wasm/target/
+
+core/peptides-dist/
+core/biopolymers-dist/
+core/polysaccharides-dist/
+core/geometry-dist/

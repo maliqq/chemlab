@@ -770,6 +770,10 @@ HTML_TEMPLATE = """<!doctype html>
           <div class="nav-menu">
             <a href="../proteins/">Белки</a>
             <a href="../proton-channels/">Протоны</a>
+            <a href="../peptides/">Пептиды</a>
+            <a href="../biopolymers/">Биополимеры</a>
+            <a href="../polysaccharides/">Полисахариды</a>
+            <a href="../geometry/">Геометрия</a>
           </div>
         </details>
         <details class="nav-domain">

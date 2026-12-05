@@ -19,6 +19,10 @@ Standard Model table and a Three.js molecule viewer.
 - Proton channels: **https://chemlab.korgoo.kg/proton-channels/**
 - Proteins and prions: **https://chemlab.korgoo.kg/proteins/**
 - Pharma: **https://chemlab.korgoo.kg/pharma/**
+- Peptides: **https://chemlab.korgoo.kg/peptides/**
+- Biopolymers: **https://chemlab.korgoo.kg/biopolymers/**
+- Polysaccharides: **https://chemlab.korgoo.kg/polysaccharides/**
+- Geometry: **https://chemlab.korgoo.kg/geometry/**
 - Orbits: **https://chemlab.korgoo.kg/orbits/**
 - p-n junction: **https://chemlab.korgoo.kg/semiconductors/**
 - Maxwell: **https://chemlab.korgoo.kg/maxwell/**
@@ -31,7 +35,7 @@ An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
 
 ```sh
 bun install
-bun run test        # 416 Python tests (61 optional bridge tests skip) + 12 TypeScript tests
+bun run test        # 421 Python tests (61 optional bridge tests skip) + 12 TypeScript tests
 bun run typecheck
 bun run build       # deployable tree in public/
 python3 -m pip install -e '.[sci]'   # optional adapters
@@ -77,6 +81,7 @@ core/
   proton_channels_page.py    MVP membrane/proton-channel page
   proteins.py                simple proteins, hemoglobin Hill curve, prion states
   proteins_page.py           proteins, hemoglobin and prion page
+  bio_pages.py               peptides, biopolymers, polysaccharides, geometry pages
   pharma.py                  pKa, Hill response and chiral-drug data
   pharma_page.py             pKa, dose–effect and chirality page
   orbits.py                  specific energy, vis-viva and Kepler periods

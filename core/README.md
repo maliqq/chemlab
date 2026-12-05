@@ -465,6 +465,8 @@ Page: **https://chemlab.korgoo.kg/neutrinos/**.
 
 ## Pharmacology basics
 
+[`bio_pages.py`](bio_pages.py) renders four more biology routes from the existing layers: `/peptides/` (residue formulas and charge), `/biopolymers/` (pairs, dot-bracket and loops), `/polysaccharides/` (repeat-unit graphs) and `/geometry/` (VSEPR angles and bond lengths).
+
 [`solutions.py`](solutions.py) covers pH of strong/weak acids and bases, pKa/pKb conversion, Henderson–Hasselbalch buffers and Ksp molar solubility for A_pB_q salts. The pharma page exposes the same calculators.
 
 [`pharma.py`](pharma.py) holds approximate pKa values, acid/base
