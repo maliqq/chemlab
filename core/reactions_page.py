@@ -133,6 +133,25 @@ def render(entries: list[dict] | None = None) -> str:
         f'<option value="{index}">{escape(row["name_ru"])}</option>'
         for index, row in enumerate(kinetic_rows)
     )
+    thermo_rows = [row for row in rows if row.get('entropy_j_k') is not None]
+    thermo_options = ''.join(
+        f'<option value="{index}">{escape(row["name_ru"])}</option>'
+        for index, row in enumerate(thermo_rows)
+    )
+    thermo_payload = json.dumps(
+        [
+            {
+                'id': row['id'],
+                'name_ru': row['name_ru'],
+                'energy_kj': row['energy_kj'],
+                'entropy_j_k': row['entropy_j_k'],
+                'delta_n_gas': reactions.delta_n_gas(row),
+            }
+            for row in thermo_rows
+        ],
+        ensure_ascii=False,
+        separators=(',', ':'),
+    )
     kinetic_payload = json.dumps(
         [
             {
@@ -159,6 +178,8 @@ def render(entries: list[dict] | None = None) -> str:
         .replace('%%CATALYZED%%', str(catalyzed))
         .replace('%%KIN_OPTIONS%%', kinetic_options)
         .replace('%%KINETICS%%', kinetic_payload)
+        .replace('%%THERMO_OPTIONS%%', thermo_options)
+        .replace('%%THERMO%%', thermo_payload)
     )
 
 
@@ -761,6 +782,38 @@ HTML_TEMPLATE = """<!doctype html>
         </div>
       </section>
 
+      <section class="kinetics" aria-labelledby="thermo-title">
+        <div class="group-head">
+          <h2 id="thermo-title">Термодинамика</h2>
+          <span>ΔG = ΔH − TΔS · K<sub>eq</sub> · Ле Шателье</span>
+        </div>
+        <div class="kinetics-layout">
+          <div class="kin-panel">
+            <label for="thermo-reaction">Реакция
+              <select id="thermo-reaction">%%THERMO_OPTIONS%%</select>
+            </label>
+            <label for="thermo-temp">Температура <output id="thermo-temp-out">298 K</output>
+              <input id="thermo-temp" type="range" min="250" max="1200" step="1" value="298" />
+            </label>
+            <dl class="kin-readout">
+              <div><dt>ΔH</dt><dd id="thermo-dh">—</dd></div>
+              <div><dt>ΔS</dt><dd id="thermo-ds">—</dd></div>
+              <div><dt>ΔG</dt><dd id="thermo-dg">—</dd></div>
+              <div><dt>K<sub>eq</sub></dt><dd id="thermo-k">—</dd></div>
+              <div><dt>Направление</dt><dd id="thermo-spontaneous">—</dd></div>
+              <div><dt>Δn газа</dt><dd id="thermo-dn">—</dd></div>
+              <div><dt>Температура</dt><dd id="thermo-temp-shift">—</dd></div>
+              <div><dt>Давление</dt><dd id="thermo-pressure-shift">—</dd></div>
+            </dl>
+          </div>
+          <figure class="kin-figure">
+            <svg id="thermo-chart" class="kin-chart" viewBox="0 0 720 320" role="img"
+              aria-label="Зависимость ΔG от температуры и точка равновесия"></svg>
+            <figcaption class="note">ΔG &lt; 0 — прямое направление спонтанно; ΔG = 0 — равновесие; ΔG &gt; 0 — обратное. Наклон линии равен −ΔS.</figcaption>
+          </figure>
+        </div>
+      </section>
+
       <div class="controls">
         <input
           id="reaction-search"
@@ -900,6 +953,62 @@ HTML_TEMPLATE = """<!doctype html>
         kinTemp.addEventListener('input', drawKinetics);
         kinCatalyst.addEventListener('change', drawKinetics);
         drawKinetics();
+      }
+
+      const THERMO = %%THERMO%%;
+      const thermoSelect = document.querySelector('#thermo-reaction');
+      const thermoTemp = document.querySelector('#thermo-temp');
+      const thermoChart = document.querySelector('#thermo-chart');
+      const drawThermo = () => {
+        const entry = THERMO[Number(thermoSelect.value)] || THERMO[0];
+        if (!entry) return;
+        const temperature = Number(thermoTemp.value);
+        const deltaG = (t) => entry.energy_kj - (t * entry.entropy_j_k) / 1000;
+        const g = deltaG(temperature);
+        const exponent = (-g * 1000) / (GAS_R * temperature);
+        const k = exponent > 700 ? Infinity : Math.exp(exponent);
+        document.querySelector('#thermo-temp-out').textContent = temperature + ' K';
+        document.querySelector('#thermo-dh').textContent = kinFmt(entry.energy_kj) + ' кДж';
+        document.querySelector('#thermo-ds').textContent = kinFmt(entry.entropy_j_k) + ' Дж/К';
+        document.querySelector('#thermo-dg').textContent = kinFmt(g) + ' кДж';
+        document.querySelector('#thermo-k').textContent = kinFmt(k);
+        document.querySelector('#thermo-spontaneous').textContent =
+          Math.abs(g) < 0.05 ? 'равновесие' : (g < 0 ? 'прямое, ΔG < 0' : 'обратное, ΔG > 0');
+        document.querySelector('#thermo-dn').textContent = String(entry.delta_n_gas);
+        document.querySelector('#thermo-temp-shift').textContent =
+          entry.energy_kj < 0 ? 'нагрев → влево' :
+          (entry.energy_kj > 0 ? 'нагрев → вправо' : 'почти без сдвига');
+        document.querySelector('#thermo-pressure-shift').textContent =
+          entry.delta_n_gas < 0 ? 'сжатие → вправо' :
+          (entry.delta_n_gas > 0 ? 'сжатие → влево' : 'без сдвига');
+
+        const W = 720, H = 320, L = 58, R = 20, T = 22, B = 36;
+        const gLowT = deltaG(250), gHighT = deltaG(1200);
+        const low = Math.min(0, gLowT, gHighT, g) - 20;
+        const high = Math.max(0, gLowT, gHighT, g) + 20;
+        const x = (t) => L + ((t - 250) / 950) * (W - L - R);
+        const y = (value) => T + (1 - (value - low) / (high - low || 1)) * (H - T - B);
+        const points = [];
+        for (let index = 0; index <= 96; index += 1) {
+          const t = 250 + (950 * index) / 96;
+          points.push(x(t).toFixed(1) + ',' + y(deltaG(t)).toFixed(1));
+        }
+        thermoChart.innerHTML =
+          '<line class="axis" x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) +
+            '" y2="' + (H - B) + '"/>' +
+          '<line class="axis" x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '"/>' +
+          '<line class="peak" x1="' + L + '" y1="' + y(0) + '" x2="' + (W - R) + '" y2="' + y(0) + '"/>' +
+          '<polyline class="curve" points="' + points.join(' ') + '"/>' +
+          '<circle class="peak" cx="' + x(temperature).toFixed(1) + '" cy="' + y(g).toFixed(1) +
+            '" r="5" fill="var(--sulfur)" stroke="var(--ink)"/>' +
+          '<text x="' + L + '" y="14">ΔG, кДж/моль</text>' +
+          '<text x="' + (W - R) + '" y="14" text-anchor="end">T, K</text>' +
+          '<text x="' + (W - R) + '" y="' + (y(0) - 6) + '" text-anchor="end">ΔG = 0</text>';
+      };
+      if (thermoSelect && thermoTemp && thermoChart) {
+        thermoSelect.addEventListener('change', drawThermo);
+        thermoTemp.addEventListener('input', drawThermo);
+        drawThermo();
       }
     </script>
   </body>
