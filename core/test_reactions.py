@@ -119,5 +119,56 @@ class ReactionLibraryTest(unittest.TestCase):
         self.assertTrue(reactions.validate(broken))
 
 
+class ReactionKineticsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = reactions.load()
+        cls.by_id = {entry['id']: entry for entry in cls.entries}
+        cls.hydrogen = cls.by_id['hydrogen_combustion']
+
+    def test_arrhenius(self):
+        self.assertAlmostEqual(
+            reactions.arrhenius(1e13, 50_000, 300), 19696.844, delta=0.01
+        )
+        with self.assertRaises(reactions.ReactionError):
+            reactions.arrhenius(1e13, -1, 300)
+        with self.assertRaises(reactions.ReactionError):
+            reactions.arrhenius(1e13, 1000, 0)
+
+    def test_catalyst_lowers_activation_energy(self):
+        cold = reactions.rate_constant(self.hydrogen, 300)
+        hot = reactions.rate_constant(self.hydrogen, 300, catalyzed=True)
+        self.assertGreater(hot, cold)
+        self.assertAlmostEqual(reactions.activation_energy_j(self.hydrogen), 164_000)
+        self.assertAlmostEqual(
+            reactions.activation_energy_j(self.hydrogen, catalyzed=True), 70_000
+        )
+
+    def test_rate_law_uses_orders(self):
+        k = reactions.rate_constant(self.hydrogen, 500)
+        value = reactions.rate(
+            self.hydrogen, {'hydrogen': 2.0, 'oxygen': 4.0}, 500
+        )
+        self.assertAlmostEqual(value, k * 2.0 * 4.0 ** 0.5)
+        self.assertEqual(reactions.reaction_orders(self.hydrogen), {'hydrogen': 1.0, 'oxygen': 0.5})
+        with self.assertRaises(reactions.ReactionError):
+            reactions.rate(self.hydrogen, {'hydrogen': -1}, 500)
+
+    def test_energy_profile(self):
+        profile = reactions.energy_profile(self.hydrogen)
+        self.assertEqual(profile['reactant_kj'], 0.0)
+        self.assertEqual(profile['transition_kj'], 164.0)
+        self.assertEqual(profile['product_kj'], -483.6)
+        catalyzed = reactions.energy_profile(self.hydrogen, catalyzed=True)
+        self.assertEqual(catalyzed['transition_kj'], 70.0)
+        self.assertEqual(catalyzed['delta_h_kj'], -483.6)
+
+    def test_report_exposes_kinetics(self):
+        row = reactions.report([self.hydrogen])[0]
+        self.assertEqual(row['activation_energy_kj'], 164)
+        self.assertEqual(row['catalyzed_activation_energy_kj'], 70)
+        self.assertEqual(row['orders'], {'hydrogen': 1.0, 'oxygen': 0.5})
+
+
 if __name__ == '__main__':
     unittest.main()

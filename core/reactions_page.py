@@ -9,6 +9,7 @@ enthalpy in joules, the catalyst and the derived equation.
 from __future__ import annotations
 
 import argparse
+import json
 from html import escape
 from pathlib import Path
 
@@ -127,6 +128,27 @@ def render(entries: list[dict] | None = None) -> str:
     endothermic = sum(row['energy_kind'] == 'endothermic' for row in rows)
     catalyzed = sum(bool(row['catalyst']) for row in rows)
     cards = ''.join(_reaction_card(row) for row in rows)
+    kinetic_rows = [row for row in rows if row.get('activation_energy_kj') is not None]
+    kinetic_options = ''.join(
+        f'<option value="{index}">{escape(row["name_ru"])}</option>'
+        for index, row in enumerate(kinetic_rows)
+    )
+    kinetic_payload = json.dumps(
+        [
+            {
+                'id': row['id'],
+                'name_ru': row['name_ru'],
+                'activation_energy_kj': row['activation_energy_kj'],
+                'catalyzed_activation_energy_kj': row.get('catalyzed_activation_energy_kj'),
+                'prefactor_per_s': row.get('prefactor_per_s') or 1.0e13,
+                'orders': row.get('orders') or {},
+                'energy_kj': row['energy_kj'],
+            }
+            for row in kinetic_rows
+        ],
+        ensure_ascii=False,
+        separators=(',', ':'),
+    )
 
     return (
         HTML_TEMPLATE
@@ -135,6 +157,8 @@ def render(entries: list[dict] | None = None) -> str:
         .replace('%%EXO%%', str(exothermic))
         .replace('%%ENDO%%', str(endothermic))
         .replace('%%CATALYZED%%', str(catalyzed))
+        .replace('%%KIN_OPTIONS%%', kinetic_options)
+        .replace('%%KINETICS%%', kinetic_payload)
     )
 
 
@@ -534,6 +558,89 @@ HTML_TEMPLATE = """<!doctype html>
         font-size: 10px;
         color: var(--muted);
       }
+      .kinetics { margin-top: 34px; }
+      .group-head {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding-bottom: 9px;
+        border-bottom: 1px solid var(--line);
+      }
+      .group-head h2 { margin: 0; font-family: var(--display); font-size: 28px; letter-spacing: -.03em; }
+      .group-head span { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+      .kinetics-layout {
+        display: grid;
+        grid-template-columns: minmax(300px, .8fr) minmax(0, 1.2fr);
+        gap: 14px;
+        margin-top: 14px;
+        align-items: start;
+      }
+      .kin-panel {
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--paper-2);
+      }
+      .kin-panel label {
+        display: block;
+        margin-bottom: 13px;
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .kin-panel output { float: right; color: var(--ink); }
+      .kin-panel select, .kin-panel input[type=range] {
+        width: 100%;
+        margin-top: 6px;
+      }
+      .kin-panel select {
+        padding: 6px 7px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 10px;
+      }
+      .kin-panel .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 10px;
+      }
+      .kin-readout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin: 0;
+      }
+      .kin-readout div { padding: 7px 8px; border: 1px solid var(--line); border-radius: 2px; }
+      .kin-readout dt {
+        font-family: var(--mono);
+        font-size: 8px;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .kin-readout dd { margin: 4px 0 0; font-family: var(--mono); font-size: 12px; }
+      .kin-figure {
+        margin: 0;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--paper-2);
+      }
+      .kin-chart { display: block; width: 100%; height: auto; }
+      .kin-chart text { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+      .kin-chart .axis { stroke: var(--line); stroke-width: 1; }
+      .kin-chart .level { stroke: var(--ink); stroke-width: 2; }
+      .kin-chart .curve { fill: none; stroke: var(--cobalt); stroke-width: 2.5; }
+      .kin-chart .peak { stroke: var(--coral); stroke-dasharray: 4 4; }
+      .kin-chart .label { fill: var(--ink); font-size: 10px; }
       footer.page-foot {
         max-width: 1360px;
         margin: 0 auto;
@@ -555,6 +662,7 @@ HTML_TEMPLATE = """<!doctype html>
         .wrap { padding: 30px 18px 48px; }
         .result-count { margin-left: 0; }
         .reaction-grid { grid-template-columns: 1fr; }
+        .kinetics-layout { grid-template-columns: 1fr; }
         .reaction { padding: 15px; }
         .sides { grid-template-columns: 1fr; }
         footer.page-foot { padding: 18px; flex-direction: column; }
@@ -618,6 +726,39 @@ HTML_TEMPLATE = """<!doctype html>
           <div><dt>%%ENDO%%</dt><dd>эндотермических</dd></div>
           <div><dt>%%CATALYZED%%</dt><dd>с катализатором</dd></div>
         </dl>
+      </section>
+
+      <section class="kinetics" aria-labelledby="kinetics-title">
+        <div class="group-head">
+          <h2 id="kinetics-title">Кинетика</h2>
+          <span>Аррениус · энергетический профиль</span>
+        </div>
+        <div class="kinetics-layout">
+          <div class="kin-panel">
+            <label for="kin-reaction">Реакция
+              <select id="kin-reaction">%%KIN_OPTIONS%%</select>
+            </label>
+            <label for="kin-temp">Температура <output id="kin-temp-out">298 K</output>
+              <input id="kin-temp" type="range" min="250" max="1200" step="1" value="298" />
+            </label>
+            <label class="check" for="kin-catalyst">
+              <input id="kin-catalyst" type="checkbox" /> катализатор
+            </label>
+            <dl class="kin-readout">
+              <div><dt>Ea</dt><dd id="kin-ea">—</dd></div>
+              <div><dt>k(T)</dt><dd id="kin-k">—</dd></div>
+              <div><dt>k(298)</dt><dd id="kin-k298">—</dd></div>
+              <div><dt>k / k<sub>298</sub></dt><dd id="kin-ratio">—</dd></div>
+              <div><dt>ΔH</dt><dd id="kin-dh">—</dd></div>
+              <div><dt>Порядки</dt><dd id="kin-orders">—</dd></div>
+            </dl>
+          </div>
+          <figure class="kin-figure">
+            <svg id="kin-chart" class="kin-chart" viewBox="0 0 720 320" role="img"
+              aria-label="Энергетический профиль реакции: реагенты, переходное состояние, продукты"></svg>
+            <figcaption class="note">Ea — энергия активации; ΔH — энтальпия реакции. Катализатор снижает Ea, не меняя ΔH.</figcaption>
+          </figure>
+        </div>
       </section>
 
       <div class="controls">
@@ -695,6 +836,71 @@ HTML_TEMPLATE = """<!doctype html>
           applyFilters();
         });
       });
+
+      const KINETICS = %%KINETICS%%;
+      const GAS_R = 8.31446261815324;
+      const kinSelect = document.querySelector('#kin-reaction');
+      const kinTemp = document.querySelector('#kin-temp');
+      const kinCatalyst = document.querySelector('#kin-catalyst');
+      const kinChart = document.querySelector('#kin-chart');
+      const kinFmt = (value) => {
+        if (!Number.isFinite(value)) return '—';
+        if (value === 0) return '0';
+        if (Math.abs(value) >= 0.01 && Math.abs(value) < 1e4) return value.toFixed(3);
+        return value.toExponential(2);
+      };
+      const drawKinetics = () => {
+        const entry = KINETICS[Number(kinSelect.value)] || KINETICS[0];
+        if (!entry) return;
+        const temperature = Number(kinTemp.value);
+        const hasCatalyst = entry.catalyzed_activation_energy_kj !== null &&
+          entry.catalyzed_activation_energy_kj !== undefined;
+        kinCatalyst.disabled = !hasCatalyst;
+        if (!hasCatalyst) kinCatalyst.checked = false;
+        const catalyzed = hasCatalyst && kinCatalyst.checked;
+        const ea = catalyzed ? entry.catalyzed_activation_energy_kj : entry.activation_energy_kj;
+        const k = entry.prefactor_per_s * Math.exp((-ea * 1000) / (GAS_R * temperature));
+        const k298 = entry.prefactor_per_s * Math.exp((-ea * 1000) / (GAS_R * 298));
+        const ratio = k / k298;
+        document.querySelector('#kin-temp-out').textContent = temperature + ' K';
+        document.querySelector('#kin-ea').textContent = kinFmt(ea) + ' кДж';
+        document.querySelector('#kin-k').textContent = kinFmt(k) + ' с⁻¹';
+        document.querySelector('#kin-k298').textContent = kinFmt(k298) + ' с⁻¹';
+        document.querySelector('#kin-ratio').textContent = kinFmt(ratio);
+        document.querySelector('#kin-dh').textContent = kinFmt(entry.energy_kj) + ' кДж';
+        document.querySelector('#kin-orders').textContent = Object.entries(entry.orders || {})
+          .map(([id, order]) => id + '^' + order).join(' · ') || '—';
+
+        const W = 720, H = 320, L = 58, R = 20, T = 22, B = 36;
+        const product = entry.energy_kj;
+        const low = Math.min(0, product, ea) - 20;
+        const high = Math.max(0, product, ea) + 20;
+        const y = (energy) => T + (1 - (energy - low) / (high - low || 1)) * (H - T - B);
+        const yR = y(0), yP = y(product), yTS = y(ea);
+        const path = 'M' + L + ',' + yR +
+          ' L250,' + yR + ' Q290,' + yR + ' 330,' + yTS +
+          ' L410,' + yTS + ' Q450,' + yTS + ' 470,' + yP + ' L' + (W - R) + ',' + yP;
+        kinChart.innerHTML =
+          '<line class="axis" x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) +
+            '" y2="' + (H - B) + '"/>' +
+          '<line class="axis" x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '"/>' +
+          '<line class="level" x1="' + L + '" y1="' + yR + '" x2="250" y2="' + yR + '"/>' +
+          '<line class="level" x1="470" y1="' + yP + '" x2="' + (W - R) + '" y2="' + yP + '"/>' +
+          '<line class="peak" x1="370" y1="' + T + '" x2="370" y2="' + yTS + '"/>' +
+          '<path class="curve" d="' + path + '"/>' +
+          '<text x="60" y="' + (yR - 8) + '" class="label">реагенты</text>' +
+          '<text x="' + (W - R) + '" y="' + (yP + 16) + '" text-anchor="end" class="label">продукты</text>' +
+          '<text x="370" y="' + (yTS - 8) + '" text-anchor="middle" class="label">переходное состояние</text>' +
+          '<text x="430" y="' + (yTS + 14) + '">Ea = ' + kinFmt(ea) + ' кДж</text>' +
+          '<text x="520" y="' + (yP - 8) + '">ΔH = ' + kinFmt(product) + ' кДж</text>' +
+          '<text x="8" y="' + (T + 6) + '">E, кДж/моль</text>';
+      };
+      if (kinSelect && kinTemp && kinCatalyst && kinChart) {
+        kinSelect.addEventListener('change', drawKinetics);
+        kinTemp.addEventListener('input', drawKinetics);
+        kinCatalyst.addEventListener('change', drawKinetics);
+        drawKinetics();
+      }
     </script>
   </body>
 </html>

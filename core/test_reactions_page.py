@@ -57,6 +57,26 @@ class ReactionPageTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             reactions_page.render(broken)
 
+    def test_kinetics_section(self):
+        self.assertIn('id="kinetics-title"', self.page)
+        self.assertIn('id="kin-reaction"', self.page)
+        self.assertIn('id="kin-temp"', self.page)
+        self.assertIn('id="kin-catalyst"', self.page)
+        self.assertIn('id="kin-chart"', self.page)
+        self.assertIn('id="kin-ratio"', self.page)
+        self.assertEqual(self.page.count('<option value='), 13)
+        self.assertIn('const KINETICS = [', self.page)
+        self.assertIn('const drawKinetics', self.page)
+        self.assertIn('GAS_R = 8.31446261815324', self.page)
+        for token in ('%%KIN_OPTIONS%%', '%%KINETICS%%'):
+            self.assertNotIn(token, self.page)
+
+    def test_kinetics_payload_contains_activation_energies(self):
+        self.assertIn('"id":"hydrogen_combustion"', self.page)
+        self.assertIn('"activation_energy_kj":164', self.page)
+        self.assertIn('"catalyzed_activation_energy_kj":70', self.page)
+        self.assertIn('"orders":{"hydrogen":1.0,"oxygen":0.5}', self.page)
+
 
 if __name__ == '__main__':
     unittest.main()
