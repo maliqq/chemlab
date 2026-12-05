@@ -15,6 +15,12 @@ EXOTIC = {
     'x_3872', 'z_c_3900', 't_cc_plus', 'p_c_4312', 'p_c_4440',
     'd_star_2380', 'f0_1710', 'pi1_1600', 'x_6900',
 }
+NEW_HADRONS = {
+    'pion_plus', 'pion_minus', 'pion_zero', 'kaon_plus', 'kaon_minus',
+    'kaon_zero', 'j_psi', 'upsilon', 'delta_plus', 'lambda',
+    'sigma_plus', 'sigma_zero', 'sigma_minus', 'xi_zero', 'xi_minus',
+    'omega_minus',
+}
 
 
 @unittest.skipUnless(particle_bridge.available(), 'Particle is not installed')
@@ -30,8 +36,8 @@ class ParticleBridgeTest(unittest.TestCase):
         cls.by_id = {document['id']: document for document in cls.particles}
 
     def test_bundle_contains_the_expected_rows(self):
-        self.assertEqual(len(self.particles), 29)
-        self.assertEqual(set(self.by_id), SUPPORTED | EXOTIC)
+        self.assertEqual(len(self.particles), 45)
+        self.assertEqual(set(self.by_id), SUPPORTED | EXOTIC | NEW_HADRONS)
 
     def test_all_supported_particles_cross_check(self):
         failures = []

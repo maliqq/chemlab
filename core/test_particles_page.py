@@ -16,14 +16,23 @@ class ParticlePageTest(unittest.TestCase):
         self.assertTrue(self.page.startswith('<!doctype html>'))
         self.assertIn('<title>Частицы и обмены — chem/lab</title>', self.page)
         self.assertIn('https://chemlab.korgoo.kg/particles/', self.page)
-        self.assertEqual(self.page.count('class="particle"'), 29)
+        self.assertEqual(self.page.count('class="particle"'), 45)
         self.assertEqual(self.page.count('class="exchange"'), 8)
         self.assertEqual(self.page.count('class="feynman"'), 8)
         self.assertEqual(self.page.count('class="dsl"'), 8)
-        self.assertIn('<dt>29</dt><dd>частиц</dd>', self.page)
+        self.assertIn('<dt>45</dt><dd>частиц</dd>', self.page)
         self.assertIn('<dt>8</dt><dd>обменов</dd>', self.page)
         for token in ('%%PARTICLES%%', '%%EXCHANGES%%', '%%PARTICLE_COUNT%%', '%%EXCHANGE_COUNT%%'):
             self.assertNotIn(token, self.page)
+
+    def test_meson_and_flavour_sections(self):
+        self.assertIn('id="particle-pion_plus"', self.page)
+        self.assertIn('id="particle-omega_minus"', self.page)
+        self.assertIn('Мезоны', self.page)
+        self.assertIn('class="ckm-table"', self.page)
+        self.assertIn('CKM-матрица и Хиггс', self.page)
+        self.assertIn('class="card"', self.page)
+        self.assertNotIn('%%CKM_TABLE%%', self.page)
 
     def test_particle_cards_show_data(self):
         self.assertIn('Верхний кварк', self.page)

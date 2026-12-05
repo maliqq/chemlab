@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 from fractions import Fraction
 from pathlib import Path
@@ -19,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 PARTICLES_FILE = ROOT / 'particles.yml'
 EXCHANGES_FILE = ROOT / 'exchanges.yml'
 PARTICLE_TYPES = {
-    'quark', 'lepton', 'gauge boson', 'scalar', 'baryon', 'exotic hadron'
+    'quark', 'lepton', 'meson', 'gauge boson', 'scalar', 'baryon', 'exotic hadron'
 }
 INTERACTIONS = {'strong', 'electromagnetic', 'weak'}
 SPINS = {'0', '1/2', '1', '3/2', '2', '3'}
@@ -257,6 +258,64 @@ def particle_report(entries: list[dict]) -> list[dict]:
         }
         for entry in entries
     ]
+
+
+# Wolfenstein parameterisation, truncated at O(lambda^3). It is unitary to
+# better than 1e-2 and good enough for a teaching CKM table.
+CKM_LAMBDA = 0.22650
+CKM_A = 0.790
+CKM_RHO = 0.141
+CKM_ETA = 0.357
+
+
+def ckm_matrix() -> list[list[complex]]:
+    lam, a, rho, eta = CKM_LAMBDA, CKM_A, CKM_RHO, CKM_ETA
+    return [
+        [1 - lam * lam / 2, lam, a * lam ** 3 * (rho - 1j * eta)],
+        [-lam, 1 - lam * lam / 2, a * lam * lam],
+        [a * lam ** 3 * (1 - rho - 1j * eta), -a * lam * lam, 1],
+    ]
+
+
+def ckm_unitarity_error() -> float:
+    matrix = ckm_matrix()
+    error = 0.0
+    for row in range(3):
+        for column in range(3):
+            value = sum(matrix[index][row].conjugate() * matrix[index][column]
+                        for index in range(3))
+            target = 1.0 if row == column else 0.0
+            error = max(error, abs(value - target))
+    return error
+
+
+def jarlskog() -> float:
+    return CKM_A ** 2 * CKM_LAMBDA ** 6 * CKM_ETA
+
+
+def higgs_potential(phi: float, mu2: float, lam: float) -> float:
+    """SM Higgs potential V = −μ²φ²/2 + λφ⁴/4 for the physical real field."""
+    if mu2 <= 0 or lam <= 0:
+        raise ParticleError('mu2 and lambda must be positive')
+    return -0.5 * mu2 * phi * phi + 0.25 * lam * phi ** 4
+
+
+def higgs_vev(mu2: float, lam: float) -> float:
+    if mu2 <= 0 or lam <= 0:
+        raise ParticleError('mu2 and lambda must be positive')
+    return math.sqrt(mu2 / lam)
+
+
+def higgs_mass(mu2: float, lam: float) -> float:
+    if mu2 <= 0 or lam <= 0:
+        raise ParticleError('mu2 and lambda must be positive')
+    return math.sqrt(2 * mu2)
+
+
+def higgs_lambda_from_mass(mass_gev: float, vev_gev: float = 246.22) -> float:
+    if mass_gev <= 0 or vev_gev <= 0:
+        raise ParticleError('mass and vev must be positive')
+    return mass_gev * mass_gev / (2 * vev_gev * vev_gev)
 
 
 def main() -> None:

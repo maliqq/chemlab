@@ -99,13 +99,13 @@ class ExportIRTest(unittest.TestCase):
 
     def test_bundle_shape_and_domains(self):
         self.assertEqual(self.payload['schema'], ir.SCHEMA)
-        self.assertEqual(self.payload['count'], 189)
+        self.assertEqual(self.payload['count'], 205)
         self.assertEqual(self.payload['domains'], {
             'biopolymer': 5,
             'constant': 33,
             'exchange': 8,
             'molecule': 101,
-            'particle': 29,
+            'particle': 45,
             'reaction': 13,
         })
         self.assertEqual(ir.validate_bundle(self.payload), [])

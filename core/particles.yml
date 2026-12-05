@@ -412,3 +412,235 @@ particles:
     antiparticle: "self"
     interactions: "strong, electromagnetic, weak"
     note: "Fully charmed tetraquark candidate seen in the di-J/ψ channel."
+
+  # Light mesons, quarkonium and the ground-state baryon octet/decuplet.
+  - id: "pion_plus"
+    name: "Pion+"
+    name_ru: "π⁺"
+    symbol: "π⁺"
+    type: "meson"
+    generation: 1
+    composition: "u d̄"
+    mass_mev: 139.57039
+    charge: "1"
+    spin: "0"
+    color: false
+    antiparticle: "π⁻"
+    interactions: "strong, electromagnetic, weak"
+    note: "Lightest charged meson; mediator of the residual strong force."
+
+  - id: "pion_minus"
+    name: "Pion-"
+    name_ru: "π⁻"
+    symbol: "π⁻"
+    type: "meson"
+    generation: 1
+    composition: "ū d"
+    mass_mev: 139.57039
+    charge: "-1"
+    spin: "0"
+    color: false
+    antiparticle: "π⁺"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "pion_zero"
+    name: "Pion0"
+    name_ru: "π⁰"
+    symbol: "π⁰"
+    type: "meson"
+    generation: 1
+    composition: "uū/dd̄"
+    mass_mev: 134.9768
+    charge: "0"
+    spin: "0"
+    color: false
+    antiparticle: "self"
+    interactions: "strong, electromagnetic"
+    note: "Neutral pion decays mainly to two photons."
+
+  - id: "kaon_plus"
+    name: "Kaon+"
+    name_ru: "K⁺"
+    symbol: "K⁺"
+    type: "meson"
+    generation: 1
+    composition: "u s̄"
+    mass_mev: 493.677
+    charge: "1"
+    spin: "0"
+    color: false
+    antiparticle: "K⁻"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "kaon_minus"
+    name: "Kaon-"
+    name_ru: "K⁻"
+    symbol: "K⁻"
+    type: "meson"
+    generation: 1
+    composition: "ū s"
+    mass_mev: 493.677
+    charge: "-1"
+    spin: "0"
+    color: false
+    antiparticle: "K⁺"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "kaon_zero"
+    name: "Kaon0"
+    name_ru: "K⁰"
+    symbol: "K⁰"
+    type: "meson"
+    generation: 1
+    composition: "d s̄"
+    mass_mev: 497.611
+    charge: "0"
+    spin: "0"
+    color: false
+    antiparticle: "K̄⁰"
+    interactions: "strong, electromagnetic, weak"
+    note: "Neutral kaons mix with their antiparticles; the basis for CP-violation studies."
+
+  - id: "j_psi"
+    name: "J/psi"
+    name_ru: "J/ψ"
+    symbol: "J/ψ"
+    type: "meson"
+    generation: 2
+    composition: "c c̄"
+    mass_mev: 3096.9
+    charge: "0"
+    spin: "1"
+    color: false
+    antiparticle: "self"
+    interactions: "strong, electromagnetic"
+    note: "Charmonium vector meson; the 1974 discovery confirmed the charm quark."
+
+  - id: "upsilon"
+    name: "Upsilon"
+    name_ru: "Υ"
+    symbol: "Υ"
+    type: "meson"
+    generation: 3
+    composition: "b b̄"
+    mass_mev: 9460.4
+    charge: "0"
+    spin: "1"
+    color: false
+    antiparticle: "self"
+    interactions: "strong, electromagnetic"
+    note: "Bottomonium vector meson; a clean probe of the b-quark interaction."
+
+  - id: "delta_plus"
+    name: "Delta+"
+    name_ru: "Δ⁺"
+    symbol: "Δ⁺"
+    type: "baryon"
+    generation: 1
+    composition: "uud"
+    mass_mev: 1232.0
+    charge: "1"
+    spin: "3/2"
+    color: true
+    antiparticle: "Δ̄⁻"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "lambda"
+    name: "Lambda"
+    name_ru: "Λ"
+    symbol: "Λ"
+    type: "baryon"
+    generation: 1
+    composition: "uds"
+    mass_mev: 1115.683
+    charge: "0"
+    spin: "1/2"
+    color: true
+    antiparticle: "Λ̄"
+    interactions: "strong, electromagnetic, weak"
+    note: "Lightest strange baryon; decays weakly via Λ → p π⁻."
+
+  - id: "sigma_plus"
+    name: "Sigma+"
+    name_ru: "Σ⁺"
+    symbol: "Σ⁺"
+    type: "baryon"
+    generation: 1
+    composition: "uus"
+    mass_mev: 1189.37
+    charge: "1"
+    spin: "1/2"
+    color: true
+    antiparticle: "Σ̄⁻"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "sigma_zero"
+    name: "Sigma0"
+    name_ru: "Σ⁰"
+    symbol: "Σ⁰"
+    type: "baryon"
+    generation: 1
+    composition: "uds"
+    mass_mev: 1192.642
+    charge: "0"
+    spin: "1/2"
+    color: true
+    antiparticle: "self"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "sigma_minus"
+    name: "Sigma-"
+    name_ru: "Σ⁻"
+    symbol: "Σ⁻"
+    type: "baryon"
+    generation: 1
+    composition: "dds"
+    mass_mev: 1197.449
+    charge: "-1"
+    spin: "1/2"
+    color: true
+    antiparticle: "Σ̄⁺"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "xi_zero"
+    name: "Xi0"
+    name_ru: "Ξ⁰"
+    symbol: "Ξ⁰"
+    type: "baryon"
+    generation: 2
+    composition: "uss"
+    mass_mev: 1314.86
+    charge: "0"
+    spin: "1/2"
+    color: true
+    antiparticle: "Ξ̄⁰"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "xi_minus"
+    name: "Xi-"
+    name_ru: "Ξ⁻"
+    symbol: "Ξ⁻"
+    type: "baryon"
+    generation: 2
+    composition: "dss"
+    mass_mev: 1321.71
+    charge: "-1"
+    spin: "1/2"
+    color: true
+    antiparticle: "Ξ̄⁺"
+    interactions: "strong, electromagnetic, weak"
+
+  - id: "omega_minus"
+    name: "Omega-"
+    name_ru: "Ω⁻"
+    symbol: "Ω⁻"
+    type: "baryon"
+    generation: 2
+    composition: "sss"
+    mass_mev: 1672.45
+    charge: "-1"
+    spin: "3/2"
+    color: true
+    antiparticle: "Ω̄⁺"
+    interactions: "strong, electromagnetic, weak"
+    note: "Predicted by the quark model and observed in 1964."

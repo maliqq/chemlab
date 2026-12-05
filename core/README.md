@@ -45,8 +45,8 @@ python3 core/export_ir.py      # core/ir-dist/all.json
 python3 core/ir.py             # validate the generated bundle
 ```
 
-The current bundle has 189 documents: 101 molecules, 13 reactions, 5
-biopolymers, 33 constants (17 base + 16 derived), 29 particles and 8 exchange
+The current bundle has 205 documents: 101 molecules, 13 reactions, 5
+biopolymers, 33 constants (17 base + 16 derived), 45 particles and 8 exchange
 topologies. Constants carry units and a seven-integer SI dimension vector
 `[L, M, T, I, Theta, N, J]`.
 
@@ -392,7 +392,7 @@ bun run build         # landing + table + catalog + reactions
 
 ## Particles and Feynman exchanges
 
-[`particles.yml`](particles.yml) lists 29 records: six quarks, six leptons,
+[`particles.yml`](particles.yml) lists 45 records: six quarks, six leptons,
 four gauge bosons (W⁺ and W⁻ are separate records), the Higgs scalar, two
 baryons and nine exotic-hadron candidates (tetraquarks, pentaquarks, a
 hexaquark, a glueball and a hybrid meson).

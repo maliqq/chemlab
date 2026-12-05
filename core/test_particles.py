@@ -12,16 +12,16 @@ class ParticleCatalogTest(unittest.TestCase):
         cls.by_id = {entry['id']: entry for entry in cls.particles}
 
     def test_library_is_valid(self):
-        self.assertEqual(len(self.particles), 29)
+        self.assertEqual(len(self.particles), 45)
         self.assertEqual(len(self.exchanges), 8)
         self.assertEqual(particles.validate(self.particles, self.exchanges), [])
-        self.assertEqual(len(self.by_id), 29)
+        self.assertEqual(len(self.by_id), 45)
 
     def test_particle_types_and_interactions(self):
         types = {entry['type'] for entry in self.particles}
         self.assertEqual(
             types,
-            {'quark', 'lepton', 'gauge boson', 'scalar', 'baryon', 'exotic hadron'},
+            {'quark', 'lepton', 'meson', 'gauge boson', 'scalar', 'baryon', 'exotic hadron'},
         )
         self.assertEqual(particles.interaction_list('strong, weak'), ['strong', 'weak'])
         self.assertEqual(
@@ -52,6 +52,21 @@ class ParticleCatalogTest(unittest.TestCase):
             particles.exchange_dsl(self.exchanges[0]),
             't-channel e⁻ e⁻ -> e⁻ e⁻ | γ',
         )
+
+    def test_mesons_baryons_and_flavour(self):
+        self.assertEqual(self.by_id['pion_plus']['mass_mev'], 139.57039)
+        self.assertEqual(self.by_id['kaon_zero']['charge'], '0')
+        self.assertEqual(self.by_id['j_psi']['composition'], 'c c̄')
+        self.assertEqual(self.by_id['upsilon']['generation'], 3)
+        self.assertEqual(self.by_id['lambda']['composition'], 'uds')
+        self.assertEqual(self.by_id['omega_minus']['spin'], '3/2')
+        self.assertEqual(self.by_id['delta_plus']['mass_mev'], 1232.0)
+        self.assertLess(particles.ckm_unitarity_error(), 1e-2)
+        self.assertGreater(particles.jarlskog(), 0)
+        lam = particles.higgs_lambda_from_mass(125.25)
+        mu2 = lam * 246.22 ** 2
+        self.assertAlmostEqual(particles.higgs_vev(mu2, lam), 246.22, delta=1e-6)
+        self.assertAlmostEqual(particles.higgs_mass(mu2, lam), 125.25, delta=1e-6)
 
     def test_every_exchange_has_its_topology_fields(self):
         for exchange in self.exchanges:
