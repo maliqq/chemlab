@@ -124,6 +124,14 @@ HTML_TEMPLATE = """<!doctype html>
       .wave { margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
       .wave svg { display:block; width:100%; height:auto; }
       .wave p { margin:8px 0 0; font-size:12px; line-height:1.5; color:var(--muted); }
+      .apps { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px; margin-top:12px; }
+      .app { padding:14px; border:1px solid var(--line); border-top:3px solid var(--coral); border-radius:3px; background:var(--paper-2); }
+      .app h3 { margin:0 0 7px; font-family:var(--display); font-size:20px; letter-spacing:-.02em; }
+      .app code { display:block; margin-bottom:8px; font-family:var(--mono); font-size:13px; }
+      .app p { margin:6px 0; font-size:11px; line-height:1.5; color:var(--muted); }
+      .app label { display:block; margin-top:7px; font-family:var(--mono); font-size:8px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+      .app output { float:right; color:var(--ink); text-transform:none; letter-spacing:0; }
+      .app input, .app select { width:100%; margin-top:4px; padding:5px 6px; border:1px solid var(--line); border-radius:2px; background:var(--paper); color:var(--ink); font-family:var(--mono); font-size:10px; }
       .note { margin-top:22px; padding:11px 13px; border:1px dashed var(--line); font-family:var(--mono); font-size:9px; line-height:1.6; color:var(--muted); }
       .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
       .links a { padding:9px 12px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; }
@@ -217,6 +225,31 @@ HTML_TEMPLATE = """<!doctype html>
         </div>
       </section>
 
+      <section class="group">
+        <div class="group-head"><h2>Приложения</h2><span>сила · индукция · RLC · оптика</span></div>
+        <div class="apps">
+          <article class="app"><h3>Лоренц</h3><code>F = q(E + v × B)</code>
+            <p>Заряд в скрещённых полях: электрическая сила и магнитная составляющая перпендикулярны скорости.</p>
+          </article>
+          <article class="app"><h3>Фарадей</h3><code>ε = −N ΔΦ/Δt</code>
+            <p>Изменение магнитного потока индуцирует ЭДС; моторный вариант: ε = Bℓv.</p>
+          </article>
+          <article class="app"><h3>RLC-контур</h3>
+            <label>R, Ом <input id="rlc-r" type="number" value="10" min="0" step="1" /></label>
+            <label>L, Гн <input id="rlc-l" type="number" value="0.1" min="0.001" step="0.01" /></label>
+            <label>C, мкФ <input id="rlc-c" type="number" value="100" min="1" step="1" /></label>
+            <label>f, Гц <input id="rlc-f" type="number" value="50" min="1" step="1" /></label>
+            <p>Z = <output id="rlc-z">—</output> · I = <output id="rlc-i">—</output> · f₀ = <output id="rlc-f0">—</output></p>
+          </article>
+          <article class="app"><h3>Снелл и Малюс</h3>
+            <label>n₁ <input id="opt-n1" type="number" value="1" min="0.01" step="0.01" /></label>
+            <label>n₂ <input id="opt-n2" type="number" value="1.5" min="0.01" step="0.01" /></label>
+            <label>θ₁, ° <input id="opt-a" type="number" value="30" min="0" max="89" step="1" /></label>
+            <p>θ₂ = <output id="opt-a2">—</output> · Брюстер = <output id="opt-brew">—</output> · I/I₀ = <output id="opt-malus">—</output></p>
+          </article>
+        </div>
+      </section>
+
       <p class="note">Педагогическая схема: уравнения приведены в вакууме/СИ без тензорной записи и калибровочных тонкостей. В среде ε и μ заменяются на материальные параметры.</p>
       <div class="links">
         <a href="../constants/">Константы →</a>
@@ -229,6 +262,35 @@ HTML_TEMPLATE = """<!doctype html>
       <div><strong>chem/lab</strong> · Максвелл</div>
       <nav><a href="../">chem/lab</a><a href="../constants/">константы</a><a href="../particles/">частицы</a><a href="https://github.com/maliqq/chemlab">GitHub</a></nav>
     </footer>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const updateRlc = () => {
+        const r = Math.max(0, Number($('rlc-r').value));
+        const l = Math.max(1e-6, Number($('rlc-l').value));
+        const c = Math.max(1e-12, Number($('rlc-c').value) * 1e-6);
+        const f = Math.max(1e-6, Number($('rlc-f').value));
+        const omega = 2 * Math.PI * f;
+        const x = omega * l - 1 / (omega * c);
+        const z = Math.hypot(r, x);
+        $('rlc-z').textContent = z.toFixed(2) + ' Ом';
+        $('rlc-i').textContent = (10 / z).toFixed(3) + ' А';
+        $('rlc-f0').textContent = (1 / (2 * Math.PI * Math.sqrt(l * c))).toFixed(1) + ' Гц';
+      };
+      const updateOptics = () => {
+        const n1 = Math.max(0.01, Number($('opt-n1').value));
+        const n2 = Math.max(0.01, Number($('opt-n2').value));
+        const angle = Number($('opt-a').value) * Math.PI / 180;
+        const ratio = n1 * Math.sin(angle) / n2;
+        $('opt-a2').textContent = ratio <= 1 ? (Math.asin(ratio) * 180 / Math.PI).toFixed(2) + '°' : 'полное отражение';
+        $('opt-brew').textContent = (Math.atan(n2 / n1) * 180 / Math.PI).toFixed(2) + '°';
+        const malus = Math.cos(angle) ** 2;
+        $('opt-malus').textContent = malus < 0.001 ? '<0.001' : malus.toFixed(3);
+      };
+      ['rlc-r', 'rlc-l', 'rlc-c', 'rlc-f'].forEach((id) => $(id).addEventListener('input', updateRlc));
+      ['opt-n1', 'opt-n2', 'opt-a'].forEach((id) => $(id).addEventListener('input', updateOptics));
+      updateRlc();
+      updateOptics();
+    </script>
   </body>
 </html>
 """

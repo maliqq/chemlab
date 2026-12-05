@@ -35,7 +35,7 @@ An LLM-friendly map of the project is at **https://chemlab.korgoo.kg/llms.txt**.
 
 ```sh
 bun install
-bun run test        # 460 Python tests (61 optional bridge tests skip) + 12 TypeScript tests
+bun run test        # 466 Python tests (61 optional bridge tests skip) + 12 TypeScript tests
 bun run typecheck
 bun run build       # deployable tree in public/
 python3 -m pip install -e '.[sci]'   # optional adapters
@@ -88,6 +88,7 @@ core/
   electrophysiology.py       Nernst, GHK, Hodgkin-Huxley and Na/K pump
   mechanics.py               oscillators, normal modes, Kepler/N-body and fluids
   statmech.py                Carnot, quantum statistics, radiation and Ising
+  electromagnetism.py        fields, Lorentz/Faraday, RLC and optics
   pharma.py                  pKa, Hill response and chiral-drug data
   pharma_page.py             pKa, dose–effect and chirality page
   orbits.py                  specific energy, vis-viva and Kepler periods
