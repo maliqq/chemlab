@@ -426,6 +426,8 @@ The page is **https://chemlab.korgoo.kg/standard-model/**.
 
 ## Constants, QCD and cosmology
 
+[`dark_sector.py`](dark_sector.py) splits Ωm into Ωb/Ωc, implements w0wa dark energy and E(a)/comoving distance, Burkert/NFW rotation curves and H0/S8 tension helpers.
+
 [`early_universe.py`](early_universe.py) adds the CMB Planck peak, T(z), the thermal epoch table, Saha recombination, the sound horizon, acoustic peak multipoles and the BAO scale.
 
 [`nuclear.py`](nuclear.py) adds the Weizsäcker mass/binding curve, isotope masses, α/β/γ Q-values, half-life decay, U-235 fission and D–T/D–D/pp/CNO energies.
