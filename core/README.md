@@ -722,6 +722,8 @@ remain repeat-unit data until that template is finished.
 
 ## DNA, RNA and proteins (MVP)
 
+[`rna_folding.py`](rna_folding.py) adds a Nussinov maximum-pair fold with canonical pairs, a small Turner stack/hairpin energy model and strict dot-bracket import/export.
+
 [`lipids.py`](lipids.py) adds PC/PE/PS/cardiolipin tails and charges, cholesterol, heme B, chlorophyll a (430/662 nm), NAD⁺/NADH redox and CoA.
 
 [`nucleotides.py`](nucleotides.py) adds base/nucleotide formulas, complement/reverse-complement, GC/Tm, ATP hydrolysis and B-DNA rise/twist parameters.
