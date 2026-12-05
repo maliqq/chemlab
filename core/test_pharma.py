@@ -55,10 +55,20 @@ class PharmaPageTest(unittest.TestCase):
         self.assertIn('id="dose-chart"', self.page)
         self.assertIn('id="dose-curve"', self.page)
         self.assertIn('id="mirror-svg"', self.page)
-        self.assertEqual(self.page.count('<option'), 5)
+        self.assertEqual(self.page.count('<option'), 17)
         self.assertIn('Henderson–Hasselbalch', self.page)
         self.assertIn('R / S', self.page)
         self.assertNotIn('%%', self.page)
+
+    def test_solution_calculators(self):
+        for control in ('sol-kind', 'sol-conc', 'buf-ratio', 'salt'):
+            self.assertIn(f'id="{control}"', self.page)
+        for readout in ('sol-ph', 'sol-poh', 'buf-ph', 'salt-ksp', 'salt-s'):
+            self.assertIn(f'id="{readout}"', self.page)
+        self.assertIn('const SOLUTIONS =', self.page)
+        self.assertIn('const updateSolutions =', self.page)
+        self.assertIn('"pka":4.76', self.page)
+        self.assertIn('"formula":"Mg(OH)2"', self.page)
 
 
 if __name__ == '__main__':

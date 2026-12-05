@@ -461,6 +461,8 @@ Page: **https://chemlab.korgoo.kg/neutrinos/**.
 
 ## Pharmacology basics
 
+[`solutions.py`](solutions.py) covers pH of strong/weak acids and bases, pKa/pKb conversion, Henderson–Hasselbalch buffers and Ksp molar solubility for A_pB_q salts. The pharma page exposes the same calculators.
+
 [`pharma.py`](pharma.py) holds approximate pKa values, acid/base
 partitioning, the Hill dose-response and chiral-drug examples.
 [`pharma_page.py`](pharma_page.py) renders the pKa table and calculator, the
