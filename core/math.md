@@ -95,6 +95,10 @@ effective charge: q_i = (z_i − σ_i) e
 appropriate for a hydrogen-like test. For molecules, `q_i` should be a partial
 charge (Gasteiger, AM1, or a fitted model), not `z_i e`. The YAML exposes
 `nuclear_charge` for the Coulomb term and leaves `q_i` to the charge model.
+The stdlib reference is [`charges.py`](charges.py): a deterministic
+electronegativity equalisation that preserves formal charges, treats
+implicit hydrogens as virtual sites and falls back to formal charges for
+metals and uncalibrated elements.
 
 ### Shells
 
