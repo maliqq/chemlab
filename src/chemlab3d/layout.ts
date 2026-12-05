@@ -1,6 +1,7 @@
 import type { CatalogItem, Hydrogen, Layout, Point } from './types';
 
-const BOND = 1.55;
+const DEFAULT_BOND = 1.55;
+const ANGLE_SPRING = 0.2;
 const REPULSION = 0.1;
 const SPRING = 0.5;
 const STEP = 0.1;
@@ -27,7 +28,110 @@ const FIBONACCI: Point[] = Array.from({ length: 192 }, (_, index) => {
   return { x: Math.cos(angle) * radius, y, z: Math.sin(angle) * radius };
 });
 
-function initialPositions(item: CatalogItem): Map<number, Point> {
+const scale = (point: Point, factor: number): Point => ({
+  x: point.x * factor,
+  y: point.y * factor,
+  z: point.z * factor,
+});
+
+const SHAPE_ANGLES: Record<string, number> = {
+  linear: 180,
+  trigonal_planar: 120,
+  tetrahedral: 109.471,
+  trigonal_pyramidal: 107,
+  bent: 104.5,
+  octahedral: 90,
+};
+
+type AngleTerm = { center: number; first: number; second: number; degrees: number };
+
+type GeometryInfo = {
+  bondLength: Map<string, number>;
+  hydrogenLength: Map<number, number>;
+  hydrogenAngle: Map<number, number>;
+  angles: AngleTerm[];
+};
+
+const pairKey = (a: number, b: number): string =>
+  a < b ? `${a}:${b}` : `${b}:${a}`;
+
+function geometryInfo(item: CatalogItem): GeometryInfo {
+  const info: GeometryInfo = {
+    bondLength: new Map(),
+    hydrogenLength: new Map(),
+    hydrogenAngle: new Map(),
+    angles: [],
+  };
+  for (const center of item.geometry?.centers ?? []) {
+    const peers = center.peers ?? [];
+    const heavy = peers.filter((peer) => typeof peer.index === 'number');
+    const hydrogenPeers = peers.filter((peer) => peer.slot);
+    for (const peer of heavy) {
+      info.bondLength.set(pairKey(center.index, peer.index!), peer.length_a);
+    }
+    if (hydrogenPeers.length) {
+      const total = hydrogenPeers.reduce((sum, peer) => sum + peer.length_a, 0);
+      info.hydrogenLength.set(center.index, total / hydrogenPeers.length);
+    }
+
+    const explicit = Array.isArray(center.angles) ? center.angles : [];
+    if (explicit.length) {
+      for (const angle of explicit) {
+        const first = peers.find((peer) => peer.name === angle.between[0]);
+        const second = peers.find((peer) => peer.name === angle.between[1]);
+        if (!first || !second) continue;
+        if (typeof first.index === 'number' && typeof second.index === 'number') {
+          info.angles.push({
+            center: center.index,
+            first: first.index,
+            second: second.index,
+            degrees: angle.degrees,
+          });
+        } else if (first.slot && second.slot) {
+          info.hydrogenAngle.set(center.index, angle.degrees);
+        }
+      }
+    } else {
+      const shape =
+        typeof center.angles === 'string'
+          ? center.angles
+          : (center.context?.shape as string | undefined);
+      const degrees = shape ? SHAPE_ANGLES[shape] : undefined;
+      if (degrees) {
+        for (let i = 0; i < heavy.length; i += 1) {
+          for (let j = i + 1; j < heavy.length; j += 1) {
+            info.angles.push({
+              center: center.index,
+              first: heavy[i].index!,
+              second: heavy[j].index!,
+              degrees,
+            });
+          }
+        }
+        if (hydrogenPeers.length >= 2) {
+          info.hydrogenAngle.set(center.index, degrees);
+        }
+      }
+    }
+  }
+  return info;
+}
+
+function restLength(info: GeometryInfo, a: number, b: number): number {
+  return info.bondLength.get(pairKey(a, b)) ?? DEFAULT_BOND;
+}
+
+function cycleLength(info: GeometryInfo, cycle: { atoms: number[] }): number {
+  let total = 0;
+  for (let index = 0; index < cycle.atoms.length; index += 1) {
+    const a = cycle.atoms[index];
+    const b = cycle.atoms[(index + 1) % cycle.atoms.length];
+    total += restLength(info, a, b);
+  }
+  return total / Math.max(cycle.atoms.length, 1);
+}
+
+function initialPositions(item: CatalogItem, info: GeometryInfo): Map<number, Point> {
   const positions = new Map<number, Point>();
   const ringOf = new Map<number, number>();
   item.cycles.forEach((cycle, cycleIndex) =>
@@ -45,7 +149,8 @@ function initialPositions(item: CatalogItem): Map<number, Point> {
       const cycle = item.cycles[cycleIndex];
       const slot = cycle.atoms.indexOf(atom.id);
       const radius =
-        BOND / (2 * Math.sin(Math.PI / Math.max(cycle.atoms.length, 3)));
+        cycleLength(info, cycle) /
+        (2 * Math.sin(Math.PI / Math.max(cycle.atoms.length, 3)));
       const angle = (2 * Math.PI * slot) / cycle.atoms.length;
       positions.set(atom.id, {
         x: centers[cycleIndex].x + radius * Math.cos(angle),
@@ -65,7 +170,7 @@ function initialPositions(item: CatalogItem): Map<number, Point> {
   return positions;
 }
 
-function relax(item: CatalogItem, positions: Map<number, Point>): void {
+function relax(item: CatalogItem, positions: Map<number, Point>, info: GeometryInfo): void {
   const ids = item.atoms.map((atom) => atom.id);
 
   for (let iteration = 0; iteration < ITERATIONS; iteration += 1) {
@@ -104,7 +209,7 @@ function relax(item: CatalogItem, positions: Map<number, Point>): void {
       const dy = b.y - a.y;
       const dz = b.z - a.z;
       const distance = Math.hypot(dx, dy, dz) || 0.05;
-      const magnitude = (distance - BOND) * SPRING;
+      const magnitude = (distance - restLength(info, bond.a, bond.b)) * SPRING;
       const ux = dx / distance;
       const uy = dy / distance;
       const uz = dz / distance;
@@ -116,6 +221,31 @@ function relax(item: CatalogItem, positions: Map<number, Point>): void {
       fb.x -= ux * magnitude;
       fb.y -= uy * magnitude;
       fb.z -= uz * magnitude;
+    }
+
+    for (const term of info.angles) {
+      const center = position(term.center);
+      const first = position(term.first);
+      const second = position(term.second);
+      const u = unit(subtract(first, center));
+      const v = unit(subtract(second, center));
+      const cosine = Math.max(-1, Math.min(1, dot(u, v)));
+      const theta = Math.acos(cosine);
+      const sine = Math.max(Math.sin(theta), 1e-3);
+      const delta = theta - (term.degrees * Math.PI) / 180;
+      if (Math.abs(delta) < 1e-10) continue;
+      const firstRadius = Math.max(Math.hypot(first.x - center.x, first.y - center.y, first.z - center.z), 1e-3);
+      const secondRadius = Math.max(Math.hypot(second.x - center.x, second.y - center.y, second.z - center.z), 1e-3);
+      const firstForce = scale(subtract(v, scale(u, cosine)), (ANGLE_SPRING * delta) / (firstRadius * sine));
+      const secondForce = scale(subtract(u, scale(v, cosine)), (ANGLE_SPRING * delta) / (secondRadius * sine));
+      const forceFirst = force(term.first);
+      const forceSecond = force(term.second);
+      forceFirst.x += firstForce.x;
+      forceFirst.y += firstForce.y;
+      forceFirst.z += firstForce.z;
+      forceSecond.x += secondForce.x;
+      forceSecond.y += secondForce.y;
+      forceSecond.z += secondForce.z;
     }
 
     const centroid = { x: 0, y: 0, z: 0 };
@@ -155,7 +285,8 @@ function relax(item: CatalogItem, positions: Map<number, Point>): void {
         cycle.atoms.reduce((sum, id) => sum + position(id).y, 0) /
         cycle.atoms.length;
       const radius =
-        BOND / (2 * Math.sin(Math.PI / Math.max(cycle.atoms.length, 3)));
+        cycleLength(info, cycle) /
+        (2 * Math.sin(Math.PI / Math.max(cycle.atoms.length, 3)));
       cycle.atoms.forEach((id, slot) => {
         const angle = (2 * Math.PI * slot) / cycle.atoms.length;
         positions.set(id, {
@@ -171,6 +302,7 @@ function relax(item: CatalogItem, positions: Map<number, Point>): void {
 function hydrogens(
   item: CatalogItem,
   positions: Map<number, Point>,
+  info: GeometryInfo,
 ): Hydrogen[] {
   const result: Hydrogen[] = [];
   const heavy = [...positions.values()];
@@ -178,6 +310,9 @@ function hydrogens(
   for (const atom of item.atoms) {
     if (atom.hydrogens <= 0) continue;
     const origin = positions.get(atom.id)!;
+    const hydrogenLength = info.hydrogenLength.get(atom.id) ?? 1.05;
+    const angleTarget = info.hydrogenAngle.get(atom.id);
+    const targetCosine = angleTarget === undefined ? -1 / 3 : Math.cos((angleTarget * Math.PI) / 180);
     const bonds = item.bonds
       .filter((bond) => bond.a === atom.id || bond.b === atom.id)
       .map((bond) => {
@@ -195,13 +330,13 @@ function hydrogens(
           score -= 6 * Math.max(0, dot(candidate, direction));
         }
         for (const direction of chosen) {
-          const target = -1 / 3;
+          const target = targetCosine;
           const angle = dot(candidate, direction);
           score -= 8 * (angle - target) * (angle - target);
         }
-        const hx = origin.x + candidate.x * 1.05;
-        const hy = origin.y + candidate.y * 1.05;
-        const hz = origin.z + candidate.z * 1.05;
+        const hx = origin.x + candidate.x * hydrogenLength;
+        const hy = origin.y + candidate.y * hydrogenLength;
+        const hz = origin.z + candidate.z * hydrogenLength;
         for (const point of heavy) {
           const distance =
             (hx - point.x) ** 2 + (hy - point.y) ** 2 + (hz - point.z) ** 2;
@@ -216,9 +351,9 @@ function hydrogens(
       result.push({
         parent: atom.id,
         position: {
-          x: origin.x + best.x * 1.05,
-          y: origin.y + best.y * 1.05,
-          z: origin.z + best.z * 1.05,
+          x: origin.x + best.x * hydrogenLength,
+          y: origin.y + best.y * hydrogenLength,
+          z: origin.z + best.z * hydrogenLength,
         },
       });
     }
@@ -256,9 +391,10 @@ function center(
 }
 
 export function layoutMolecule(item: CatalogItem): Layout {
-  const positions = initialPositions(item);
-  relax(item, positions);
-  const hydrogensList = hydrogens(item, positions);
+  const info = geometryInfo(item);
+  const positions = initialPositions(item, info);
+  relax(item, positions, info);
+  const hydrogensList = hydrogens(item, positions, info);
   const radius = center(positions, hydrogensList);
   return { positions, hydrogens: hydrogensList, radius };
 }

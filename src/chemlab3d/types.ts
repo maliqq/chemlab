@@ -18,6 +18,28 @@ export type CatalogCycle = {
   aromatic: boolean;
 };
 
+export type GeometryPeer = {
+  name: string;
+  index?: number;
+  slot?: string;
+  element: string;
+  length_a: number;
+};
+
+export type GeometryAngle = { between: string[]; degrees: number };
+
+export type GeometryCenter = {
+  atom: string;
+  index: number;
+  peers: GeometryPeer[];
+  angles?: GeometryAngle[] | string;
+  context?: Record<string, unknown>;
+};
+
+export type CatalogGeometry = {
+  centers: GeometryCenter[];
+};
+
 export type CatalogItem = {
   id: string;
   name: string;
@@ -32,6 +54,7 @@ export type CatalogItem = {
   atoms: CatalogAtom[];
   bonds: CatalogBond[];
   cycles: CatalogCycle[];
+  geometry?: CatalogGeometry;
 };
 
 export type CatalogElement = {

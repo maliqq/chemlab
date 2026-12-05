@@ -522,6 +522,12 @@ minimisation step lands.
 peers, and read the angles. Implicit hydrogens are slots (`H1`, `H2`), not atoms
 in the graph.
 
+`export_catalog.py` attaches the `centers` block to each catalog item, and
+[`src/chemlab3d/layout.ts`](../src/chemlab3d/layout.ts) uses the peer lengths as
+bond rest lengths, adds VSEPR angle springs and places implicit hydrogens with
+the recorded lengths and H-X-H angles. `BOND = 1.55` is only the fallback for
+molecules without a geometry record.
+
 ```yaml
 - id: 'water'
   molecule: 'water'
