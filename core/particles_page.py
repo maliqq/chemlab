@@ -21,10 +21,11 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / 'particles-dist' / 'index.html'
 
-TYPE_ORDER = ['quark', 'lepton', 'gauge boson', 'scalar', 'baryon', 'exotic hadron']
+TYPE_ORDER = ['quark', 'lepton', 'meson', 'gauge boson', 'scalar', 'baryon', 'exotic hadron']
 TYPE_TITLES = {
     'quark': 'Кварки',
     'lepton': 'Лептоны',
+    'meson': 'Мезоны',
     'gauge boson': 'Калибровочные бозоны',
     'scalar': 'Скаляр',
     'baryon': 'Барионы',
@@ -33,6 +34,7 @@ TYPE_TITLES = {
 TYPE_SINGULAR = {
     'quark': 'кварк',
     'lepton': 'лептон',
+    'meson': 'мезон',
     'gauge boson': 'калибровочный бозон',
     'scalar': 'скаляр',
     'baryon': 'барион',
@@ -41,6 +43,7 @@ TYPE_SINGULAR = {
 TYPE_COLORS = {
     'quark': '#ff5a5f',
     'lepton': '#1f4fff',
+    'meson': '#d97706',
     'gauge boson': '#7fae9b',
     'scalar': '#d9a441',
     'baryon': '#607d8b',
@@ -303,6 +306,34 @@ def _exchange_card(exchange: dict) -> str:
     )
 
 
+
+def _ckm_table() -> str:
+    matrix = particles.ckm_matrix()
+    labels = ('d', 's', 'b')
+    columns = ('u', 'c', 't')
+    header = ''.join(f'<th>{column}</th>' for column in columns)
+    rows = ''.join(
+        f'<tr><th>{labels[index]}</th>' +
+        ''.join(f'<td>{abs(value):.4f}</td>' for value in row) +
+        '</tr>'
+        for index, row in enumerate(matrix)
+    )
+    return f'<table class="ckm-table"><thead><tr><th>↓ / →</th>{header}</tr></thead><tbody>{rows}</tbody></table>'
+
+
+def _higgs_cards() -> str:
+    mass = 125.25
+    vev = 246.22
+    lam = particles.higgs_lambda_from_mass(mass, vev)
+    mu2 = lam * vev * vev
+    return ''.join([
+        f'<dl class="card"><dt>v</dt><dd>{vev:.2f} ГэВ</dd></dl>',
+        f'<dl class="card"><dt>m<sub>H</sub></dt><dd>{mass:.2f} ГэВ</dd></dl>',
+        f'<dl class="card"><dt>λ</dt><dd>{lam:.4f}</dd></dl>',
+        f'<dl class="card"><dt>μ²</dt><dd>{mu2:.1f} ГэВ²</dd></dl>',
+        f'<dl class="card"><dt>J (CP)</dt><dd>{particles.jarlskog():.2e}</dd></dl>',
+    ])
+
 def render(
     particle_entries: list[dict] | None = None,
     exchange_entries: list[dict] | None = None,
@@ -328,6 +359,8 @@ def render(
         HTML_TEMPLATE
         .replace('%%PARTICLES%%', particle_sections)
         .replace('%%EXCHANGES%%', exchange_cards)
+        .replace('%%CKM_TABLE%%', _ckm_table())
+        .replace('%%HIGGS_CARDS%%', _higgs_cards())
         .replace('%%PARTICLE_COUNT%%', str(len(rows)))
         .replace('%%EXCHANGE_COUNT%%', str(len(exchange_entries)))
     )
@@ -517,6 +550,14 @@ HTML_TEMPLATE = """<!doctype html>
         color: var(--muted);
       }
       .particle-group { margin-top: 38px; }
+      .ckm-table { width:100%; margin-top:10px; border-collapse:collapse; font-size:11px; background:var(--paper-2); }
+      .ckm-table th, .ckm-table td { padding:7px 9px; border:1px solid var(--line); text-align:right; }
+      .ckm-table th { font-family:var(--mono); font-size:9px; text-transform:uppercase; color:var(--muted); }
+      .ckm-table th:first-child { text-align:left; }
+      .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; margin-top:12px; }
+      .card { padding:11px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2); }
+      .card dt { font-family:var(--mono); font-size:8px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+      .card dd { margin:5px 0 0; font-family:var(--mono); font-size:13px; }
       .group-head {
         display: flex;
         align-items: baseline;
@@ -807,6 +848,14 @@ HTML_TEMPLATE = """<!doctype html>
       </section>
 
       <div id="particles">%%PARTICLES%%</div>
+
+      <section class="particle-group" id="flavour">
+        <div class="group-head"><h2>CKM-матрица и Хиггс</h2><span>смешивание поколений · вакуум</span></div>
+        <div class="group-head"><h3>|V<sub>ij</sub>|</h3><span>Wolfenstein O(λ³)</span></div>
+        %%CKM_TABLE%%
+        <p class="note">CKM связывает массовые и слабые собственные состояния кварков; J ≈ 3×10⁻⁵ — единственный CP-нарушающий инвариант в трёх поколениях. Хиггс: V = −μ²φ²/2 + λφ⁴/4, v = μ/√λ = 246.22 ГэВ, m_H = √(2λ)v.</p>
+        <div class="cards">%%HIGGS_CARDS%%</div>
+      </section>
 
       <section class="particle-group" id="exchanges">
         <div class="group-head"><h2>Базовые обмены</h2><span>%%EXCHANGE_COUNT%%</span></div>
