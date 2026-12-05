@@ -9,67 +9,86 @@ SSSR minimisation can replace `cycle_basis` later without changing the payload.
 from __future__ import annotations
 
 
-def cycle_basis(atoms, bonds) -> list[dict]:
-    """Return a DFS cycle basis: atom ids and bond ids for each cycle."""
-    adjacency: dict[int, list[tuple[int, object]]] = {atom.id: [] for atom in atoms}
-    for bond in bonds:
-        adjacency[bond.a].append((bond.b, bond))
-        adjacency[bond.b].append((bond.a, bond))
+def minimum_cycle_basis(atoms, bonds) -> list[dict]:
+    """Minimum cycle basis for a small graph.
 
-    visited: set[int] = set()
-    parent: dict[int, int] = {}
-    parent_edge: dict[int, str] = {}
-    depth: dict[int, int] = {}
-    cycles: list[dict] = []
-    seen: set[frozenset[int]] = set()
+    All simple cycles are enumerated, sorted by size, then a greedy GF(2)
+    independence test selects a basis. For molecular graphs this is the
+    minimum SSSR (two fused six-rings for naphthalene, not one ten-ring).
+    Bond references are indices into ``bonds``.
+    """
+    ids = sorted(atom.id for atom in atoms)
+    adjacency: dict[int, list[tuple[int, int]]] = {atom_id: [] for atom_id in ids}
+    for index, bond in enumerate(bonds):
+        adjacency.setdefault(bond.a, []).append((bond.b, index))
+        adjacency.setdefault(bond.b, []).append((bond.a, index))
 
-    def dfs(node: int) -> None:
-        visited.add(node)
-        for neighbour, edge in adjacency[node]:
-            if edge.id == parent_edge.get(node):
+    found: dict[frozenset[int], tuple[int, ...]] = {}
+    for start in ids:
+        def walk(node: int, path: list[int], edges: list[int], visited: set[int]) -> None:
+            for neighbour, edge in adjacency[node]:
+                if neighbour == start and len(path) >= 3:
+                    key = frozenset(edges + [edge])
+                    found.setdefault(key, tuple(path))
+                elif neighbour > start and neighbour not in visited:
+                    walk(neighbour, path + [neighbour], edges + [edge], visited | {neighbour})
+        walk(start, [start], [], {start})
+
+    def components() -> int:
+        seen: set[int] = set()
+        count = 0
+        for atom_id in ids:
+            if atom_id in seen:
                 continue
-            if neighbour not in visited:
-                parent[neighbour] = node
-                parent_edge[neighbour] = edge.id
-                depth[neighbour] = depth[node] + 1
-                dfs(neighbour)
-            elif depth.get(neighbour, -1) < depth[node]:
-                path = [node]
-                edge_ids = [edge.id]
-                current = node
-                while current != neighbour:
-                    previous = parent[current]
-                    for candidate_neighbour, candidate_edge in adjacency[current]:
-                        if candidate_neighbour == previous:
-                            edge_ids.append(candidate_edge.id)
-                            break
-                    path.append(previous)
-                    current = previous
-                atoms_in_cycle = frozenset(path)
-                if atoms_in_cycle in seen:
-                    continue
-                seen.add(atoms_in_cycle)
-                cycles.append({
-                    'atoms': list(reversed(path)),
-                    'bonds': edge_ids,
+            count += 1
+            stack = [atom_id]
+            seen.add(atom_id)
+            while stack:
+                node = stack.pop()
+                for neighbour, _ in adjacency[node]:
+                    if neighbour not in seen:
+                        seen.add(neighbour)
+                        stack.append(neighbour)
+        return count
+
+    rank = len(bonds) - len(ids) + components()
+    if rank <= 0:
+        return []
+    ordered = sorted(found.items(), key=lambda item: (len(item[0]), sorted(item[0])))
+    basis: dict[int, int] = {}
+    selected: list[dict] = []
+    for edge_set, path in ordered:
+        mask = 0
+        for edge in edge_set:
+            mask ^= 1 << edge
+        reduced = mask
+        while reduced:
+            pivot = reduced.bit_length() - 1
+            if pivot in basis:
+                reduced ^= basis[pivot]
+            else:
+                basis[pivot] = reduced
+                selected.append({
+                    'atoms': sorted(path),
+                    'bonds': sorted(edge_set),
                 })
+                break
+        if len(selected) == rank:
+            break
+    return selected
 
-    for atom in sorted(atoms, key=lambda item: item.id):
-        if atom.id not in visited:
-            depth[atom.id] = 0
-            dfs(atom.id)
-    return cycles
 
+def cycle_basis(atoms, bonds) -> list[dict]:
+    """Backward-compatible alias for :func:`minimum_cycle_basis`."""
+    return minimum_cycle_basis(atoms, bonds)
 
 def analyze(atoms, bonds) -> list[dict]:
     """Return classified cycles: size, aromaticity and inter-ring relations."""
-    bond_by_id = {bond.id: bond for bond in bonds}
-    atom_ids = {atom.id for atom in atoms}
     cycles = cycle_basis(atoms, bonds)
     records = []
     for index, cycle in enumerate(cycles):
         cycle_atoms = set(cycle['atoms'])
-        cycle_bonds = [bond_by_id[bond_id] for bond_id in cycle['bonds'] if bond_id in bond_by_id]
+        cycle_bonds = [bonds[index] for index in cycle['bonds'] if 0 <= index < len(bonds)]
         records.append({
             'id': index,
             'size': len(cycle_atoms),

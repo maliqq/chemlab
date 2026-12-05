@@ -142,6 +142,21 @@ cip_priorities(molecule, center)       # [Br, Cl, F, H]
 assign_rs(molecule, center, positions) # 'R' or 'S'
 ```
 
+## Fused rings and alkaloids
+
+[`rings.py`](rings.py) now computes a **minimum cycle basis** (SSSR): it
+enumerates simple cycles, sorts by size and greedily keeps a GF(2)-independent
+set. Naphthalene therefore reports two fused six-rings, not one ten-membered
+perimeter. [`alkaloids.py`](alkaloids.py) loads explicit atom/bond graphs from
+[`alkaloids.json`](alkaloids.json) (generated from canonical SMILES):
+naphthalene, purine, caffeine, nicotine, penicillin G and morphine. Ring
+classification reuses the same `fused`/`spiro`/`bridged` relations.
+
+```sh
+python3 core/alkaloids.py --id morphine
+python3 core/alkaloids.py --json
+```
+
 ## Oxidation states and coordination complexes
 
 [`oxidation.py`](oxidation.py) assigns each bond's electrons to the more
@@ -277,8 +292,9 @@ branch on any ring atom is that position's substituent.
 
 ### Where the DSL stops
 
-- **fused aromatics** (naphthalene, indole): explicit ring labels produce
-  separate rings, not fused systems.
+- **fused aromatics in the DSL**: explicit ring labels still produce separate
+  rings; fused systems are available as explicit graphs in `alkaloids.json`
+  and are perceived correctly by the SSSR layer.
 - **general polymers**: only `C{n}` carbon chains, named sugar residues and
   the `sugars.polymer()` builder have a repeat model; there is no general
   `[...]n` group syntax yet.
