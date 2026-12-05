@@ -538,6 +538,8 @@ python3 core/proteins_page.py
 
 ## Proton channels (MVP)
 
+[`electrophysiology.py`](electrophysiology.py) adds Na⁺/K⁺/Ca²⁺/Cl⁻ reversal potentials, the GHK voltage, a classic Hodgkin–Huxley RK4 action potential and the 3Na⁺/2K⁺/1ATP pump with its net current.
+
 [`proton_channels.yml`](proton_channels.yml) starts the membrane layer with an
 Hv1 record and a generic pore. [`proton_channels.py`](proton_channels.py)
 calculates the thermal voltage, H⁺ equilibrium potential, driving force and
