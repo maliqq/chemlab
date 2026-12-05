@@ -36,6 +36,14 @@ YAML data, not stored twice.
 - [Proteins and prions](https://chemlab.korgoo.kg/proteins/): simple proteins,
   hemoglobin Hill curve, Fe/chlorophyll comparison, PrP^C → PrP^Sc and
   backbone φ/ψ/ω dihedrals.
+- [Peptides](https://chemlab.korgoo.kg/peptides/): residue sequences, formulas,
+  pH-7 charge and peptide-bond water losses.
+- [Biopolymers](https://chemlab.korgoo.kg/biopolymers/): DNA/RNA/protein
+  records, pairs, dot-bracket and loop classification.
+- [Polysaccharides](https://chemlab.korgoo.kg/polysaccharides/): amylose,
+  cellulose, glycogen and chitin repeat-unit graphs.
+- [Geometry](https://chemlab.korgoo.kg/geometry/): atom-centric VSEPR angles
+  and bond lengths.
 - [Pharma](https://chemlab.korgoo.kg/pharma/): pKa/pH partitioning, Hill
   dose–effect curves and R/S chirality examples.
 - [Orbits](https://chemlab.korgoo.kg/orbits/): specific orbital energy,

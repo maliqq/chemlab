@@ -18,3 +18,8 @@ core/orbits-dist
 core/maxwell-dist
 core/catalog-data.json
 core/ir-dist/
+
+core/peptides-dist
+core/biopolymers-dist
+core/polysaccharides-dist
+core/geometry-dist
