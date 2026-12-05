@@ -426,6 +426,8 @@ The page is **https://chemlab.korgoo.kg/standard-model/**.
 
 ## Constants, QCD and cosmology
 
+[`quantum.py`](quantum.py) adds particle-in-a-box energies/wavefunctions, rectangular tunnelling, oscillator levels, hydrogen energies and 1s radial density, Lyman/Balmer wavelengths, Bloch vectors and the CHSH inequality.
+
 [`gravity.py`](gravity.py) adds Schwarzschild radius/photon sphere/ISCO, metric coefficients and redshift, lensing/Einstein radius, Hawking temperature/luminosity/evaporation, chirp mass, GW frequency and strain.
 
 [`relativity.py`](relativity.py) adds Lorentz γ/rapidity, boosts and the invariant interval, time dilation/length contraction, velocity addition, relativistic momentum/energy with E²=(pc)²+(mc²)², and the Doppler shift.
