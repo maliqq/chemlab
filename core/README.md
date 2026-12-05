@@ -426,6 +426,8 @@ The page is **https://chemlab.korgoo.kg/standard-model/**.
 
 ## Constants, QCD and cosmology
 
+[`stellar.py`](stellar.py) adds HR star data, mass–luminosity and lifetimes, fusion stages, supernova progenitors, white-dwarf/Chandrasekhar, neutron-star and black-hole compact objects.
+
 [`dark_sector.py`](dark_sector.py) splits Ωm into Ωb/Ωc, implements w0wa dark energy and E(a)/comoving distance, Burkert/NFW rotation curves and H0/S8 tension helpers.
 
 [`early_universe.py`](early_universe.py) adds the CMB Planck peak, T(z), the thermal epoch table, Saha recombination, the sound horizon, acoustic peak multipoles and the BAO scale.
