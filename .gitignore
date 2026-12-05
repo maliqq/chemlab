@@ -35,3 +35,6 @@ core/ir-dist/
 
 # Lean build outputs
 lean/.lake/
+
+# Rust/WASM build outputs
+wasm/target/

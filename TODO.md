@@ -34,7 +34,7 @@
 - [x] **Интегратор Velocity Verlet и адаптивный субстеппинг** (#20): `core/integrator.py`, `M = clamp(ceil(Δt/Δt_max), 4, 8)`, тест дрейфа гармонического осциллятора за 10⁵ шагов и сравнение с semi-implicit Euler.
 - [x] **Аккумуляторы и сглаживание Ноймайера** (#21): `core/accumulators.py` — Neumaier/Kahan, равномерные `Δμ_j`, импульс и телескопическое сглаживание §8 с сохранением суммы; 5 тестов.
 - [x] **Интеграция `core/geometry.yml` в `src/chemlab3d/layout.ts`** (#22): `export_catalog.py` переносит `geometry.centers` в `catalog-data.json`; layout использует реальные длины связей, угловые пружины VSEPR и длины/углы неявных H (`BOND = 1.55` остался только fallback); 3 TS-теста на воду, метан и бензол.
-- [ ] **Rust/WASM-ядро**: вынести вычислительный цикл в WASM-модуль, совместимый с JSON-контрактом `core/molecule.py`.
+- [x] **Rust/WASM-ядро** (#23): `wasm/` — cdylib `chemlab_kernel` с мягким кулоном, гармонической связью, batch-версией по плоским массивам и velocity-Verlet для осциллятора; 5 Rust-тестов, сборка `wasm32-unknown-unknown` и CI-джоба `wasm-kernel`.
 
 ---
 
