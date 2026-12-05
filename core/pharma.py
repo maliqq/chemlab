@@ -55,6 +55,115 @@ DRUGS = (
         'target_ru': 'AMPK / печёночная глюконеогенез',
         'note_ru': 'сильное основание; при pH 7.4 протонировано',
     },
+    {
+        'id': 'dopamine',
+        'name': 'Dopamine',
+        'name_ru': 'Дофамин',
+        'pka': 8.9,
+        'kind': 'base',
+        'target_ru': 'D1–D5 рецепторы',
+        'note_ru': 'катехоламиновый нейромедиатор; ионизуется при физиологическом pH',
+    },
+    {
+        'id': 'serotonin',
+        'name': 'Serotonin',
+        'name_ru': 'Серотонин',
+        'pka': 9.8,
+        'kind': 'base',
+        'target_ru': '5-HT рецепторы',
+        'note_ru': 'индоламин; при pH 7.4 преимущественно протонирован',
+    },
+    {
+        'id': 'gaba',
+        'name': 'GABA',
+        'name_ru': 'ГАМК',
+        'pka': 4.0,
+        'kind': 'acid',
+        'target_ru': 'GABA_A / GABA_B',
+        'note_ru': 'тормозный нейромедиатор; цвиттер-ион при физиологическом pH',
+    },
+    {
+        'id': 'adrenaline',
+        'name': 'Adrenaline',
+        'name_ru': 'Адреналин',
+        'pka': 8.7,
+        'kind': 'base',
+        'target_ru': 'α/β-адренорецепторы',
+        'note_ru': 'катехоламин стресс-ответа; быстро инактивируется MAO/COMT',
+    },
+    {
+        'id': 'acetylcholine',
+        'name': 'Acetylcholine',
+        'name_ru': 'Ацетилхолин',
+        'pka': 13.0,
+        'kind': 'base',
+        'target_ru': 'никотиновые/мускариновые рецепторы',
+        'note_ru': 'четвертичный аммоний; постоянно заряжен',
+    },
+    {
+        'id': 'penicillin_g',
+        'name': 'Penicillin G',
+        'name_ru': 'Пенициллин G',
+        'pka': 2.8,
+        'kind': 'acid',
+        'target_ru': 'транспептидазы (PBP)',
+        'note_ru': 'β-лактамный антибиотик; кислота инактивируется в желудке',
+    },
+    {
+        'id': 'caffeine',
+        'name': 'Caffeine',
+        'name_ru': 'Кофеин',
+        'pka': 0.6,
+        'kind': 'base',
+        'target_ru': 'аденозиновые A1/A2A',
+        'note_ru': 'метилксантиновый алкалоид; слабое основание',
+    },
+    {
+        'id': 'nicotine',
+        'name': 'Nicotine',
+        'name_ru': 'Никотин',
+        'pka': 8.0,
+        'kind': 'base',
+        'target_ru': 'никотиновые nAChR',
+        'note_ru': 'алкалоид табака; проникает через мембраны в нейтральной форме',
+    },
+    {
+        'id': 'morphine',
+        'name': 'Morphine',
+        'name_ru': 'Морфин',
+        'pka': 8.2,
+        'kind': 'base',
+        'target_ru': 'μ-опиоидные рецепторы',
+        'note_ru': 'опиоидный алкалоид; сильное основание, analgesia и зависимость',
+    },
+    {
+        'id': 'ascorbic_acid',
+        'name': 'Ascorbic acid',
+        'name_ru': 'Аскорбиновая кислота',
+        'pka': 4.2,
+        'kind': 'acid',
+        'target_ru': 'антиоксидант / кофактор',
+        'note_ru': 'витамин C; лактон-ендиол, легко окисляется',
+    },
+    {
+        'id': 'testosterone',
+        'name': 'Testosterone',
+        'name_ru': 'Тестостерон',
+        'pka': 0.0,
+        'kind': 'neutral',
+        'target_ru': 'андрогенный рецептор',
+        'note_ru': 'стероидный гормон; не ионизуется в обычном диапазоне pH',
+    },
+    {
+        'id': 'cholesterol',
+        'name': 'Cholesterol',
+        'name_ru': 'Холестерин',
+        'pka': 0.0,
+        'kind': 'neutral',
+        'target_ru': 'мембранный липид',
+        'note_ru': 'стерол; модулятор текучести мембраны, не ионизуется',
+    },
+
 )
 
 CHIRAL_DRUGS = (
@@ -83,7 +192,9 @@ def fraction_ionized(ph: float, pka: float, kind: str) -> float:
         return 1 / (1 + 10 ** (pka - ph))
     if kind == 'base':
         return 1 / (1 + 10 ** (ph - pka))
-    raise ValueError("kind must be 'acid' or 'base'")
+    if kind == 'neutral':
+        return 0.0
+    raise ValueError("kind must be 'acid', 'base' or 'neutral'")
 
 
 def hill_response(concentration: float, ec50: float, hill: float = 1.0, emax: float = 1.0) -> float:
