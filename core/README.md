@@ -901,6 +901,8 @@ embedded JSON payload matches `elements.yml`.
 
 ## 3D catalog
 
+[`adme-data.json`](adme-data.json) stores precomputed RDKit ADME/Lipinski descriptors for all 101 catalog molecules; `export_catalog.py` merges them by id and the catalog stage shows cLogP, HBD/HBA, TPSA and rotatable bonds.
+
 [`chemlab3d.html`](../chemlab3d.html) is a Three.js catalog over the same
 molecule graphs. [`export_catalog.py`](export_catalog.py) flattens the molecule
 and medicine tables into `catalog-data.json`; `src/chemlab3d/layout.ts` turns
