@@ -426,6 +426,8 @@ The page is **https://chemlab.korgoo.kg/standard-model/**.
 
 ## Constants, QCD and cosmology
 
+[`nuclear.py`](nuclear.py) adds the Weizsäcker mass/binding curve, isotope masses, α/β/γ Q-values, half-life decay, U-235 fission and D–T/D–D/pp/CNO energies.
+
 [`quantum.py`](quantum.py) adds particle-in-a-box energies/wavefunctions, rectangular tunnelling, oscillator levels, hydrogen energies and 1s radial density, Lyman/Balmer wavelengths, Bloch vectors and the CHSH inequality.
 
 [`gravity.py`](gravity.py) adds Schwarzschild radius/photon sphere/ISCO, metric coefficients and redshift, lensing/Einstein radius, Hawking temperature/luminosity/evaporation, chirp mass, GW frequency and strain.
