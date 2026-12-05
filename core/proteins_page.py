@@ -6,12 +6,14 @@
 from __future__ import annotations
 
 import argparse
+import json
 import math
 from pathlib import Path
 
 try:
-    from . import proteins
+    from . import enzymes, proteins
 except ImportError:
+    import enzymes
     import proteins
 
 ROOT = Path(__file__).resolve().parent
@@ -252,6 +254,11 @@ def render() -> str:
         .replace('%%PRION_SVG%%', _prion_svg())
         .replace('%%RAMACHANDRAN_SVG%%', _ramachandran_svg())
         .replace('%%DIHEDRAL_ROWS%%', _dihedral_rows())
+        .replace('%%ENZYME_OPTIONS%%', ''.join(
+            f'<option value="{key}">{value["name_ru"]}</option>'
+            for key, value in enzymes.ENZYMES.items()
+        ))
+        .replace('%%ENZYMES_JS%%', json.dumps(enzymes.ENZYMES, ensure_ascii=False, separators=(',', ':')))
         .replace('%%PROTEIN_ROWS%%', _protein_rows())
         .replace('%%PRION_ROWS%%', _prion_rows())
         .replace('%%DISEASE_ROWS%%', _disease_rows())
@@ -387,6 +394,11 @@ HTML_TEMPLATE = """<!doctype html>
       .controls input, .controls select { width:100%; margin-top:5px; padding:7px 8px; border:1px solid var(--line); border-radius:2px; background:var(--paper); color:var(--ink); font-family:var(--mono); font-size:12px; }
       .readout { font-family:var(--display); font-size:28px; color:var(--cobalt); line-height:1; }
       .readout.mb { color:var(--sage); }
+      .enzyme-chart { display:block; width:100%; height:auto; }
+      .enzyme-chart text { font-family:var(--mono); font-size:10px; fill:var(--muted); }
+      .enzyme-chart .grid { stroke:var(--line); stroke-width:.8; }
+      .enzyme-chart .curve { fill:none; stroke:var(--cobalt); stroke-width:2.4; }
+      .enzyme-chart .marker { fill:var(--sulfur); stroke:var(--ink); stroke-width:1.2; }
       .prion-layout { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:12px; margin-top:12px; align-items:start; }
       .prion-svg .prion-box.normal { fill:#f3f8f6; stroke:var(--sage); stroke-width:1.5; }
       .prion-svg .prion-box.scrapie { fill:#fff1f1; stroke:var(--coral); stroke-width:1.5; }
@@ -567,6 +579,30 @@ HTML_TEMPLATE = """<!doctype html>
         </div>
       </section>
 
+      <section class="group">
+        <div class="group-head"><h2>Ферментативная кинетика</h2><span>Michaelis–Menten · inhibition</span></div>
+        <div class="oxygen-wrap">
+          <svg id="enzyme-chart" class="enzyme-chart" viewBox="0 0 760 300" role="img"
+            aria-label="Скорость ферментативной реакции от концентрации субстрата"></svg>
+          <div class="controls">
+            <label>Фермент<select id="enzyme">%%ENZYME_OPTIONS%%</select></label>
+            <label>Субстрат, ×Km <output id="substrate-out">1.0</output>
+              <input id="substrate" type="range" min="-2" max="1" step="0.1" value="0" />
+            </label>
+            <label>Ингибитор, ×Ki <output id="inhibitor-out">0.0</output>
+              <input id="inhibitor" type="range" min="0" max="2" step="0.05" value="0" />
+            </label>
+            <label>Тип<select id="inhibit-mode">
+              <option value="competitive">конкурентный</option>
+              <option value="noncompetitive">неконкурентный</option>
+              <option value="uncompetitive">неконкурентный (uncompetitive)</option>
+            </select></label>
+            <div><span class="eyebrow">v / Vmax</span><div id="enzyme-out" class="readout">—</div></div>
+          </div>
+          <p class="note" id="enzyme-note">V = Vmax·[S]/(Km+[S]); конкурентный ингибитор повышает Km, не меняя Vmax. Неконкурентный снижает Vmax, Km остаётся; uncompetitive снижает оба.</p>
+        </div>
+      </section>
+
       <div class="links">
         <a href="../proton-channels/">Протонные каналы →</a>
         <a href="../reactions/">Реакции →</a>
@@ -601,6 +637,62 @@ HTML_TEMPLATE = """<!doctype html>
       $('po2').addEventListener('input', update);
       $('ph').addEventListener('change', update);
       update();
+
+      const ENZYMES = %%ENZYMES_JS%%;
+      const enzymeSelect = $('enzyme');
+      const substrate = $('substrate');
+      const inhibitor = $('inhibitor');
+      const inhibitMode = $('inhibit-mode');
+      const drawEnzyme = () => {
+        const entry = ENZYMES[enzymeSelect.value];
+        const ratio = 10 ** Number(substrate.value);
+        const s = entry.km * ratio;
+        const iOverKi = Number(inhibitor.value);
+        const factor = 1 + iOverKi;
+        const mode = inhibitMode.value;
+        let vmax = entry.vmax;
+        let km = entry.km;
+        if (mode === 'competitive') km *= factor;
+        if (mode === 'noncompetitive') vmax /= factor;
+        if (mode === 'uncompetitive') { vmax /= factor; km /= factor; }
+        const velocity = vmax * s / (km + s);
+        $('substrate-out').textContent = ratio.toFixed(2);
+        $('inhibitor-out').textContent = iOverKi.toFixed(2);
+        $('enzyme-out').textContent = (velocity / entry.vmax * 100).toFixed(1) + '%';
+        $('enzyme-note').textContent =
+          'Vmax_app = ' + vmax.toFixed(3) + ' · Km_app = ' + km.toFixed(3) +
+          ' (в единицах Km фермента). Конкурентный ингибитор повышает Km, неконкурентный снижает Vmax, uncompetitive — оба.';
+        const W = 760, H = 300, L = 58, R = 20, T = 18, B = 38;
+        const maxS = Math.max(entry.km * 5, s * 1.2);
+        const x = (value) => L + (value / maxS) * (W - L - R);
+        const y = (value) => T + (1 - value / entry.vmax) * (H - T - B);
+        const points = [];
+        for (let index = 0; index <= 120; index += 1) {
+          const value = maxS * index / 120;
+          points.push(x(value).toFixed(1) + ',' + y(vmax * value / (km + value)).toFixed(1));
+        }
+        const grid = [];
+        for (let tick = 0; tick <= 4; tick += 1) {
+          const gx = L + tick / 4 * (W - L - R);
+          grid.push('<line class="grid" x1="' + gx.toFixed(1) + '" y1="' + T + '" x2="' + gx.toFixed(1) + '" y2="' + (H - B) + '"/>');
+          grid.push('<text x="' + gx.toFixed(1) + '" y="' + (H - 18) + '" text-anchor="middle">' + (tick * maxS / 4).toFixed(2) + '</text>');
+        }
+        for (let tick = 0; tick <= 4; tick += 1) {
+          const gy = T + tick / 4 * (H - T - B);
+          grid.push('<line class="grid" x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + gy.toFixed(1) + '"/>');
+          grid.push('<text x="' + (L - 8) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end">' + (entry.vmax * (1 - tick / 4)).toFixed(2) + '</text>');
+        }
+        $('enzyme-chart').innerHTML = grid.join('') +
+          '<polyline class="curve" points="' + points.join(' ') + '"/>' +
+          '<circle class="marker" cx="' + x(s).toFixed(1) + '" cy="' + y(velocity).toFixed(1) + '" r="5"/>' +
+          '<text x="' + (W - R) + '" y="' + (H - 3) + '" text-anchor="end">[S]</text>' +
+          '<text x="8" y="' + (T + 4) + '">v</text>';
+      };
+      enzymeSelect.addEventListener('change', drawEnzyme);
+      substrate.addEventListener('input', drawEnzyme);
+      inhibitor.addEventListener('input', drawEnzyme);
+      inhibitMode.addEventListener('change', drawEnzyme);
+      drawEnzyme();
     </script>
   </body>
 </html>
