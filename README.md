@@ -45,6 +45,7 @@ python3 -m pip install -e '.[sci]'   # optional adapters
 chemlab.html                 landing
 chemlab3d.html               3D catalog entry
 src/chemlab3d/               Three.js layout, viewer and catalog
+wasm/                        Rust scalar kernel (wasm32-unknown-unknown)
 core/
   adapters/                  optional scientific bridges (lazy imports)
   elements.yml               118 elements, isotopes, shells, Coulomb inputs

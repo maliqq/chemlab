@@ -1,0 +1,15 @@
+[package]
+name = "chemlab_kernel"
+version = "0.1.0"
+edition = "2021"
+description = "Scalar WASM kernel for the chemlab simulation loop"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

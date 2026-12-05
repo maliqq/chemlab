@@ -61,3 +61,13 @@ jobs:
       - name: Verify the generated IR bundle
         working-directory: lean
         run: lake exe chemlab-verify --ir ../core/ir-dist/all.json
+
+  wasm-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - run: cd wasm && cargo test --quiet
+      - run: cd wasm && cargo build --release --target wasm32-unknown-unknown
