@@ -305,7 +305,7 @@ chemlab-verify --ir core/ir-dist/all.json
 - **Что сделать:** поддержать формальные заряды (`[na+1]`, `[cl-1]`, `[so4-2]`), радикалы и $E/Z$-маркеры без поломки существующих 101 записей.
 - **Acceptance:** все существующие тесты проходят + новые тесты на ионы/E-Z + `chemlab-verify`.
 
-#### `[ ]` Slice 3B — Доменные Sci-мосты (`astropy`, `viennarna`, `biopython`, `thermo`, `scipy`, `particle`)
+#### `[x]` Slice 3B — Доменные Sci-мосты (`astropy`, `viennarna`, `biopython`, `thermo`, `scipy`, `particle`)
 - **Ветка:** `feat/rfc-0001-domain-bridges` (можно бить на отдельные PR по доменам)
 - **Файлы:** `core/adapters/*_bridge.py` + тесты сверки оракулов
 - **Что сделать:** реализовать мосты из таблицы §6.2, включая ADME/Lipinski-дескрипторы для фармы (`rdkit_bridge`), и связать с задачами Epics 2–9 в `TODO.md`.

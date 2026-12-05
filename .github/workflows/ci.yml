@@ -29,10 +29,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install --upgrade pip
-      - run: python3 -m pip install rdkit
+      - run: python3 -m pip install -e ".[sci]"
       - run: python3 core/export_ir.py
-      - run: python3 core/adapters/rdkit_bridge.py --ir core/ir-dist/all.json
-      - run: cd core && python3 -m unittest -q test_rdkit_bridge.py
+      - run: |
+          for bridge in rdkit astropy scipy biopython viennarna particle thermo; do
+            python3 core/adapters/${bridge}_bridge.py --ir core/ir-dist/all.json
+          done
+      - run: |
+          cd core
+          python3 -m unittest -q \
+            test_rdkit_bridge.py test_astropy_bridge.py test_scipy_bridge.py \
+            test_biopython_bridge.py test_viennarna_bridge.py \
+            test_particle_bridge.py test_thermo_bridge.py
 
   lean-verify:
     runs-on: ubuntu-latest
