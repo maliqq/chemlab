@@ -99,6 +99,54 @@ See [`syntax.md`](syntax.md) for atoms, bonds, groups, branches, ring templates,
 explicit ring labels, `^`/`_` stereochemistry, formal charges, radicals and
 compact polyatomic ions such as `[so4-2]`.
 
+## Partial charges (simulation layer)
+
+[`charges.py`](charges.py) turns formal charges into effective `q_i` values.
+It uses a deterministic electronegativity equalisation: Pauling `chi` and
+Parr-Pearson `eta` per element, a coordination-dependent shielding term and a
+shift that keeps `sum(delta_i) = 0`. Formal charges are the base, so ions keep
+their net charge. Implicit hydrogens are virtual sites and are reported
+separately; metals and uncalibrated elements fall back to pure formal charges
+with `supported = False`.
+
+```sh
+python3 core/charges.py --id water
+python3 core/charges.py --id benzene --json
+```
+
+```python
+from charges import charge_report
+from molecule import parse
+
+report = charge_report(parse('o'))
+report['atoms'][0]['partial']       # O, negative
+report['hydrogens'][0]['charge']    # per implicit H, positive
+```
+
+The model is the reference `q_i` source for the planned force field in
+[`math.md`](math.md); it does not change `nuclear_charge` or the IR schema.
+
+## Simulation kernel: force field, integrator, accumulators
+
+- [`forcefield.py`](forcefield.py) implements the §4 potential: soft Coulomb,
+  harmonic bonds and angles, periodic dihedrals and a distance/direction
+  hydrogen-bond term. Forces are central finite differences of the energy.
+- [`integrator.py`](integrator.py) implements velocity Verlet, semi-implicit
+  Euler for comparison and the adaptive substep count
+  `M = clamp(ceil(dt / dt_max), 4, 8)`, `dt_max = eta sqrt(epsilon / |a|)`.
+- [`accumulators.py`](accumulators.py) provides Neumaier/Kahan sums, uniform
+  topological weights, impulse `sum(w_k delta_k)` and the outlier smoothing
+  recurrence from §8, including its telescoping preservation test.
+
+```sh
+python3 core/forcefield.py
+python3 core/integrator.py
+python3 core/accumulators.py
+```
+
+The reference kernel is pure Python; the Rust/WASM hot loop will mirror the
+same JSON-facing contracts.
+
 ## Element resolution
 
 [`composition.py`](composition.py) joins the graph to the table. Every graph
